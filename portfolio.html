@@ -1,0 +1,1755 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Joshua Bumatay — Portfolio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  /* ---------- THEMES ---------- */
+  :root,
+  [data-theme="cosmos"] {
+    --bg-deep: #030214;
+    --bg-mid: #0c0620;
+    --bg-warm: #1a0d2e;
+    --neb-rose: rgba(170, 80, 110, 0.10);
+    --neb-violet: rgba(90, 50, 140, 0.13);
+    --neb-amber: rgba(200, 130, 90, 0.06);
+    --ink: #f4ead8;
+    --ink-dim: #a89878;
+    --ink-faint: #5a4d3d;
+    --rule: rgba(244, 234, 216, 0.09);
+    --accent: #f4c98e;
+    --accent-2: #d49060;
+    --panel: rgba(12, 6, 28, 0.65);
+    --panel-border: rgba(244, 234, 216, 0.09);
+    --orbit-stroke: rgba(244, 234, 216, 0.16);
+    --glow-r: 244;
+    --glow-g: 201;
+    --glow-b: 142;
+  }
+  [data-theme="ember"] {
+    --bg-deep: #060201;
+    --bg-mid: #1a0805;
+    --bg-warm: #2a0e08;
+    --neb-rose: rgba(180, 70, 50, 0.12);
+    --neb-violet: rgba(140, 50, 40, 0.10);
+    --neb-amber: rgba(220, 140, 80, 0.06);
+    --ink: #f7e4cc;
+    --ink-dim: #b89878;
+    --ink-faint: #5a3f2a;
+    --rule: rgba(247, 228, 204, 0.09);
+    --accent: #ff9a5a;
+    --accent-2: #d96a32;
+    --panel: rgba(20, 8, 5, 0.65);
+    --panel-border: rgba(247, 228, 204, 0.09);
+    --orbit-stroke: rgba(247, 228, 204, 0.16);
+    --glow-r: 255;
+    --glow-g: 154;
+    --glow-b: 90;
+  }
+  [data-theme="ice"] {
+    --bg-deep: #050d1a;
+    --bg-mid: #0c1e34;
+    --bg-warm: #1a3050;
+    --neb-rose: rgba(140, 180, 220, 0.10);
+    --neb-violet: rgba(110, 160, 210, 0.14);
+    --neb-amber: rgba(180, 210, 235, 0.06);
+    --ink: #e8f0fa;
+    --ink-dim: #8aa8c4;
+    --ink-faint: #486078;
+    --rule: rgba(200, 220, 240, 0.10);
+    --accent: #a8c8e8;
+    --accent-2: #6a98c0;
+    --panel: rgba(10, 22, 40, 0.65);
+    --panel-border: rgba(200, 220, 240, 0.10);
+    --orbit-stroke: rgba(180, 210, 235, 0.16);
+    --glow-r: 168;
+    --glow-g: 200;
+    --glow-b: 232;
+  }
+  [data-theme="terminal"] {
+    --bg-deep: #010403;
+    --bg-mid: #050f08;
+    --bg-warm: #08180c;
+    --neb-rose: rgba(60, 140, 70, 0.10);
+    --neb-violet: rgba(50, 120, 80, 0.10);
+    --neb-amber: rgba(160, 220, 160, 0.04);
+    --ink: #d4f4d4;
+    --ink-dim: #6da06d;
+    --ink-faint: #345434;
+    --rule: rgba(212, 244, 212, 0.09);
+    --accent: #c8efc8;
+    --accent-2: #6dc56d;
+    --panel: rgba(5, 14, 8, 0.65);
+    --panel-border: rgba(212, 244, 212, 0.09);
+    --orbit-stroke: rgba(212, 244, 212, 0.16);
+    --glow-r: 200;
+    --glow-g: 239;
+    --glow-b: 200;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg-deep);
+    color: var(--ink);
+    font-family: 'Cormorant Garamond', serif;
+    overflow-x: hidden;
+    min-height: 100vh;
+    position: relative;
+    transition: background 0.6s ease, color 0.6s ease;
+  }
+
+  .cosmos-bg {
+    position: fixed; inset: 0; z-index: 0;
+    background:
+      radial-gradient(ellipse 75% 55% at 100% 100%, var(--neb-rose) 0%, transparent 55%),
+      radial-gradient(ellipse 55% 45% at 0% 15%, var(--neb-violet) 0%, transparent 60%),
+      radial-gradient(ellipse 90% 80% at 50% 80%, var(--neb-amber) 0%, transparent 70%),
+      linear-gradient(170deg, var(--bg-deep) 0%, var(--bg-mid) 55%, var(--bg-warm) 100%);
+    transition: background 0.6s ease;
+  }
+  .cosmos-bg::before {
+    content: '';
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 30% 20% at 25% 35%, rgba(140, 100, 170, 0.07) 0%, transparent 60%),
+      radial-gradient(ellipse 25% 18% at 75% 60%, rgba(180, 130, 110, 0.05) 0%, transparent 60%),
+      radial-gradient(ellipse 18% 12% at 60% 25%, rgba(244, 201, 142, 0.04) 0%, transparent 60%);
+    filter: blur(70px);
+    opacity: 0.9;
+  }
+  .cosmos-bg::after {
+    content: '';
+    position: absolute; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+    opacity: 0.03;
+    mix-blend-mode: overlay;
+    pointer-events: none;
+  }
+
+  .stars { position: fixed; inset: 0; z-index: 1; pointer-events: none; }
+  .star {
+    position: absolute;
+    background: var(--ink);
+    border-radius: 50%;
+    opacity: 0;
+    animation: twinkle 4s ease-in-out infinite;
+  }
+  .star.bright { box-shadow: 0 0 4px var(--ink), 0 0 8px var(--ink); }
+  @keyframes twinkle {
+    0%, 100% { opacity: 0.1; }
+    50% { opacity: var(--peak, 0.8); }
+  }
+
+  header {
+    position: fixed;
+    top: 24px; left: 50%;
+    transform: translateX(-50%);
+    z-index: 50;
+    display: flex; gap: 12px;
+    width: calc(100% - 48px);
+    max-width: 1600px;
+    justify-content: flex-end;
+    pointer-events: none;
+  }
+  .chip {
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    padding: 10px 18px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-dim);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-radius: 4px;
+    pointer-events: auto;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+  .chip:hover { border-color: var(--accent); color: var(--ink); }
+  .chip strong { color: var(--ink); font-weight: 500; }
+  .chip .dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: #6dd06a;
+    box-shadow: 0 0 8px #6dd06a;
+    animation: blip 2s ease-in-out infinite;
+  }
+  @keyframes blip {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  .hero {
+    position: relative;
+    z-index: 2;
+    min-height: 100vh;
+    padding: 100px clamp(20px, 4vw, 60px) 60px;
+    display: grid;
+    grid-template-columns: 1fr 360px;
+    gap: 40px;
+    align-items: stretch;
+  }
+  @media (max-width: 1100px) { .hero { grid-template-columns: 1fr; } }
+
+  .hero-stage {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding-top: 20px;
+  }
+
+  .hero-title {
+    text-align: center;
+    margin-bottom: 12px;
+    font-size: clamp(48px, 8vw, 128px);
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+  .hero-title em {
+    font-style: italic;
+    color: var(--accent);
+    font-weight: 500;
+    transition: color 0.6s ease;
+  }
+  .hero-sub {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: var(--ink-dim);
+    text-align: center;
+    max-width: 520px;
+    line-height: 1.6;
+    letter-spacing: 0.02em;
+    margin: 0 auto 40px;
+    font-weight: 300;
+  }
+
+  .orbit-stage {
+    position: relative;
+    width: 100%;
+    max-width: 820px;
+    aspect-ratio: 1 / 1;
+    margin: 0 auto;
+  }
+  .orbit-svg { width: 100%; height: 100%; overflow: visible; }
+
+  /* When ice theme active, subtly cool-tint the planets so they harmonize with the blue palette */
+  [data-theme="ice"] #bodies {
+    filter: hue-rotate(-25deg) saturate(0.7) brightness(0.95);
+  }
+  [data-theme="ice"] #sun-group {
+    /* counter-rotate the sun back so it stays warm-ish but cooler than default */
+    filter: hue-rotate(15deg) saturate(0.85);
+  }
+
+  .orbit-ring { fill: none; stroke: var(--orbit-stroke); stroke-width: 1; stroke-linecap: round; }
+  .orbit-ring.dashed { /* keep solid — variation by subtle opacity instead */ opacity: 0.75; }
+
+  .planet-group { cursor: pointer; }
+  .planet-hit { fill: transparent; }
+
+  .planet-label {
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.4s ease;
+  }
+  .planet-group:hover .planet-label,
+  .planet-group.active .planet-label {
+    opacity: 1;
+  }
+  .planet-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-weight: 500;
+    fill: var(--ink);
+  }
+  .planet-tag {
+    font-family: 'JetBrains Mono', monospace;
+    fill: var(--ink-dim);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+
+  .planet-glow { transition: opacity 0.4s ease; }
+
+  .index-panel {
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-radius: 6px;
+    padding: 28px 26px;
+    align-self: start;
+    position: sticky;
+    top: 90px;
+    height: fit-content;
+  }
+  .index-head {
+    display: flex;
+    justify-content: space-between;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink-dim);
+    margin-bottom: 22px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .index-head strong { color: var(--ink); font-weight: 500; }
+  .index-list { list-style: none; margin-bottom: 24px; }
+  .index-item {
+    display: grid;
+    grid-template-columns: 28px 1fr auto;
+    gap: 12px;
+    align-items: center;
+    padding: 10px 0;
+    cursor: pointer;
+    transition: padding 0.3s ease;
+    position: relative;
+  }
+  .index-item:hover { padding-left: 6px; }
+  .index-item .roman {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--ink-faint);
+    letter-spacing: 0.1em;
+  }
+  .index-item .label {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px;
+    color: var(--ink);
+    line-height: 1;
+  }
+  .index-item.active .label { font-style: italic; color: var(--accent); }
+  .index-item .tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+  .index-item.active::before {
+    content: '';
+    position: absolute;
+    left: -26px; top: 50%;
+    width: 6px; height: 6px;
+    background: var(--accent);
+    border-radius: 50%;
+    transform: translateY(-50%);
+    box-shadow: 0 0 10px var(--accent);
+  }
+  .index-blurb {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 15px;
+    color: var(--ink-dim);
+    line-height: 1.5;
+    margin-bottom: 18px;
+    padding-top: 4px;
+  }
+  .index-foot {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    line-height: 1.8;
+    padding-top: 14px;
+    border-top: 1px solid var(--rule);
+  }
+
+  .axis-panel {
+    position: fixed;
+    bottom: 24px; right: 24px;
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-radius: 6px;
+    padding: 16px 20px;
+    width: 280px;
+    z-index: 40;
+  }
+  .axis-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--rule);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink-dim);
+  }
+  .axis-buttons { display: flex; gap: 6px; }
+  .axis-buttons button {
+    background: transparent;
+    border: 1px solid var(--rule);
+    color: var(--ink-dim);
+    width: 26px; height: 26px;
+    cursor: pointer;
+    border-radius: 3px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.25s ease;
+    padding: 0;
+  }
+  .axis-buttons button:hover { border-color: var(--accent); color: var(--accent); }
+  .axis-buttons button svg { width: 14px; height: 14px; }
+  .axis-buttons button.active {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: rgba(244, 201, 142, 0.08);
+  }
+
+  .slider-row {
+    display: grid;
+    grid-template-columns: 50px 1fr 56px;
+    gap: 12px;
+    align-items: center;
+    padding: 8px 0;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-dim);
+  }
+  .slider-row .val { text-align: right; color: var(--ink); font-weight: 500; }
+  input[type="range"] {
+    -webkit-appearance: none; appearance: none;
+    width: 100%; height: 2px;
+    background: var(--rule);
+    border-radius: 1px;
+    outline: none;
+    cursor: pointer;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none;
+    width: 14px; height: 14px;
+    background: var(--ink);
+    border-radius: 50%;
+    box-shadow: 0 0 0 3px var(--bg-mid), 0 0 12px var(--accent);
+    cursor: grab;
+    transition: transform 0.2s ease;
+  }
+  input[type="range"]::-webkit-slider-thumb:active { cursor: grabbing; transform: scale(1.2); }
+  input[type="range"]::-moz-range-thumb {
+    width: 14px; height: 14px;
+    background: var(--ink);
+    border-radius: 50%;
+    border: none;
+    box-shadow: 0 0 0 3px var(--bg-mid), 0 0 12px var(--accent);
+    cursor: grab;
+  }
+
+  .theme-pill {
+    position: fixed;
+    bottom: 24px; left: 24px;
+    z-index: 40;
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    padding: 8px 12px;
+    border-radius: 30px;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .theme-pill button {
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    border: 1px solid transparent;
+    cursor: pointer;
+    padding: 0;
+    transition: all 0.25s ease;
+  }
+  .theme-pill button:hover { transform: scale(1.15); }
+  .theme-pill button.active {
+    border-color: var(--ink);
+    box-shadow: 0 0 0 2px var(--bg-mid), 0 0 0 3px var(--ink);
+  }
+  .theme-pill .swatch-cosmos { background: linear-gradient(135deg, #f4ead8, #b8a890); }
+  .theme-pill .swatch-ember { background: linear-gradient(135deg, #ff9a5a, #c84020); }
+  .theme-pill .swatch-ice { background: linear-gradient(135deg, #a8c8e8, #486078); }
+  .theme-pill .swatch-terminal { background: linear-gradient(135deg, #c8efc8, #4a8a4a); }
+
+  .detail-section {
+    position: relative;
+    z-index: 2;
+    padding: 100px clamp(20px, 5vw, 80px);
+    max-width: 1400px;
+    margin: 0 auto;
+    border-top: 1px solid var(--rule);
+  }
+  .detail-header {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 32px;
+    align-items: end;
+    margin-bottom: 64px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .detail-numeral {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: clamp(60px, 9vw, 110px);
+    color: var(--ink-faint);
+    line-height: 0.85;
+  }
+  .detail-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(32px, 5vw, 56px);
+    font-weight: 500;
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+  .detail-subtitle {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink-dim);
+  }
+  .detail-aside {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    text-align: right;
+    line-height: 1.8;
+  }
+
+  .profile-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(32px, 5vw, 80px);
+  }
+  @media (max-width: 760px) { .profile-grid { grid-template-columns: 1fr; } }
+  .profile-grid p {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 19px;
+    line-height: 1.55;
+    margin-bottom: 18px;
+    color: var(--ink);
+    font-weight: 400;
+  }
+  .profile-grid p em { color: var(--accent); font-weight: 500; }
+
+  .timeline { list-style: none; border-left: 1px solid var(--rule); padding-left: 24px; }
+  .timeline li { position: relative; padding: 14px 0; }
+  .timeline li::before {
+    content: '';
+    position: absolute;
+    left: -28px; top: 22px;
+    width: 7px; height: 7px;
+    background: var(--bg-mid);
+    border: 1px solid var(--ink-dim);
+    border-radius: 50%;
+    transition: all 0.3s ease;
+  }
+  .timeline li:hover::before { background: var(--accent); border-color: var(--accent); box-shadow: 0 0 10px var(--accent); }
+  .timeline li .when {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--ink-faint);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    display: inline-block;
+    width: 110px;
+  }
+  .timeline li .what {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 16px;
+    color: var(--ink);
+  }
+
+  .builds { border-top: 1px solid var(--rule); }
+  .build {
+    display: grid;
+    grid-template-columns: 80px 1.4fr 2fr 1fr;
+    gap: 24px;
+    padding: 28px 0;
+    border-bottom: 1px solid var(--rule);
+    align-items: baseline;
+    cursor: pointer;
+    transition: padding 0.3s ease, background 0.3s ease;
+  }
+  .build:hover { padding-left: 16px; padding-right: 16px; }
+  @media (max-width: 760px) {
+    .build { grid-template-columns: 60px 1fr; }
+    .build .build-desc, .build .build-stack { grid-column: 2; }
+  }
+  .build-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 28px;
+    color: var(--ink-faint);
+  }
+  .build-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 24px;
+    font-weight: 500;
+  }
+  .build-title .arrow { color: var(--ink-dim); margin-left: 8px; transition: all 0.3s ease; display: inline-block; }
+  .build:hover .arrow { color: var(--accent); transform: translateX(4px); }
+  .build-desc {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 16px;
+    line-height: 1.5;
+    color: var(--ink-dim);
+  }
+  .build-stack {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    text-align: right;
+  }
+  @media (max-width: 760px) { .build-stack { text-align: left; } }
+
+  .insights { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  @media (max-width: 920px) { .insights { grid-template-columns: 1fr; } }
+  .insight {
+    border: 1px solid var(--rule);
+    background: var(--panel);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    padding: 32px 28px;
+    border-radius: 4px;
+    transition: all 0.3s ease;
+  }
+  .insight:hover { border-color: var(--accent); transform: translateY(-3px); }
+  .insight-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 18px;
+  }
+  .insight h3 {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 500;
+    font-size: 22px;
+    line-height: 1.2;
+    margin-bottom: 14px;
+  }
+  .insight p {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--ink-dim);
+  }
+  .insight-meta {
+    margin-top: 24px; padding-top: 18px;
+    border-top: 1px dashed var(--rule);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    display: flex; justify-content: space-between;
+  }
+
+  .connect-grid {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    gap: clamp(40px, 6vw, 96px);
+    align-items: start;
+  }
+  @media (max-width: 920px) { .connect-grid { grid-template-columns: 1fr; } }
+  .connect-headline {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(36px, 5vw, 64px);
+    line-height: 1.05;
+  }
+  .connect-headline em { font-style: italic; color: var(--accent); }
+  .channels { list-style: none; }
+  .channels li {
+    display: flex;
+    justify-content: space-between;
+    padding: 22px 0;
+    border-bottom: 1px solid var(--rule);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-dim);
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+  .channels li:hover { color: var(--accent); padding-left: 8px; }
+  .channels li .handle {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 17px;
+    text-transform: none;
+    color: var(--ink);
+    letter-spacing: 0;
+  }
+
+  footer {
+    position: relative; z-index: 2;
+    padding: 32px clamp(20px, 5vw, 60px);
+    border-top: 1px solid var(--rule);
+    display: flex;
+    justify-content: space-between;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+  @media (max-width: 600px) { footer { flex-direction: column; gap: 12px; } }
+
+  .reveal { opacity: 0; transform: translateY(24px); transition: opacity 1s ease, transform 1s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .reveal.in { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body data-theme="cosmos">
+
+<div class="cosmos-bg"></div>
+<div class="stars" id="stars"></div>
+
+<header>
+  <div class="chip"><span class="dot"></span><strong id="observer-count">1</strong>&nbsp;observer</div>
+  <div class="chip" onclick="document.getElementById('connect').scrollIntoView()">Terminal&nbsp;↗</div>
+</header>
+
+<section class="hero">
+  <div class="hero-stage">
+    <h1 class="hero-title reveal">Joshua Bumatay's <em>portfolio</em></h1>
+    <p class="hero-sub reveal">Selected work across systems engineering, computational biology, and security-adjacent tooling. First-year CS &amp; Bioinformatics at UC&nbsp;Riverside, charting a course toward UCSD.</p>
+
+    <div class="orbit-stage reveal">
+      <svg id="orbit-svg" class="orbit-svg" viewBox="0 0 1000 1000" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="sun-core" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#fffbeb" stop-opacity="1"/>
+            <stop offset="20%" stop-color="#fee9c4" stop-opacity="1"/>
+            <stop offset="55%" stop-color="#f4c98e" stop-opacity="0.95"/>
+            <stop offset="85%" stop-color="#d49060" stop-opacity="0.55"/>
+            <stop offset="100%" stop-color="#9a5a2c" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="sun-halo" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#f4c98e" stop-opacity="0.45"/>
+            <stop offset="35%" stop-color="#d49060" stop-opacity="0.18"/>
+            <stop offset="70%" stop-color="#a85e30" stop-opacity="0.08"/>
+            <stop offset="100%" stop-color="#a85e30" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="sun-haze" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#f4c98e" stop-opacity="0.18"/>
+            <stop offset="50%" stop-color="#d49060" stop-opacity="0.06"/>
+            <stop offset="100%" stop-color="#d49060" stop-opacity="0"/>
+          </radialGradient>
+
+          <radialGradient id="p1-surface" cx="35%" cy="32%" r="75%">
+            <stop offset="0%" stop-color="#f0dcc0"/>
+            <stop offset="55%" stop-color="#b89878"/>
+            <stop offset="100%" stop-color="#5a4530"/>
+          </radialGradient>
+          <pattern id="p1-mottle" patternUnits="userSpaceOnUse" width="14" height="14">
+            <rect width="14" height="14" fill="transparent"/>
+            <circle cx="3" cy="4" r="1.5" fill="#0a0510" opacity="0.13"/>
+            <circle cx="9" cy="2" r="0.8" fill="#0a0510" opacity="0.10"/>
+            <circle cx="6" cy="9" r="1.2" fill="#0a0510" opacity="0.12"/>
+            <circle cx="11" cy="11" r="0.6" fill="#0a0510" opacity="0.09"/>
+            <circle cx="2" cy="11" r="0.7" fill="#0a0510" opacity="0.10"/>
+          </pattern>
+
+          <radialGradient id="p2-surface" cx="35%" cy="32%" r="75%">
+            <stop offset="0%" stop-color="#f4dab0"/>
+            <stop offset="50%" stop-color="#c89868"/>
+            <stop offset="100%" stop-color="#624028"/>
+          </radialGradient>
+          <linearGradient id="p2-bands" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#000" stop-opacity="0"/>
+            <stop offset="12%" stop-color="#000" stop-opacity="0.18"/>
+            <stop offset="22%" stop-color="#fff" stop-opacity="0.05"/>
+            <stop offset="35%" stop-color="#000" stop-opacity="0.14"/>
+            <stop offset="48%" stop-color="#fff" stop-opacity="0.06"/>
+            <stop offset="58%" stop-color="#000" stop-opacity="0.12"/>
+            <stop offset="72%" stop-color="#fff" stop-opacity="0.04"/>
+            <stop offset="85%" stop-color="#000" stop-opacity="0.16"/>
+            <stop offset="100%" stop-color="#000" stop-opacity="0.22"/>
+          </linearGradient>
+
+          <radialGradient id="p3-surface" cx="35%" cy="32%" r="75%">
+            <stop offset="0%" stop-color="#e0c8d4"/>
+            <stop offset="50%" stop-color="#9c7c98"/>
+            <stop offset="100%" stop-color="#3e2c44"/>
+          </radialGradient>
+
+          <radialGradient id="p4-surface" cx="35%" cy="32%" r="75%">
+            <stop offset="0%" stop-color="#c8d4e0"/>
+            <stop offset="50%" stop-color="#7c8ca0"/>
+            <stop offset="100%" stop-color="#2a3848"/>
+          </radialGradient>
+          <linearGradient id="p4-bands" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#000" stop-opacity="0"/>
+            <stop offset="40%" stop-color="#000" stop-opacity="0.10"/>
+            <stop offset="50%" stop-color="#fff" stop-opacity="0.06"/>
+            <stop offset="60%" stop-color="#000" stop-opacity="0.10"/>
+            <stop offset="100%" stop-color="#000" stop-opacity="0.18"/>
+          </linearGradient>
+
+          <radialGradient id="moon-surface" cx="35%" cy="32%" r="75%">
+            <stop offset="0%" stop-color="#e8e0d0"/>
+            <stop offset="60%" stop-color="#a09080"/>
+            <stop offset="100%" stop-color="#3a3024"/>
+          </radialGradient>
+
+          <radialGradient id="atmo-shadow" cx="32%" cy="28%" r="90%">
+            <stop offset="35%" stop-color="#000" stop-opacity="0"/>
+            <stop offset="70%" stop-color="#0a0410" stop-opacity="0.30"/>
+            <stop offset="100%" stop-color="#0a0410" stop-opacity="0.65"/>
+          </radialGradient>
+
+          <radialGradient id="rim-light" cx="32%" cy="28%" r="50%">
+            <stop offset="60%" stop-color="#f4c98e" stop-opacity="0"/>
+            <stop offset="92%" stop-color="#f4c98e" stop-opacity="0.20"/>
+            <stop offset="100%" stop-color="#f4c98e" stop-opacity="0"/>
+          </radialGradient>
+
+          <radialGradient id="storm-spot" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#5a3855" stop-opacity="0.55"/>
+            <stop offset="60%" stop-color="#5a3855" stop-opacity="0.20"/>
+            <stop offset="100%" stop-color="#5a3855" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+
+        <g id="orbits"></g>
+        <g id="bodies"></g>
+      </svg>
+    </div>
+  </div>
+
+  <aside class="index-panel reveal">
+    <div class="index-head">
+      <span><strong>Orbit Index</strong></span>
+      <span>5 regions</span>
+    </div>
+    <ul class="index-list">
+      <li class="index-item active" data-target="atlas">
+        <span class="roman">0</span><span class="label">Atlas</span><span class="tag">core</span>
+      </li>
+      <li class="index-item" data-target="profile">
+        <span class="roman">I</span><span class="label">Profile</span><span class="tag">timeline</span>
+      </li>
+      <li class="index-item" data-target="builds">
+        <span class="roman">II</span><span class="label">Builds</span><span class="tag">projects</span>
+      </li>
+      <li class="index-item" data-target="signals">
+        <span class="roman">III</span><span class="label">Signals</span><span class="tag">insights</span>
+      </li>
+      <li class="index-item" data-target="connect">
+        <span class="roman">IV</span><span class="label">Connect</span><span class="tag">channel</span>
+      </li>
+    </ul>
+    <p class="index-blurb" id="blurb">A trajectory from Riverside coursework toward research at the bench.</p>
+    <div class="index-foot">
+      Active section · <span id="active-name">Atlas</span><br>
+      No. <span id="active-num">0</span> · context orbit
+    </div>
+  </aside>
+</section>
+
+<section id="profile" class="detail-section">
+  <div class="detail-header">
+    <div class="detail-numeral">I</div>
+    <div>
+      <div class="detail-title">Profile</div>
+      <div class="detail-subtitle">No. I · timeline · the long shoreline</div>
+    </div>
+    <div class="detail-aside">UC Riverside<br>ACM · VP Internal<br>Sophomore standing</div>
+  </div>
+  <div class="profile-grid">
+    <div>
+      <p>I'm Joshua — a first-year CS undergraduate with a <em>bioinformatics specialization</em>, raised close enough to the Pacific that the metaphor of tides shows up in everything I build.</p>
+      <p>My work moves between three currents: <em>systems</em> — memory, networking, the C++ side of architecture; <em>computation on biology</em> — RNA, NGS, the messy data the wet lab leaves behind; and <em>defense-adjacent tooling</em> built quietly in a home lab.</p>
+      <p>Right now I'm mapping a transfer to <em>UCSD's CS27</em> — articulation by petition, applications November 2027 — and looking for an undergraduate research seat where Python, Linux, and patience are the entry tickets.</p>
+    </div>
+    <ul class="timeline">
+      <li><span class="when">2026 · Q2</span><span class="what">Linear algebra · row reduction, RREF, systems</span></li>
+      <li><span class="when">2026 · Q2</span><span class="what">CS009C — C++ inheritance: Multi-Facet Savings Planner</span></li>
+      <li><span class="when">2026 · Q2</span><span class="what">Applied to Murn Lab — RNA / NGS computational biology</span></li>
+      <li><span class="when">2026 · Q1</span><span class="what">Cold outreach to Dr. Chang's deep-learning bioengineering lab</span></li>
+      <li><span class="when">2025 · Q4</span><span class="what">Elected VP of Internal Affairs, ACM @ UCR</span></li>
+      <li><span class="when">2025 · Q3</span><span class="what">Began home-lab work — networking, simulated tooling</span></li>
+      <li><span class="when">prior</span><span class="what">Foundational econ, precalc, and a long list of LeetCode notebooks</span></li>
+    </ul>
+  </div>
+</section>
+
+<section id="builds" class="detail-section">
+  <div class="detail-header">
+    <div class="detail-numeral">II</div>
+    <div>
+      <div class="detail-title">Builds</div>
+      <div class="detail-subtitle">No. II · selected works · five charted regions</div>
+    </div>
+    <div class="detail-aside">2024 — present<br>coursework / personal<br>five of many</div>
+  </div>
+  <div class="builds">
+    <div class="build">
+      <div class="build-num">i.</div>
+      <div class="build-title">Multi-Facet Savings Planner <span class="arrow">→</span></div>
+      <div class="build-desc">A C++ final: a base Account class with checking, savings, and term-deposit subclasses. Polymorphic dispatch over interest accrual, transfer rules, and statements.</div>
+      <div class="build-stack">C++ · OOP · CS009C</div>
+    </div>
+    <div class="build">
+      <div class="build-num">ii.</div>
+      <div class="build-title">Quiz Platform <span class="arrow">→</span></div>
+      <div class="build-desc">A Python quiz engine with persistent question banks, shuffled answers, and score history. A small project that taught me more about state than any lecture.</div>
+      <div class="build-stack">Python · CLI · OOP</div>
+    </div>
+    <div class="build">
+      <div class="build-num">iii.</div>
+      <div class="build-title">sleepstudy — Reaction-time Analysis <span class="arrow">→</span></div>
+      <div class="build-desc">A pandas walkthrough of the classic sleepstudy dataset: per-subject regression, mean-shift visualizations, and a conversation about what "average" hides.</div>
+      <div class="build-stack">Python · pandas</div>
+    </div>
+    <div class="build">
+      <div class="build-num">iv.</div>
+      <div class="build-title">Home Lab — Network &amp; Recon Sandbox <span class="arrow">→</span></div>
+      <div class="build-desc">A small isolated lab for exploring networking, packet inspection, and simulated attack paths. Built to learn defensive posture from the offensive side, in writing.</div>
+      <div class="build-stack">Linux · networking · security</div>
+    </div>
+    <div class="build">
+      <div class="build-num">v.</div>
+      <div class="build-title">CogniTrack <span class="arrow">→</span></div>
+      <div class="build-desc">An early-stage cognitive-health monitoring concept. Full-stack scaffolding — SQL, Node, Express, React — built to learn the shape of a real product end-to-end.</div>
+      <div class="build-stack">Node · React · SQL</div>
+    </div>
+  </div>
+</section>
+
+<section id="signals" class="detail-section">
+  <div class="detail-header">
+    <div class="detail-numeral">III</div>
+    <div>
+      <div class="detail-title">Signals</div>
+      <div class="detail-subtitle">No. III · field notes · what I'm thinking about</div>
+    </div>
+    <div class="detail-aside">unsorted<br>lightly edited<br>irregular cadence</div>
+  </div>
+  <div class="insights">
+    <article class="insight">
+      <div class="insight-tag">/ note · 001</div>
+      <h3>Independent understanding is the only currency that compounds.</h3>
+      <p>The temptation to outsource coursework to an LLM is real and growing. I keep a hard rule: I write the first pass alone. The model is for review, not authorship. Security work especially won't forgive the gap.</p>
+      <div class="insight-meta"><span>essay · draft</span><span>~4 min</span></div>
+    </article>
+    <article class="insight">
+      <div class="insight-tag">/ note · 002</div>
+      <h3>Articulation, by petition.</h3>
+      <p>UC-to-UC transfers don't share an ASSIST guarantee. Every CS course at UCR I'd want to count toward CS27 has to be argued for. I'm building the spreadsheet now, two years before I send it.</p>
+      <div class="insight-meta"><span>field note</span><span>~2 min</span></div>
+    </article>
+    <article class="insight">
+      <div class="insight-tag">/ note · 003</div>
+      <h3>Why bioinformatics, when I came in for security?</h3>
+      <p>Both fields are about reading hostile data carefully. Genomes don't lie on purpose, but they lie by accident, and the tooling for reading them — Python, shell, lots of patience — is the same toolbox I already use elsewhere.</p>
+      <div class="insight-meta"><span>essay · draft</span><span>~3 min</span></div>
+    </article>
+  </div>
+</section>
+
+<section id="connect" class="detail-section">
+  <div class="detail-header">
+    <div class="detail-numeral">IV</div>
+    <div>
+      <div class="detail-title">Connect</div>
+      <div class="detail-subtitle">No. IV · open channels · low-frequency, high-signal</div>
+    </div>
+    <div class="detail-aside">replies within ~48h<br>coffee in Riverside<br>Zoom otherwise</div>
+  </div>
+  <div class="connect-grid">
+    <div class="connect-headline">Tell me what you're <em>building</em>, what you're <em>reading</em>, or where the <em>research</em> seat is open.</div>
+    <ul class="channels">
+      <li><span>Email</span><span class="handle">joshua@example.dev</span></li>
+      <li><span>GitHub</span><span class="handle">github.com/jbumatay</span></li>
+      <li><span>LinkedIn</span><span class="handle">/in/joshua-bumatay</span></li>
+      <li><span>ACM @ UCR</span><span class="handle">acm.cs.ucr.edu</span></li>
+      <li><span>Terminal</span><span class="handle">/terminal · (coming soon)</span></li>
+    </ul>
+  </div>
+</section>
+
+<footer>
+  <span>© MMXXVI · J. Bumatay · charted in Riverside</span>
+  <span>v0.7 · each planet on its own plane</span>
+</footer>
+
+<aside class="axis-panel">
+  <div class="axis-head">
+    <span>Axis</span>
+    <div class="axis-buttons">
+      <button id="btn-reset" title="Reset axis">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
+      </button>
+      <button id="btn-pause" title="Pause orbits">
+        <svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="slider-row">
+    <label>Yaw</label>
+    <input type="range" id="yaw" min="-180" max="180" value="0" step="1">
+    <span class="val"><span id="yaw-val">0</span>°</span>
+  </div>
+  <div class="slider-row">
+    <label>Pitch</label>
+    <input type="range" id="pitch" min="0" max="80" value="55" step="1">
+    <span class="val"><span id="pitch-val">55</span>°</span>
+  </div>
+</aside>
+
+<div class="theme-pill">
+  <button class="swatch-cosmos active" data-theme="cosmos" title="Cosmos"></button>
+  <button class="swatch-ember" data-theme="ember" title="Ember"></button>
+  <button class="swatch-ice" data-theme="ice" title="Ice"></button>
+  <button class="swatch-terminal" data-theme="terminal" title="Terminal"></button>
+</div>
+
+<script>
+  // -------- STARFIELD --------
+  (function makeStars() {
+    const c = document.getElementById('stars');
+    for (let i = 0; i < 280; i++) {
+      const s = document.createElement('div');
+      s.className = 'star';
+      const r = Math.random();
+      const size = r < 0.85 ? (Math.random() * 1.0 + 0.3) : (Math.random() * 1.5 + 1.4);
+      if (r >= 0.85) s.classList.add('bright');
+      s.style.width = s.style.height = size + 'px';
+      s.style.left = Math.random() * 100 + '%';
+      s.style.top = Math.random() * 100 + '%';
+      const peak = r < 0.85 ? (0.25 + Math.random() * 0.4) : (0.65 + Math.random() * 0.3);
+      s.style.setProperty('--peak', peak.toFixed(2));
+      s.style.animationDelay = (Math.random() * 4) + 's';
+      s.style.animationDuration = (3 + Math.random() * 5) + 's';
+      c.appendChild(s);
+    }
+  })();
+
+  // -------- SOLAR SYSTEM CONFIG --------
+  // Each planet now has its OWN orbital plane in 3D, defined by:
+  //   incl: inclination (degrees) — tilt of the orbit's plane away from the system's main plane
+  //   node: longitude of ascending node (degrees) — the direction in which the orbit "tips up"
+  //   periArg: argument of periapsis — where the ellipse's closest point sits on its orbit
+  // Together with semi-major a / eccentricity ecc, this defines a fully scattered, real-feeling
+  // exoplanet system where orbits cross through each other at different angles.
+  const CX = 500, CY = 500;
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+
+  const PLANETS = [
+    { id: 'p1', a: 110, ecc: 0.18, incl: 12,  node: 45,   periArg: 30,  speed: 22,  start: 30,  size: 16, grad: 'p1-surface',
+      target: 'profile', name: 'Profile', tag: 'I · timeline',
+      hasRings: false, surfaceDetail: 'mottle' },
+    { id: 'p2', a: 240, ecc: 0.05, incl: -18, node: 110,  periArg: -40, speed: 11,  start: 140, size: 34, grad: 'p2-surface',
+      target: 'builds',  name: 'Builds',  tag: 'II · projects',
+      hasRings: true, hasMoon: true, surfaceDetail: 'bands' },
+    { id: 'p3', a: 320, ecc: 0.22, incl: 28,  node: 200,  periArg: 80,  speed: 7,   start: 220, size: 17, grad: 'p3-surface',
+      target: 'signals', name: 'Signals', tag: 'III · insights',
+      hasRings: false, surfaceDetail: 'storm' },
+    { id: 'p4', a: 440, ecc: 0.10, incl: -8,  node: 320,  periArg: 0,   speed: 4.0, start: 320, size: 26, grad: 'p4-surface',
+      target: 'connect', name: 'Connect', tag: 'IV · channels',
+      hasRings: false, surfaceDetail: 'ice-bands' }
+  ];
+
+  // Pre-compute trig + semi-minor axis for each
+  PLANETS.forEach(p => {
+    p.b = p.a * Math.sqrt(1 - p.ecc * p.ecc);
+    p.inclR = p.incl * Math.PI / 180;
+    p.nodeR = p.node * Math.PI / 180;
+    p.periR = p.periArg * Math.PI / 180;
+  });
+
+  const SUN_R = 38;
+
+  const RING_BANDS = [
+    { ri: 1.45, ro: 1.62, op: 0.32, color: '#8a6a40' },
+    { ri: 1.65, ro: 1.92, op: 0.55, color: '#d4a878' },
+    { ri: 1.95, ro: 1.99, op: 0.10, color: '#3a2a18' },
+    { ri: 2.02, ro: 2.30, op: 0.50, color: '#b8946a' },
+    { ri: 2.35, ro: 2.55, op: 0.22, color: '#7a5a38' }
+  ];
+
+  const orbitsG = document.getElementById('orbits');
+  const bodiesG = document.getElementById('bodies');
+  const defs = document.querySelector('#orbit-svg defs');
+
+  // For each planet, the orbit may go BEHIND the sun — we want the part in front of the sun
+  // to be drawn on top of the sun, and the part behind to be drawn below it. So instead of one
+  // path per orbit, we now build the orbit as 96 short LINE SEGMENTS, each with its own depth.
+  // We'll re-build and re-z-order them every frame as part of the depth sort.
+  PLANETS.forEach(p => {
+    const segs = [];
+    for (let i = 0; i < 96; i++) {
+      const seg = document.createElementNS(SVG_NS, 'line');
+      seg.setAttribute('class', 'orbit-ring' + (PLANETS.indexOf(p) % 2 ? ' dashed' : ''));
+      segs.push(seg);
+      orbitsG.appendChild(seg);
+    }
+    p._orbitSegs = segs;
+  });
+
+  // Per-planet clip paths
+  PLANETS.forEach(p => {
+    const cp = document.createElementNS(SVG_NS, 'clipPath');
+    cp.setAttribute('id', 'clip-' + p.id);
+    const cpc = document.createElementNS(SVG_NS, 'circle');
+    cpc.setAttribute('id', 'clipc-' + p.id);
+    cpc.setAttribute('r', p.size);
+    cp.appendChild(cpc);
+    defs.appendChild(cp);
+    p._clipCircle = cpc;
+  });
+
+  // Build planet groups
+  PLANETS.forEach(p => {
+    const g = document.createElementNS(SVG_NS, 'g');
+    g.setAttribute('class', 'planet-group');
+    g.setAttribute('id', 'group-' + p.id);
+    g.dataset.target = p.target;
+    g.setAttribute('role', 'button');
+    g.setAttribute('aria-label', p.name);
+    g.setAttribute('tabindex', '0');
+
+    // Per-planet warm halo
+    const haloGradId = `halo-${p.id}`;
+    const haloGrad = document.createElementNS(SVG_NS, 'radialGradient');
+    haloGrad.setAttribute('id', haloGradId);
+    haloGrad.setAttribute('cx', '50%');
+    haloGrad.setAttribute('cy', '50%');
+    haloGrad.setAttribute('r', '50%');
+    haloGrad.innerHTML = `
+      <stop offset="0%" stop-color="rgba(244,201,142,0.55)"/>
+      <stop offset="35%" stop-color="rgba(244,201,142,0.18)"/>
+      <stop offset="70%" stop-color="rgba(244,201,142,0.05)"/>
+      <stop offset="100%" stop-color="rgba(244,201,142,0)"/>
+    `;
+    defs.appendChild(haloGrad);
+    p._haloGrad = haloGrad;
+
+    const halo = document.createElementNS(SVG_NS, 'circle');
+    halo.setAttribute('class', 'planet-glow');
+    halo.setAttribute('r', p.size * 3.0);
+    halo.setAttribute('fill', `url(#${haloGradId})`);
+    halo.setAttribute('opacity', '0.85');
+    g.appendChild(halo);
+    p._halo = halo;
+
+    if (p.hasRings) {
+      p._ringsBack = [];
+      RING_BANDS.forEach((band, idx) => {
+        const path = document.createElementNS(SVG_NS, 'path');
+        path.setAttribute('fill', 'none');
+        path.setAttribute('stroke', band.color);
+        path.setAttribute('stroke-width', ((band.ro - band.ri) * p.size).toFixed(2));
+        path.setAttribute('opacity', band.op);
+        g.appendChild(path);
+        p._ringsBack.push(path);
+      });
+    }
+
+    const body = document.createElementNS(SVG_NS, 'circle');
+    body.setAttribute('class', 'planet-body');
+    body.setAttribute('r', p.size);
+    body.setAttribute('fill', `url(#${p.grad})`);
+    g.appendChild(body);
+
+    if (p.surfaceDetail === 'mottle') {
+      const detail = document.createElementNS(SVG_NS, 'circle');
+      detail.setAttribute('r', p.size);
+      detail.setAttribute('fill', 'url(#p1-mottle)');
+      detail.setAttribute('clip-path', `url(#clip-${p.id})`);
+      detail.setAttribute('opacity', '0.7');
+      g.appendChild(detail);
+      p._detail = detail;
+    } else if (p.surfaceDetail === 'bands') {
+      const detail = document.createElementNS(SVG_NS, 'rect');
+      detail.setAttribute('fill', 'url(#p2-bands)');
+      detail.setAttribute('clip-path', `url(#clip-${p.id})`);
+      g.appendChild(detail);
+      p._detail = detail;
+    } else if (p.surfaceDetail === 'storm') {
+      const detail = document.createElementNS(SVG_NS, 'ellipse');
+      detail.setAttribute('rx', p.size * 0.32);
+      detail.setAttribute('ry', p.size * 0.18);
+      detail.setAttribute('fill', 'url(#storm-spot)');
+      detail.setAttribute('clip-path', `url(#clip-${p.id})`);
+      g.appendChild(detail);
+      p._detail = detail;
+    } else if (p.surfaceDetail === 'ice-bands') {
+      const detail = document.createElementNS(SVG_NS, 'rect');
+      detail.setAttribute('fill', 'url(#p4-bands)');
+      detail.setAttribute('clip-path', `url(#clip-${p.id})`);
+      g.appendChild(detail);
+      p._detail = detail;
+    }
+
+    const shadow = document.createElementNS(SVG_NS, 'circle');
+    shadow.setAttribute('class', 'planet-shadow');
+    shadow.setAttribute('r', p.size);
+    shadow.setAttribute('fill', 'url(#atmo-shadow)');
+    g.appendChild(shadow);
+
+    const rim = document.createElementNS(SVG_NS, 'circle');
+    rim.setAttribute('class', 'planet-rim');
+    rim.setAttribute('r', p.size);
+    rim.setAttribute('fill', 'url(#rim-light)');
+    rim.setAttribute('opacity', '0.7');
+    g.appendChild(rim);
+
+    if (p.hasRings) {
+      p._ringsFront = [];
+      RING_BANDS.forEach((band, idx) => {
+        const path = document.createElementNS(SVG_NS, 'path');
+        path.setAttribute('fill', 'none');
+        path.setAttribute('stroke', band.color);
+        path.setAttribute('stroke-width', ((band.ro - band.ri) * p.size).toFixed(2));
+        path.setAttribute('opacity', band.op);
+        g.appendChild(path);
+        p._ringsFront.push(path);
+      });
+    }
+
+    const hit = document.createElementNS(SVG_NS, 'circle');
+    hit.setAttribute('class', 'planet-hit');
+    hit.setAttribute('r', Math.max(p.size + 28, 48));
+    g.appendChild(hit);
+
+    const label = document.createElementNS(SVG_NS, 'g');
+    label.setAttribute('class', 'planet-label');
+    const nameText = document.createElementNS(SVG_NS, 'text');
+    nameText.setAttribute('class', 'planet-name');
+    nameText.setAttribute('font-size', '24');
+    nameText.textContent = p.name;
+    const tagText = document.createElementNS(SVG_NS, 'text');
+    tagText.setAttribute('class', 'planet-tag');
+    tagText.setAttribute('font-size', '10');
+    tagText.textContent = p.tag;
+    label.appendChild(nameText);
+    label.appendChild(tagText);
+    g.appendChild(label);
+
+    bodiesG.appendChild(g);
+
+    g.addEventListener('click', () => {
+      setActive(p.target);
+      document.getElementById(p.target)?.scrollIntoView({ behavior: 'smooth' });
+    });
+    g.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        setActive(p.target);
+        document.getElementById(p.target)?.scrollIntoView({ behavior: 'smooth' });
+      }
+    });
+    g.addEventListener('pointerenter', () => p._halo.setAttribute('opacity', '1'));
+    g.addEventListener('pointerleave', () => p._halo.setAttribute('opacity', '0.85'));
+
+    p._g = g;
+    p._body = body;
+    p._shadow = shadow;
+    p._rim = rim;
+    p._label = label;
+    p._nameText = nameText;
+    p._tagText = tagText;
+
+    if (p.hasMoon) {
+      p.moon = {
+        orbitR: p.size * 2.2,
+        angle: 0,
+        speed: 90,
+        size: 4
+      };
+      const moonG = document.createElementNS(SVG_NS, 'g');
+      moonG.setAttribute('class', 'moon-group');
+      const moonBody = document.createElementNS(SVG_NS, 'circle');
+      moonBody.setAttribute('r', p.moon.size);
+      moonBody.setAttribute('fill', 'url(#moon-surface)');
+      moonG.appendChild(moonBody);
+      const moonShadow = document.createElementNS(SVG_NS, 'circle');
+      moonShadow.setAttribute('r', p.moon.size);
+      moonShadow.setAttribute('fill', 'url(#atmo-shadow)');
+      moonG.appendChild(moonShadow);
+      bodiesG.appendChild(moonG);
+      p.moon._g = moonG;
+      p.moon._body = moonBody;
+      p.moon._shadow = moonShadow;
+    }
+  });
+
+  // SUN
+  const sunG = document.createElementNS(SVG_NS, 'g');
+  sunG.setAttribute('id', 'sun-group');
+  sunG.style.cursor = 'pointer';
+  sunG.setAttribute('role', 'button');
+  sunG.setAttribute('aria-label', 'Atlas');
+  sunG.setAttribute('tabindex', '0');
+
+  const sunHaze = document.createElementNS(SVG_NS, 'circle');
+  sunHaze.setAttribute('cx', CX);
+  sunHaze.setAttribute('cy', CY);
+  sunHaze.setAttribute('r', SUN_R * 5.5);
+  sunHaze.setAttribute('fill', 'url(#sun-haze)');
+  sunG.appendChild(sunHaze);
+
+  const sunHalo = document.createElementNS(SVG_NS, 'circle');
+  sunHalo.setAttribute('cx', CX);
+  sunHalo.setAttribute('cy', CY);
+  sunHalo.setAttribute('r', SUN_R * 2.6);
+  sunHalo.setAttribute('fill', 'url(#sun-halo)');
+  sunG.appendChild(sunHalo);
+
+  const sunCore = document.createElementNS(SVG_NS, 'circle');
+  sunCore.setAttribute('cx', CX);
+  sunCore.setAttribute('cy', CY);
+  sunCore.setAttribute('r', SUN_R * 1.4);
+  sunCore.setAttribute('fill', 'url(#sun-core)');
+  sunG.appendChild(sunCore);
+
+  const sunHit = document.createElementNS(SVG_NS, 'circle');
+  sunHit.setAttribute('cx', CX);
+  sunHit.setAttribute('cy', CY);
+  sunHit.setAttribute('r', SUN_R * 2.0);
+  sunHit.setAttribute('fill', 'transparent');
+  sunG.appendChild(sunHit);
+
+  bodiesG.appendChild(sunG);
+
+  sunG.addEventListener('click', () => {
+    setActive('atlas');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+  sunG.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      setActive('atlas');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  });
+
+  let sunPulseT = 0;
+  function pulseSun() {
+    sunPulseT += 0.018;
+    sunCore.setAttribute('r', (SUN_R * 1.4 * (1 + Math.sin(sunPulseT) * 0.04)).toFixed(2));
+    sunHalo.setAttribute('r', (SUN_R * 2.6 * (1 + Math.sin(sunPulseT) * 0.06)).toFixed(2));
+    requestAnimationFrame(pulseSun);
+  }
+  pulseSun();
+
+  // -------- AXIS STATE --------
+  const yawEl = document.getElementById('yaw');
+  const pitchEl = document.getElementById('pitch');
+  const yawVal = document.getElementById('yaw-val');
+  const pitchVal = document.getElementById('pitch-val');
+
+  let yaw = 0, pitch = 55;
+  let paused = false;
+  let lastT = performance.now();
+  PLANETS.forEach(p => p.angle = p.start);
+
+  function applyAxis() {
+    yaw = parseFloat(yawEl.value);
+    pitch = parseFloat(pitchEl.value);
+    yawVal.textContent = Math.round(yaw);
+    pitchVal.textContent = Math.round(pitch);
+  }
+  yawEl.addEventListener('input', applyAxis);
+  pitchEl.addEventListener('input', applyAxis);
+  applyAxis();
+
+  document.getElementById('btn-reset').addEventListener('click', () => {
+    yawEl.value = 0; pitchEl.value = 55; applyAxis();
+  });
+
+  const pauseBtn = document.getElementById('btn-pause');
+  pauseBtn.addEventListener('click', () => {
+    paused = !paused;
+    pauseBtn.classList.toggle('active', paused);
+    pauseBtn.innerHTML = paused
+      ? '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>'
+      : '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/></svg>';
+  });
+
+  // -------- 3D PROJECTION --------
+  // Camera transform — yaw around Z, then pitch around X — applied to a WORLD point (x,y,z).
+  function project(x, y, z) {
+    const yawR = yaw * Math.PI / 180;
+    const pitchR = pitch * Math.PI / 180;
+    const x1 = x * Math.cos(yawR) - y * Math.sin(yawR);
+    const y1 = x * Math.sin(yawR) + y * Math.cos(yawR);
+    const cp = Math.cos(pitchR), sp = Math.sin(pitchR);
+    const yScreen = y1 * sp - z * cp;
+    const zCam = y1 * cp + z * sp;
+    return { x: x1, y: yScreen, z: zCam };
+  }
+
+  // ---- KEY: Compute a planet's (x,y,z) WORLD position given its orbital elements + true anomaly.
+  // Steps, in order:
+  //   1) Place the planet on its 2D ellipse in the orbit's own local plane (peri-frame).
+  //      The ellipse has semi-major a along local-x, semi-minor b along local-y; the focus (sun) is at +c on local-x.
+  //   2) Rotate the ellipse in its plane by `periArg` (sets which way periapsis points).
+  //   3) Tilt that plane by `incl` around the line of nodes (rotation around local-x).
+  //   4) Rotate the whole orbit around the system's Z by `node` to position the ascending node.
+  // The result is a 3D world coordinate. Different (incl, node) per planet => different planes.
+  function planetWorldXYZ(p, ang) {
+    // 1) ellipse in orbit-local plane, focus at origin (sun).
+    //    Standard: r = a(1-e^2) / (1 + e cos(true anomaly)).
+    //    But we'll just parameterize by ang (treated as a parameter, not strictly true anomaly,
+    //    which is fine for visualization — speed already varies via constant `speed`).
+    const c = p.a * p.ecc;
+    let xL = Math.cos(ang) * p.a - c;  // shift so sun is at the focus, not the geometric center
+    let yL = Math.sin(ang) * p.b;
+    let zL = 0;
+
+    // 2) periapsis rotation in the orbit's own plane (around local Z)
+    const cw = Math.cos(p.periR), sw = Math.sin(p.periR);
+    let x2 = xL * cw - yL * sw;
+    let y2 = xL * sw + yL * cw;
+    let z2 = 0;
+
+    // 3) inclination — tilt the plane around local-X (the line of nodes is currently x-axis)
+    const ci = Math.cos(p.inclR), si = Math.sin(p.inclR);
+    let x3 = x2;
+    let y3 = y2 * ci - z2 * si;
+    let z3 = y2 * si + z2 * ci;
+
+    // 4) longitude of ascending node — rotate the whole orbit around system Z
+    const cn = Math.cos(p.nodeR), sn = Math.sin(p.nodeR);
+    let x4 = x3 * cn - y3 * sn;
+    let y4 = x3 * sn + y3 * cn;
+    let z4 = z3;
+
+    return { x: x4, y: y4, z: z4 };
+  }
+
+  // For moons: the moon orbits in its parent planet's orbital plane.
+  // We compute a local offset in that plane, then apply the same incl/node rotations as the parent.
+  function moonWorldXYZ(p, ma) {
+    const parent = planetWorldXYZ(p, p.angle * Math.PI / 180);
+    // local offset in parent's orbital plane (before incl/node)
+    const lx = Math.cos(ma) * p.moon.orbitR;
+    const ly = Math.sin(ma) * p.moon.orbitR;
+    let z2 = 0;
+    // incl rotation
+    const ci = Math.cos(p.inclR), si = Math.sin(p.inclR);
+    let y3 = ly * ci - z2 * si;
+    let z3 = ly * si + z2 * ci;
+    // node rotation
+    const cn = Math.cos(p.nodeR), sn = Math.sin(p.nodeR);
+    const dx = lx * cn - y3 * sn;
+    const dy = lx * sn + y3 * cn;
+    return { x: parent.x + dx, y: parent.y + dy, z: parent.z + z3 };
+  }
+
+  // Build orbit as 96 line segments — each segment carries its own depth so we can z-sort
+  function rebuildOrbits() {
+    PLANETS.forEach(p => {
+      const N = p._orbitSegs.length;
+      // First, project every vertex
+      const verts = new Array(N + 1);
+      for (let i = 0; i <= N; i++) {
+        const ang = (i / N) * Math.PI * 2;
+        const w = planetWorldXYZ(p, ang);
+        const proj = project(w.x, w.y, w.z);
+        verts[i] = { sx: CX + proj.x, sy: CY + proj.y, z: proj.z };
+      }
+      // Wire each segment
+      for (let i = 0; i < N; i++) {
+        const a = verts[i], b = verts[i + 1];
+        const seg = p._orbitSegs[i];
+        seg.setAttribute('x1', a.sx.toFixed(2));
+        seg.setAttribute('y1', a.sy.toFixed(2));
+        seg.setAttribute('x2', b.sx.toFixed(2));
+        seg.setAttribute('y2', b.sy.toFixed(2));
+        // Average depth of the segment
+        seg._z = (a.z + b.z) / 2;
+      }
+    });
+  }
+
+  // Saturn ring arc — drawn in the planet's orbital plane around the planet's world position.
+  // Plane is defined by two basis vectors u, v rotated by incl/node like the orbit itself.
+  function buildRingArcPath(p, ringRadius, halfStart, halfEnd) {
+    // Need parent planet world XYZ
+    const parent = planetWorldXYZ(p, p.angle * Math.PI / 180);
+    const ci = Math.cos(p.inclR), si = Math.sin(p.inclR);
+    const cn = Math.cos(p.nodeR), sn = Math.sin(p.nodeR);
+    const N = 48;
+    let d = '';
+    for (let i = 0; i <= N; i++) {
+      const t = halfStart + (halfEnd - halfStart) * (i / N);
+      // local in-plane offset
+      const lx = Math.cos(t) * ringRadius;
+      const ly = Math.sin(t) * ringRadius;
+      // incl
+      const y3 = ly * ci, z3 = ly * si;
+      // node
+      const dx = lx * cn - y3 * sn;
+      const dy = lx * sn + y3 * cn;
+      const proj = project(parent.x + dx, parent.y + dy, parent.z + z3);
+      d += (i === 0 ? 'M' : 'L') + (CX + proj.x).toFixed(2) + ' ' + (CY + proj.y).toFixed(2) + ' ';
+    }
+    return d;
+  }
+
+  // Determine front/back ring half by sampling midpoints in 3D
+  function ringHalfIsFront(p, ringRadius) {
+    const parent = planetWorldXYZ(p, p.angle * Math.PI / 180);
+    const ci = Math.cos(p.inclR), si = Math.sin(p.inclR);
+    const cn = Math.cos(p.nodeR), sn = Math.sin(p.nodeR);
+    function midZ(t) {
+      const lx = Math.cos(t) * ringRadius;
+      const ly = Math.sin(t) * ringRadius;
+      const y3 = ly * ci, z3 = ly * si;
+      const dx = lx * cn - y3 * sn;
+      const dy = lx * sn + y3 * cn;
+      return project(parent.x + dx, parent.y + dy, parent.z + z3).z;
+    }
+    return midZ(Math.PI / 2) > midZ(3 * Math.PI / 2);
+  }
+
+  function refreshPlanetHaloColors() {
+    const cs = getComputedStyle(document.body);
+    const r = cs.getPropertyValue('--glow-r').trim() || '244';
+    const gv = cs.getPropertyValue('--glow-g').trim() || '201';
+    const b = cs.getPropertyValue('--glow-b').trim() || '142';
+    PLANETS.forEach(p => {
+      p._haloGrad.innerHTML = `
+        <stop offset="0%" stop-color="rgba(${r},${gv},${b},0.55)"/>
+        <stop offset="35%" stop-color="rgba(${r},${gv},${b},0.18)"/>
+        <stop offset="70%" stop-color="rgba(${r},${gv},${b},0.05)"/>
+        <stop offset="100%" stop-color="rgba(${r},${gv},${b},0)"/>
+      `;
+    });
+  }
+  refreshPlanetHaloColors();
+
+  // -------- ANIMATION LOOP --------
+  function tick(now) {
+    const dt = Math.min(0.05, (now - lastT) / 1000);
+    lastT = now;
+
+    if (!paused) {
+      PLANETS.forEach(p => {
+        p.angle = (p.angle + p.speed * dt) % 360;
+        if (p.moon) p.moon.angle = (p.moon.angle + p.moon.speed * dt) % 360;
+      });
+    }
+
+    rebuildOrbits();
+
+    const drawList = [];
+    PLANETS.forEach(p => {
+      const ang = p.angle * Math.PI / 180;
+      const w = planetWorldXYZ(p, ang);
+      const proj = project(w.x, w.y, w.z);
+      const depthScale = 1 + proj.z / 1600;
+      drawList.push({ p, sx: CX + proj.x, sy: CY + proj.y, z: proj.z, scale: depthScale, r: p.size * depthScale, w });
+    });
+
+    drawList.forEach(({ p, sx, sy, z, scale, r, w }) => {
+      p._halo.setAttribute('cx', sx);
+      p._halo.setAttribute('cy', sy);
+      p._halo.setAttribute('r', r * 3.0);
+
+      p._body.setAttribute('cx', sx);
+      p._body.setAttribute('cy', sy);
+      p._body.setAttribute('r', r);
+      p._shadow.setAttribute('cx', sx);
+      p._shadow.setAttribute('cy', sy);
+      p._shadow.setAttribute('r', r);
+      p._rim.setAttribute('cx', sx);
+      p._rim.setAttribute('cy', sy);
+      p._rim.setAttribute('r', r);
+      p._g.querySelector('.planet-hit').setAttribute('cx', sx);
+      p._g.querySelector('.planet-hit').setAttribute('cy', sy);
+      p._clipCircle.setAttribute('cx', sx);
+      p._clipCircle.setAttribute('cy', sy);
+      p._clipCircle.setAttribute('r', r);
+
+      if (p._detail) {
+        if (p.surfaceDetail === 'bands' || p.surfaceDetail === 'ice-bands') {
+          p._detail.setAttribute('x', sx - r);
+          p._detail.setAttribute('y', sy - r);
+          p._detail.setAttribute('width', r * 2);
+          p._detail.setAttribute('height', r * 2);
+        } else if (p.surfaceDetail === 'mottle') {
+          p._detail.setAttribute('cx', sx);
+          p._detail.setAttribute('cy', sy);
+          p._detail.setAttribute('r', r);
+        } else if (p.surfaceDetail === 'storm') {
+          p._detail.setAttribute('cx', sx + r * 0.20);
+          p._detail.setAttribute('cy', sy + r * 0.10);
+          p._detail.setAttribute('rx', r * 0.32);
+          p._detail.setAttribute('ry', r * 0.18);
+        }
+      }
+
+      if (p.hasRings) {
+        RING_BANDS.forEach((band, idx) => {
+          const ringRadiusWorld = p.size * (band.ri + band.ro) / 2;
+          const aIsFront = ringHalfIsFront(p, ringRadiusWorld);
+          const halfA = buildRingArcPath(p, ringRadiusWorld, 0, Math.PI);
+          const halfB = buildRingArcPath(p, ringRadiusWorld, Math.PI, 2 * Math.PI);
+          const strokeW = (band.ro - band.ri) * p.size * scale;
+          p._ringsBack[idx].setAttribute('stroke-width', strokeW.toFixed(2));
+          p._ringsFront[idx].setAttribute('stroke-width', strokeW.toFixed(2));
+          if (aIsFront) {
+            p._ringsBack[idx].setAttribute('d', halfB);
+            p._ringsFront[idx].setAttribute('d', halfA);
+          } else {
+            p._ringsBack[idx].setAttribute('d', halfA);
+            p._ringsFront[idx].setAttribute('d', halfB);
+          }
+        });
+      }
+
+      if (p.moon) {
+        const ma = p.moon.angle * Math.PI / 180;
+        const mw = moonWorldXYZ(p, ma);
+        const moonProj = project(mw.x, mw.y, mw.z);
+        const moonSX = CX + moonProj.x;
+        const moonSY = CY + moonProj.y;
+        const moonScale = 1 + moonProj.z / 1600;
+        const moonR = p.moon.size * moonScale;
+        p.moon._body.setAttribute('cx', moonSX);
+        p.moon._body.setAttribute('cy', moonSY);
+        p.moon._body.setAttribute('r', moonR);
+        p.moon._shadow.setAttribute('cx', moonSX);
+        p.moon._shadow.setAttribute('cy', moonSY);
+        p.moon._shadow.setAttribute('r', moonR);
+        p.moon._z = moonProj.z;
+      }
+
+      const labelX = sx + r + 14;
+      p._nameText.setAttribute('x', labelX);
+      p._nameText.setAttribute('y', sy);
+      p._tagText.setAttribute('x', labelX);
+      p._tagText.setAttribute('y', sy + 16);
+    });
+
+    // ---- DEPTH SORT — orbit segments interleaved with bodies ----
+    // Orbits live in a separate g (#orbits) which sits BEHIND the bodies layer in source order,
+    // so to make orbit-segments-in-front-of-sun render above the sun, we'd need them inside #bodies.
+    // Simpler approach: leave orbits behind everything (this is fine — they're faint anyway).
+    // But still depth-sort the segments INTERNALLY so the part of the orbit "closer" to the viewer
+    // overlaps any dim sections, giving the right sense of layering when orbits cross.
+    // Then depth-sort planets/sun/moons in #bodies.
+    PLANETS.forEach(p => {
+      // sort segments by their average z (back-to-front)
+      const sorted = p._orbitSegs.slice().sort((s1, s2) => s1._z - s2._z);
+      sorted.forEach(seg => orbitsG.appendChild(seg));
+    });
+
+    const items = drawList.map(d => ({ z: d.z, node: d.p._g }));
+    items.push({ z: 0, node: sunG });
+    PLANETS.forEach(p => {
+      if (p.moon) items.push({ z: p.moon._z, node: p.moon._g });
+    });
+    items.sort((a, b) => a.z - b.z);
+    items.forEach(it => bodiesG.appendChild(it.node));
+
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+
+  // -------- THEME SWITCHER --------
+  document.querySelectorAll('.theme-pill button').forEach(b => {
+    b.addEventListener('click', () => {
+      document.body.dataset.theme = b.dataset.theme;
+      document.querySelectorAll('.theme-pill button').forEach(x => x.classList.toggle('active', x === b));
+      requestAnimationFrame(refreshPlanetHaloColors);
+    });
+  });
+
+  // -------- INDEX PANEL & ACTIVE STATE --------
+  const blurbs = {
+    atlas: 'A trajectory from Riverside coursework toward research at the bench.',
+    profile: 'Where the timeline lives — coursework, leadership, and the next port.',
+    builds: 'Five things I wrote on purpose, plus the patience to debug them.',
+    signals: 'Field notes — independent thinking, articulation, and the bioinfo turn.',
+    connect: 'Replies within 48 hours. Coffee in Riverside, Zoom otherwise.'
+  };
+  const numerals = { atlas: '0', profile: 'I', builds: 'II', signals: 'III', connect: 'IV' };
+  const names = { atlas: 'Atlas', profile: 'Profile', builds: 'Builds', signals: 'Signals', connect: 'Connect' };
+
+  function setActive(target) {
+    document.querySelectorAll('.index-item').forEach(li => {
+      li.classList.toggle('active', li.dataset.target === target);
+    });
+    document.querySelectorAll('.planet-group').forEach(g => {
+      g.classList.toggle('active', g.dataset.target === target);
+    });
+    document.getElementById('blurb').textContent = blurbs[target] || blurbs.atlas;
+    document.getElementById('active-name').textContent = names[target] || 'Atlas';
+    document.getElementById('active-num').textContent = numerals[target] || '0';
+  }
+
+  document.querySelectorAll('.index-item').forEach(li => {
+    li.addEventListener('click', () => {
+      const t = li.dataset.target;
+      setActive(t);
+      if (t !== 'atlas') document.getElementById(t)?.scrollIntoView({ behavior: 'smooth' });
+      else window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  });
+
+  const sectionsList = ['profile', 'builds', 'signals', 'connect'];
+  const sectionEls = sectionsList.map(id => ({ id, el: document.getElementById(id) }));
+  window.addEventListener('scroll', () => {
+    const y = window.scrollY + window.innerHeight * 0.4;
+    if (y < window.innerHeight * 0.6) { setActive('atlas'); return; }
+    let current = 'atlas';
+    for (const s of sectionEls) {
+      if (s.el && s.el.offsetTop <= y) current = s.id;
+    }
+    setActive(current);
+  }, { passive: true });
+
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+    });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.reveal, .build, .insight, .timeline li').forEach(el => {
+    el.classList.add('reveal');
+    io.observe(el);
+  });
+
+  const obs = document.getElementById('observer-count');
+  let count = 1;
+  setInterval(() => {
+    if (Math.random() > 0.7) {
+      count = Math.max(1, count + (Math.random() > 0.3 ? 1 : -1));
+      obs.textContent = count;
+    }
+  }, 4000);
+</script>
+</body>
+</html>
