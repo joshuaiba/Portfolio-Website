@@ -1,0 +1,84 @@
+:root,
+[data-theme="cosmos"] {
+  --bg-deep: #030214;
+  --bg-mid: #0c0620;
+  --bg-warm: #1a0d2e;
+  --neb-rose: rgba(170, 80, 110, 0.10);
+  --neb-violet: rgba(90, 50, 140, 0.13);
+  --neb-amber: rgba(200, 130, 90, 0.06);
+  --ink: #f4ead8;
+  --ink-dim: #a89878;
+  --ink-faint: #5a4d3d;
+  --rule: rgba(244, 234, 216, 0.09);
+  --accent: #f4c98e;
+  --accent-2: #d49060;
+  --panel: rgba(12, 6, 28, 0.65);
+  --panel-border: rgba(244, 234, 216, 0.09);
+  --orbit-stroke: rgba(244, 234, 216, 0.16);
+  --glow-r: 244;
+  --glow-g: 201;
+  --glow-b: 142;
+}
+
+[data-theme="ember"] {
+  --bg-deep: #060201;
+  --bg-mid: #1a0805;
+  --bg-warm: #2a0e08;
+  --neb-rose: rgba(180, 70, 50, 0.12);
+  --neb-violet: rgba(140, 50, 40, 0.10);
+  --neb-amber: rgba(220, 140, 80, 0.06);
+  --ink: #f7e4cc;
+  --ink-dim: #b89878;
+  --ink-faint: #5a3f2a;
+  --rule: rgba(247, 228, 204, 0.09);
+  --accent: #ff9a5a;
+  --accent-2: #d96a32;
+  --panel: rgba(20, 8, 5, 0.65);
+  --panel-border: rgba(247, 228, 204, 0.09);
+  --orbit-stroke: rgba(247, 228, 204, 0.16);
+  --glow-r: 255;
+  --glow-g: 154;
+  --glow-b: 90;
+}
+
+[data-theme="ice"] {
+  --bg-deep: #050d1a;
+  --bg-mid: #0c1e34;
+  --bg-warm: #1a3050;
+  --neb-rose: rgba(140, 180, 220, 0.10);
+  --neb-violet: rgba(110, 160, 210, 0.14);
+  --neb-amber: rgba(180, 210, 235, 0.06);
+  --ink: #e8f0fa;
+  --ink-dim: #8aa8c4;
+  --ink-faint: #486078;
+  --rule: rgba(200, 220, 240, 0.10);
+  --accent: #a8c8e8;
+  --accent-2: #6a98c0;
+  --panel: rgba(10, 22, 40, 0.65);
+  --panel-border: rgba(200, 220, 240, 0.10);
+  --orbit-stroke: rgba(180, 210, 235, 0.16);
+  --glow-r: 168;
+  --glow-g: 200;
+  --glow-b: 232;
+}
+
+[data-theme="terminal"] {
+  --bg-deep: #010403;
+  --bg-mid: #050f08;
+  --bg-warm: #08180c;
+  --neb-rose: rgba(60, 140, 70, 0.10);
+  --neb-violet: rgba(50, 120, 80, 0.10);
+  --neb-amber: rgba(160, 220, 160, 0.04);
+  --ink: #d4f4d4;
+  --ink-dim: #6da06d;
+  --ink-faint: #345434;
+  --rule: rgba(212, 244, 212, 0.09);
+  --accent: #c8efc8;
+  --accent-2: #6dc56d;
+  --panel: rgba(5, 14, 8, 0.65);
+  --panel-border: rgba(212, 244, 212, 0.09);
+  --orbit-stroke: rgba(212, 244, 212, 0.16);
+  --glow-r: 200;
+  --glow-g: 239;
+  --glow-b: 200;
+}
