@@ -1,23 +1,23 @@
 :root,
 [data-theme="cosmos"] {
-  --bg-deep: #030214;
-  --bg-mid: #0c0620;
-  --bg-warm: #1a0d2e;
-  --neb-rose: rgba(170, 80, 110, 0.10);
-  --neb-violet: rgba(90, 50, 140, 0.13);
-  --neb-amber: rgba(200, 130, 90, 0.06);
-  --ink: #f4ead8;
-  --ink-dim: #a89878;
-  --ink-faint: #5a4d3d;
-  --rule: rgba(244, 234, 216, 0.09);
-  --accent: #f4c98e;
-  --accent-2: #d49060;
-  --panel: rgba(12, 6, 28, 0.65);
-  --panel-border: rgba(244, 234, 216, 0.09);
-  --orbit-stroke: rgba(244, 234, 216, 0.16);
-  --glow-r: 244;
-  --glow-g: 201;
-  --glow-b: 142;
+  --bg-deep: #03061a;
+  --bg-mid: #07112a;
+  --bg-warm: #0d1f3c;
+  --neb-rose: rgba(80, 130, 200, 0.09);
+  --neb-violet: rgba(120, 140, 200, 0.06);
+  --neb-amber: rgba(80, 130, 200, 0);
+  --ink: #eaf0fa;
+  --ink-dim: #8a9cb8;
+  --ink-faint: #4a5876;
+  --rule: rgba(234, 240, 250, 0.08);
+  --accent: #a8c8e8;
+  --accent-2: #6a98c0;
+  --panel: rgba(8, 18, 36, 0.62);
+  --panel-border: rgba(234, 240, 250, 0.08);
+  --orbit-stroke: rgba(234, 240, 250, 0.12);
+  --glow-r: 168;
+  --glow-g: 200;
+  --glow-b: 232;
 }
 
 [data-theme="ember"] {

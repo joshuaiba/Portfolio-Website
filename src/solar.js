@@ -276,7 +276,10 @@ function buildSun() {
   return { group: g, core: refs[2], halo: refs[1] };
 }
 
-function ringHalfPath(p, radius, halfStart, halfEnd, project) {
+// Emits coordinates in the planet group's LOCAL space (the group has
+// `translate(sx,sy) scale(scale)` applied), so we subtract the planet's
+// screen position and divide by scale.
+function ringHalfPath(p, radius, halfStart, halfEnd, project, sx, sy, scale) {
   const parent = planetWorldXYZ(p, p.angle * Math.PI / 180);
   const ci = Math.cos(p.inclR), si = Math.sin(p.inclR);
   const cn = Math.cos(p.nodeR), sn = Math.sin(p.nodeR);
@@ -290,7 +293,9 @@ function ringHalfPath(p, radius, halfStart, halfEnd, project) {
     const dx = lx * cn - y3 * sn;
     const dy = lx * sn + y3 * cn;
     const proj = project(parent.x + dx, parent.y + dy, parent.z + z3);
-    d += (i === 0 ? 'M' : 'L') + (CX + proj.x).toFixed(2) + ' ' + (CY + proj.y).toFixed(2) + ' ';
+    const localX = ((CX + proj.x) - sx) / scale;
+    const localY = ((CY + proj.y) - sy) / scale;
+    d += (i === 0 ? 'M' : 'L') + localX.toFixed(2) + ' ' + localY.toFixed(2) + ' ';
   }
   return d;
 }
@@ -453,9 +458,9 @@ export function initSolar({ onSelect, getView }) {
         RING_BANDS.forEach((band, i) => {
           const radius = p.size * (band.ri + band.ro) / 2;
           const aFront = ringFrontIsA(p, radius, project);
-          const halfA = ringHalfPath(p, radius, 0, Math.PI, project);
-          const halfB = ringHalfPath(p, radius, Math.PI, 2 * Math.PI, project);
-          const sw = ((band.ro - band.ri) * p.size * scale).toFixed(2);
+          const halfA = ringHalfPath(p, radius, 0, Math.PI, project, sx, sy, scale);
+          const halfB = ringHalfPath(p, radius, Math.PI, 2 * Math.PI, project, sx, sy, scale);
+          const sw = ((band.ro - band.ri) * p.size).toFixed(2);
           p._ringsBack[i].setAttribute('stroke-width', sw);
           p._ringsFront[i].setAttribute('stroke-width', sw);
           p._ringsBack[i].setAttribute('d',  aFront ? halfB : halfA);

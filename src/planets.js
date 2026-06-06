@@ -8,12 +8,13 @@
 
 export const SUN_R = 38;
 
+// Sized to stay well within Saturn's own orbital lane.
+// ri/ro are multiples of the planet's radius.
 export const RING_BANDS = [
-  { ri: 1.45, ro: 1.62, op: 0.32, color: '#8a6a40' },
-  { ri: 1.65, ro: 1.92, op: 0.55, color: '#d4a878' },
-  { ri: 1.95, ro: 1.99, op: 0.10, color: '#3a2a18' },
-  { ri: 2.02, ro: 2.30, op: 0.50, color: '#b8946a' },
-  { ri: 2.35, ro: 2.55, op: 0.22, color: '#7a5a38' },
+  { ri: 1.16, ro: 1.30, op: 0.25, color: '#8a6a40' }, // C ring
+  { ri: 1.33, ro: 1.48, op: 0.55, color: '#d4a878' }, // B ring
+  { ri: 1.51, ro: 1.54, op: 0.08, color: '#3a2a18' }, // Cassini division
+  { ri: 1.57, ro: 1.78, op: 0.45, color: '#b8946a' }, // A ring
 ];
 
 export const PLANETS = [

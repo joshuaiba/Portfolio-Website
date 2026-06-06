@@ -238,7 +238,7 @@ input[type="range"]::-moz-range-thumb {
   border-color: var(--ink);
   box-shadow: 0 0 0 2px var(--bg-mid), 0 0 0 3px var(--ink);
 }
-.theme-pill .swatch-cosmos { background: linear-gradient(135deg, #f4ead8, #b8a890); }
+.theme-pill .swatch-cosmos { background: linear-gradient(135deg, #a8c8e8, #4a6688); }
 .theme-pill .swatch-ember { background: linear-gradient(135deg, #ff9a5a, #c84020); }
 .theme-pill .swatch-ice { background: linear-gradient(135deg, #a8c8e8, #486078); }
 .theme-pill .swatch-terminal { background: linear-gradient(135deg, #c8efc8, #4a8a4a); }
