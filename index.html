@@ -3,219 +3,240 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Joshua Bumatay — Portfolio</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<title>Joshua Bumatay — Software Engineer</title>
+<meta name="description" content="Joshua Bumatay — CS & Bioinformatics student at UC Riverside building software across systems, data-driven biology, and security tooling." />
+<meta property="og:title" content="Joshua Bumatay — Software Engineer" />
+<meta property="og:description" content="Systems, data-driven biology, and security tooling. Precision-built software from bare metal to living data." />
+<meta property="og:type" content="website" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='5' fill='%237c9cff'/%3E%3Cellipse cx='16' cy='16' rx='13' ry='5.5' fill='none' stroke='%235fe3c0' stroke-width='1.5' transform='rotate(-24 16 16)'/%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
 <script type="module" src="/src/main.js"></script>
 </head>
-<body data-theme="cosmos">
+<body>
 
-<div class="cosmos-bg"></div>
-<div class="stars" id="stars"></div>
+<a class="skip-link" href="#main">Skip to content</a>
 
-<header>
-  <div class="chip"><span class="dot"></span><strong id="observer-count">1</strong>&nbsp;observer</div>
-  <div class="chip" onclick="document.getElementById('connect').scrollIntoView()">Terminal&nbsp;↗</div>
+<div class="space-bg" aria-hidden="true"></div>
+<canvas id="starfield" aria-hidden="true"></canvas>
+<div id="scroll-progress" aria-hidden="true"></div>
+
+<nav class="site-nav" id="site-nav" aria-label="Primary">
+  <div class="container nav-inner">
+    <a class="brand" href="#top">
+      <span class="brand-mark" aria-hidden="true">JB</span>
+      Joshua Bumatay
+    </a>
+    <button class="menu-toggle" id="menu-toggle" aria-expanded="false" aria-label="Toggle menu">
+      <span></span>
+    </button>
+    <div class="nav-links">
+      <a class="nav-link" data-nav-link href="#skills">Capabilities</a>
+      <a class="nav-link" data-nav-link href="#work">Work</a>
+      <a class="nav-link" data-nav-link href="#about">About</a>
+      <a class="nav-link" data-nav-link href="#contact">Contact</a>
+      <a class="btn btn-ghost nav-cta" href="/resume.pdf" target="_blank" rel="noopener">Résumé</a>
+    </div>
+  </div>
+</nav>
+
+<main id="main">
+
+<header class="hero container" id="top">
+  <p class="hero-status" data-anim="1">
+    <span class="chip"><span class="status-dot" aria-hidden="true"></span>Open to internships &amp; research — Summer 2027</span>
+  </p>
+  <h1 data-anim="2">Precision&#8209;built software, from <span class="grad-text">bare metal</span> to <span class="grad-text">living data</span>.</h1>
+  <p class="hero-sub" data-anim="3">
+    I'm Joshua — a <strong>CS &amp; Bioinformatics</strong> student at UC Riverside working across
+    systems programming, computational biology, and security tooling. I care about performance,
+    craft, and the details most people never notice.
+  </p>
+  <div class="hero-actions" data-anim="4">
+    <a class="btn btn-primary" href="#skills">Explore capabilities <span class="arrow" aria-hidden="true">→</span></a>
+    <a class="btn btn-ghost" href="#work">Selected work</a>
+  </div>
+  <p class="hero-meta" data-anim="5">
+    <span>UC Riverside '29</span>
+    <span>ACM · VP Internal Affairs</span>
+    <span>Riverside, CA</span>
+  </p>
+  <div class="scroll-cue" aria-hidden="true"></div>
 </header>
 
-<section class="hero">
-  <div class="hero-stage">
-    <h1 class="hero-title reveal">Joshua Bumatay's <em>portfolio</em></h1>
-    <p class="hero-sub reveal">Selected work across systems engineering, computational biology, and security-adjacent tooling. First-year CS &amp; Bioinformatics at UC&nbsp;Riverside, charting a course toward UCSD.</p>
+<section class="section container" id="skills" aria-label="Capabilities">
+  <header class="section-head reveal">
+    <p class="eyebrow">01 — Capabilities</p>
+    <h2 class="section-title">A constellation of <em>capabilities</em></h2>
+    <p class="section-lede">
+      Every star is a technology I've actually shipped with; every line is a pairing
+      I use together. Hover to explore, or focus a domain.
+    </p>
+  </header>
 
-    <div class="orbit-stage reveal">
-      <svg id="orbit-svg" class="orbit-svg" viewBox="0 0 1000 1000" xmlns="http://www.w3.org/2000/svg"></svg>
+  <div class="constellation-panel reveal">
+    <div class="constellation-toolbar" id="skill-toolbar" role="toolbar" aria-label="Focus a skill domain"></div>
+    <div class="constellation-stage">
+      <canvas id="constellation" aria-hidden="true"></canvas>
+      <div class="constellation-tooltip" id="skill-tooltip" role="status" aria-live="polite"></div>
+      <p class="constellation-hint">hover a star · click to focus its domain</p>
     </div>
   </div>
 
-  <aside class="index-panel reveal">
-    <div class="index-head">
-      <span><strong>Orbit Index</strong></span>
-      <span>5 regions</span>
-    </div>
-    <ul class="index-list">
-      <li class="index-item active" data-target="atlas">
-        <span class="roman">0</span><span class="label">Atlas</span><span class="tag">core</span>
-      </li>
-      <li class="index-item" data-target="profile">
-        <span class="roman">I</span><span class="label">Profile</span><span class="tag">timeline</span>
-      </li>
-      <li class="index-item" data-target="builds">
-        <span class="roman">II</span><span class="label">Builds</span><span class="tag">projects</span>
-      </li>
-      <li class="index-item" data-target="signals">
-        <span class="roman">III</span><span class="label">Signals</span><span class="tag">insights</span>
-      </li>
-      <li class="index-item" data-target="connect">
-        <span class="roman">IV</span><span class="label">Connect</span><span class="tag">channel</span>
-      </li>
-    </ul>
-    <p class="index-blurb" id="blurb">A trajectory from Riverside coursework toward research at the bench.</p>
-    <div class="index-foot">
-      Active section · <span id="active-name">Atlas</span><br>
-      No. <span id="active-num">0</span> · context orbit
-    </div>
-  </aside>
+  <div class="skill-cards" id="skill-cards"></div>
 </section>
 
-<section id="profile" class="detail-section">
-  <div class="detail-header">
-    <div class="detail-numeral">I</div>
-    <div>
-      <div class="detail-title">Profile</div>
-      <div class="detail-subtitle">No. I · timeline · the long shoreline</div>
-    </div>
-    <div class="detail-aside">UC Riverside<br>ACM · VP Internal<br>Sophomore standing</div>
-  </div>
-  <div class="profile-grid">
-    <div>
-      <p>I'm Joshua — a first-year CS undergraduate with a <em>bioinformatics specialization</em>, raised close enough to the Pacific that the metaphor of tides shows up in everything I build.</p>
-      <p>My work moves between three currents: <em>systems</em> — memory, networking, the C++ side of architecture; <em>computation on biology</em> — RNA, NGS, the messy data the wet lab leaves behind; and <em>defense-adjacent tooling</em> built quietly in a home lab.</p>
-      <p>Right now I'm mapping a transfer to <em>UCSD's CS27</em> — articulation by petition, applications November 2027 — and looking for an undergraduate research seat where Python, Linux, and patience are the entry tickets.</p>
-    </div>
-    <ul class="timeline">
-      <li><span class="when">2026 · Q2</span><span class="what">Linear algebra · row reduction, RREF, systems</span></li>
-      <li><span class="when">2026 · Q2</span><span class="what">CS009C — C++ inheritance: Multi-Facet Savings Planner</span></li>
-      <li><span class="when">2026 · Q2</span><span class="what">Applied to Murn Lab — RNA / NGS computational biology</span></li>
-      <li><span class="when">2026 · Q1</span><span class="what">Cold outreach to Dr. Chang's deep-learning bioengineering lab</span></li>
-      <li><span class="when">2025 · Q4</span><span class="what">Elected VP of Internal Affairs, ACM @ UCR</span></li>
-      <li><span class="when">2025 · Q3</span><span class="what">Began home-lab work — networking, simulated tooling</span></li>
-      <li><span class="when">prior</span><span class="what">Foundational econ, precalc, and a long list of LeetCode notebooks</span></li>
-    </ul>
-  </div>
-</section>
+<section class="section container" id="work" aria-label="Selected work">
+  <header class="section-head reveal">
+    <p class="eyebrow">02 — Selected work</p>
+    <h2 class="section-title">Things I've <em>built</em> on purpose</h2>
+    <p class="section-lede">
+      Coursework, home-lab experiments, and product scaffolding — each one chosen
+      because it taught me something I still use.
+    </p>
+  </header>
 
-<section id="builds" class="detail-section">
-  <div class="detail-header">
-    <div class="detail-numeral">II</div>
-    <div>
-      <div class="detail-title">Builds</div>
-      <div class="detail-subtitle">No. II · selected works · five charted regions</div>
-    </div>
-    <div class="detail-aside">2024 — present<br>coursework / personal<br>five of many</div>
-  </div>
-  <div class="builds">
-    <div class="build">
-      <div class="build-num">i.</div>
-      <div class="build-title">Multi-Facet Savings Planner <span class="arrow">→</span></div>
-      <div class="build-desc">A C++ final: a base Account class with checking, savings, and term-deposit subclasses. Polymorphic dispatch over interest accrual, transfer rules, and statements.</div>
-      <div class="build-stack">C++ · OOP · CS009C</div>
-    </div>
-    <div class="build">
-      <div class="build-num">ii.</div>
-      <div class="build-title">Quiz Platform <span class="arrow">→</span></div>
-      <div class="build-desc">A Python quiz engine with persistent question banks, shuffled answers, and score history. A small project that taught me more about state than any lecture.</div>
-      <div class="build-stack">Python · CLI · OOP</div>
-    </div>
-    <div class="build">
-      <div class="build-num">iii.</div>
-      <div class="build-title">sleepstudy — Reaction-time Analysis <span class="arrow">→</span></div>
-      <div class="build-desc">A pandas walkthrough of the classic sleepstudy dataset: per-subject regression, mean-shift visualizations, and a conversation about what "average" hides.</div>
-      <div class="build-stack">Python · pandas</div>
-    </div>
-    <div class="build">
-      <div class="build-num">iv.</div>
-      <div class="build-title">Home Lab — Network &amp; Recon Sandbox <span class="arrow">→</span></div>
-      <div class="build-desc">A small isolated lab for exploring networking, packet inspection, and simulated attack paths. Built to learn defensive posture from the offensive side, in writing.</div>
-      <div class="build-stack">Linux · networking · security</div>
-    </div>
-    <div class="build">
-      <div class="build-num">v.</div>
-      <div class="build-title">CogniTrack <span class="arrow">→</span></div>
-      <div class="build-desc">An early-stage cognitive-health monitoring concept. Full-stack scaffolding — SQL, Node, Express, React — built to learn the shape of a real product end-to-end.</div>
-      <div class="build-stack">Node · React · SQL</div>
-    </div>
-  </div>
-</section>
-
-<section id="signals" class="detail-section">
-  <div class="detail-header">
-    <div class="detail-numeral">III</div>
-    <div>
-      <div class="detail-title">Signals</div>
-      <div class="detail-subtitle">No. III · field notes · what I'm thinking about</div>
-    </div>
-    <div class="detail-aside">unsorted<br>lightly edited<br>irregular cadence</div>
-  </div>
-  <div class="insights">
-    <article class="insight">
-      <div class="insight-tag">/ note · 001</div>
-      <h3>Independent understanding is the only currency that compounds.</h3>
-      <p>The temptation to outsource coursework to an LLM is real and growing. I keep a hard rule: I write the first pass alone. The model is for review, not authorship. Security work especially won't forgive the gap.</p>
-      <div class="insight-meta"><span>essay · draft</span><span>~4 min</span></div>
+  <div class="work-grid">
+    <article class="project glow-card is-featured reveal" style="--i:0">
+      <div class="project-top">
+        <span class="project-index">001</span>
+        <span class="project-status">In progress</span>
+      </div>
+      <h3>CogniTrack</h3>
+      <p>An early-stage cognitive-health monitoring product. Relational schema, REST API, and a
+         React dashboard — full-stack scaffolding built to learn the shape of a real product end to end.</p>
+      <div class="project-stack">
+        <span>React</span><span>Node.js</span><span>Express</span><span>SQL</span>
+      </div>
     </article>
-    <article class="insight">
-      <div class="insight-tag">/ note · 002</div>
-      <h3>Articulation, by petition.</h3>
-      <p>UC-to-UC transfers don't share an ASSIST guarantee. Every CS course at UCR I'd want to count toward CS27 has to be argued for. I'm building the spreadsheet now, two years before I send it.</p>
-      <div class="insight-meta"><span>field note</span><span>~2 min</span></div>
+
+    <article class="project glow-card is-featured reveal" style="--i:1">
+      <div class="project-top">
+        <span class="project-index">002</span>
+        <span class="project-status">Ongoing</span>
+      </div>
+      <h3>Home Lab — Network &amp; Security Sandbox</h3>
+      <p>An isolated virtual lab for packet inspection, network topology experiments, and simulated
+         attack paths — learning defensive posture from the offensive side, documented in writing.</p>
+      <div class="project-stack">
+        <span>Linux</span><span>Wireshark</span><span>Virtualization</span><span>Networking</span>
+      </div>
     </article>
-    <article class="insight">
-      <div class="insight-tag">/ note · 003</div>
-      <h3>Why bioinformatics, when I came in for security?</h3>
-      <p>Both fields are about reading hostile data carefully. Genomes don't lie on purpose, but they lie by accident, and the tooling for reading them — Python, shell, lots of patience — is the same toolbox I already use elsewhere.</p>
-      <div class="insight-meta"><span>essay · draft</span><span>~3 min</span></div>
+
+    <article class="project glow-card reveal" style="--i:2">
+      <div class="project-top">
+        <span class="project-index">003</span>
+        <span class="project-status">Coursework</span>
+      </div>
+      <h3>Multi-Facet Savings Planner</h3>
+      <p>A C++ banking model: an abstract account base with checking, savings, and term-deposit
+         subclasses, using polymorphic dispatch for interest and transfer rules.</p>
+      <div class="project-stack">
+        <span>C++</span><span>OOP</span>
+      </div>
+    </article>
+
+    <article class="project glow-card reveal" style="--i:3">
+      <div class="project-top">
+        <span class="project-index">004</span>
+        <span class="project-status">Analysis</span>
+      </div>
+      <h3>sleepstudy — Reaction-Time Analysis</h3>
+      <p>Per-subject regressions over the classic sleepstudy dataset, with visualizations of what
+         "average" hides when reaction times degrade under sleep deprivation.</p>
+      <div class="project-stack">
+        <span>Python</span><span>pandas</span><span>Matplotlib</span>
+      </div>
+    </article>
+
+    <article class="project glow-card reveal" style="--i:4">
+      <div class="project-top">
+        <span class="project-index">005</span>
+        <span class="project-status">Personal</span>
+      </div>
+      <h3>Quiz Platform</h3>
+      <p>A Python quiz engine with persistent question banks, shuffled answers, and score history —
+         a small project that taught me more about state than any lecture.</p>
+      <div class="project-stack">
+        <span>Python</span><span>CLI</span>
+      </div>
     </article>
   </div>
 </section>
 
-<section id="connect" class="detail-section">
-  <div class="detail-header">
-    <div class="detail-numeral">IV</div>
-    <div>
-      <div class="detail-title">Connect</div>
-      <div class="detail-subtitle">No. IV · open channels · low-frequency, high-signal</div>
+<section class="section container" id="about" aria-label="About and experience">
+  <header class="section-head reveal">
+    <p class="eyebrow">03 — Trajectory</p>
+    <h2 class="section-title">Where I've been, where this is <em>headed</em></h2>
+  </header>
+
+  <div class="about-grid">
+    <div class="about-prose reveal" style="--i:0">
+      <p>My work moves between three currents: <strong>systems</strong> — memory, networking, and the
+         C++ side of architecture; <strong>computation on biology</strong> — RNA, NGS, and the messy
+         data the wet lab leaves behind; and <strong>security-adjacent tooling</strong> built
+         carefully in an isolated home lab.</p>
+      <p>Right now I'm pursuing an undergraduate research seat in computational biology and mapping
+         a transfer path toward <strong>UCSD's CS program</strong> — the kind of long-horizon
+         planning that rewards patience and a good spreadsheet.</p>
+      <p>I keep one hard rule: I write the first pass alone. Tools can review; they don't author.
+         Understanding is the only currency that compounds.</p>
     </div>
-    <div class="detail-aside">replies within ~48h<br>coffee in Riverside<br>Zoom otherwise</div>
-  </div>
-  <div class="connect-grid">
-    <div class="connect-headline">Tell me what you're <em>building</em>, what you're <em>reading</em>, or where the <em>research</em> seat is open.</div>
-    <ul class="channels">
-      <li><span>Email</span><span class="handle">joshua@example.dev</span></li>
-      <li><span>GitHub</span><span class="handle">github.com/jbumatay</span></li>
-      <li><span>LinkedIn</span><span class="handle">/in/joshua-bumatay</span></li>
-      <li><span>ACM @ UCR</span><span class="handle">acm.cs.ucr.edu</span></li>
-      <li><span>Terminal</span><span class="handle">/terminal · (coming soon)</span></li>
-    </ul>
+
+    <ol class="timeline reveal" style="--i:1" role="list">
+      <li>
+        <span class="when">2025 — Present</span>
+        <span class="role">VP of Internal Affairs <span class="org">· ACM @ UCR</span></span>
+        <span class="what">Coordinating internal operations and events for one of UCR's largest engineering organizations.</span>
+      </li>
+      <li>
+        <span class="when">2026</span>
+        <span class="role">Research outreach <span class="org">· Computational biology labs</span></span>
+        <span class="what">Applications and cold outreach toward RNA/NGS and deep-learning bioengineering research groups.</span>
+      </li>
+      <li>
+        <span class="when">2025 — Present</span>
+        <span class="role">Independent study <span class="org">· Home lab</span></span>
+        <span class="what">Self-directed systems, networking, and security work — documented like an engineering log.</span>
+      </li>
+      <li>
+        <span class="when">2025 — 2029</span>
+        <span class="role">B.S. Computer Science <span class="org">· UC Riverside</span></span>
+        <span class="what">Bioinformatics specialization. Data structures, systems programming, linear algebra.</span>
+      </li>
+    </ol>
   </div>
 </section>
+
+<section class="section contact container" id="contact" aria-label="Contact">
+  <div class="contact-panel reveal">
+    <p class="eyebrow" style="justify-content:center">04 — Contact</p>
+    <h2>Let's put something into <span class="grad-text">orbit</span>.</h2>
+    <p>Tell me what you're building, what you're reading, or where the research seat is open.
+       Replies within 48 hours.</p>
+    <div class="contact-actions">
+      <button class="btn btn-primary" id="copy-email" data-email="jbuma002@ucr.edu" type="button">
+        <span class="copy-label">jbuma002@ucr.edu</span>
+      </button>
+      <a class="btn btn-ghost" href="/resume.pdf" target="_blank" rel="noopener">Résumé <span class="arrow" aria-hidden="true">↓</span></a>
+    </div>
+    <div class="contact-links">
+      <a href="https://github.com/joshuaiba" target="_blank" rel="noopener">GitHub ↗</a>
+      <a href="https://www.linkedin.com/in/joshua-bumatay" target="_blank" rel="noopener">LinkedIn ↗</a>
+      <a href="mailto:jbuma002@ucr.edu">Email ↗</a>
+    </div>
+  </div>
+</section>
+
+</main>
 
 <footer>
-  <span>© MMXXVI · J. Bumatay · charted in Riverside</span>
-  <span>v0.9 · modular build</span>
+  <div class="container footer-inner">
+    <span>© <span id="year"></span> Joshua Bumatay · Riverside, CA</span>
+    <span>Designed &amp; built from scratch — no templates, no frameworks.</span>
+  </div>
 </footer>
-
-<aside class="axis-panel">
-  <div class="axis-head">
-    <span>Axis</span>
-    <div class="axis-buttons">
-      <button id="btn-reset" title="Reset axis">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
-      </button>
-      <button id="btn-pause" title="Pause orbits">
-        <svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/></svg>
-      </button>
-    </div>
-  </div>
-  <div class="slider-row">
-    <label>Yaw</label>
-    <input type="range" id="yaw" min="-180" max="180" value="0" step="1">
-    <span class="val"><span id="yaw-val">0</span>°</span>
-  </div>
-  <div class="slider-row">
-    <label>Pitch</label>
-    <input type="range" id="pitch" min="0" max="80" value="55" step="1">
-    <span class="val"><span id="pitch-val">55</span>°</span>
-  </div>
-</aside>
-
-<div class="theme-pill">
-  <button class="swatch-cosmos active" data-theme="cosmos" title="Cosmos"></button>
-  <button class="swatch-ember" data-theme="ember" title="Ember"></button>
-  <button class="swatch-ice" data-theme="ice" title="Ice"></button>
-  <button class="swatch-terminal" data-theme="terminal" title="Terminal"></button>
-</div>
 
 </body>
 </html>

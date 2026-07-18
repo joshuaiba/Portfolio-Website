@@ -1,19 +1,8 @@
-import './styles/main.css';
-import { initSolar } from './solar.js';
-import {
-  initStars, initAxis, initTheme, initNav, initReveal, initObserverCount,
-} from './ui.js';
+import './styles/index.css';
+import { initStarfield } from './lib/starfield.js';
+import { initConstellation } from './lib/constellation.js';
+import { initInteractions } from './lib/interactions.js';
 
-initStars();
-initReveal();
-initObserverCount();
-
-const axis = initAxis();
-const nav = initNav();
-
-const solar = initSolar({
-  onSelect: nav.setActive,
-  getView: axis.getView,
-});
-
-initTheme(() => solar.refreshHalos());
+initStarfield();
+initConstellation();
+initInteractions();
