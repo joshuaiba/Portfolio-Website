@@ -13,10 +13,10 @@
   --text-2: #a9b2c8;
   --text-3: #6d7690;
 
-  --accent: #7c9cff;
-  --accent-teal: #5fe3c0;
-  --accent-violet: #c48bff;
-  --grad-accent: linear-gradient(115deg, #8fabff 0%, #c48bff 52%, #5fe3c0 105%);
+  --accent: #8aa4f5;
+  --accent-teal: #7cd0ba;
+  --accent-violet: #b79ce8;
+  --grad-accent: linear-gradient(115deg, #9db2f2 0%, #b79ce8 100%);
 
   /* Type */
   --font-display: 'Space Grotesk', 'Inter', system-ui, sans-serif;

@@ -37,15 +37,14 @@ body {
   overflow-x: hidden;
 }
 
-/* Static deep-space wash under the animated canvas. */
+/* Quiet tonal wash under the particle canvas. */
 .space-bg {
   position: fixed;
   inset: 0;
   z-index: -2;
   background:
-    radial-gradient(ellipse 80% 55% at 22% -10%, rgba(64, 84, 160, 0.22), transparent 60%),
-    radial-gradient(ellipse 70% 50% at 85% 15%, rgba(112, 70, 170, 0.13), transparent 65%),
-    radial-gradient(ellipse 90% 60% at 50% 110%, rgba(34, 96, 92, 0.1), transparent 60%),
+    radial-gradient(ellipse 80% 55% at 30% -10%, rgba(70, 88, 150, 0.1), transparent 60%),
+    radial-gradient(ellipse 90% 60% at 50% 115%, rgba(84, 74, 140, 0.06), transparent 60%),
     var(--bg);
 }
 

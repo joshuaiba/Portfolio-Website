@@ -36,8 +36,8 @@ function makeGlowSprite(color) {
   c.width = c.height = size;
   const g = c.getContext('2d');
   const grad = g.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
-  grad.addColorStop(0, color + 'aa');
-  grad.addColorStop(0.4, color + '33');
+  grad.addColorStop(0, color + '66');
+  grad.addColorStop(0.4, color + '1f');
   grad.addColorStop(1, color + '00');
   g.fillStyle = grad;
   g.fillRect(0, 0, size, size);
@@ -57,7 +57,7 @@ export function initConstellation() {
   const catById = Object.fromEntries(CATEGORIES.map((c) => [c.id, c]));
   const glowByCat = Object.fromEntries(CATEGORIES.map((c) => [c.id, makeGlowSprite(c.color)]));
 
-  const nodes = SKILLS.map((s, i) => ({
+  const nodes = SKILLS.filter((s) => !s.minor).map((s, i) => ({
     ...s,
     index: i,
     nx: 0, ny: 0,        // normalized layout position
@@ -68,11 +68,13 @@ export function initConstellation() {
     neighbors: new Set(),
   }));
   const nodeById = Object.fromEntries(nodes.map((n) => [n.id, n]));
-  const edges = LINKS.map(([a, b]) => {
-    nodeById[a].neighbors.add(b);
-    nodeById[b].neighbors.add(a);
-    return [nodeById[a], nodeById[b]];
-  });
+  const edges = LINKS
+    .filter(([a, b]) => nodeById[a] && nodeById[b])
+    .map(([a, b]) => {
+      nodeById[a].neighbors.add(b);
+      nodeById[b].neighbors.add(a);
+      return [nodeById[a], nodeById[b]];
+    });
 
   let w = 0, h = 0, dpr = 1, lastAspect = 0;
   let hoverId = null;
@@ -95,7 +97,7 @@ export function initConstellation() {
     }
     const REPULSE = 0.0035;
     const SPRING = 0.02;
-    const REST = 0.17;
+    const REST = 0.22;
     const GRAVITY = 0.015;
     for (let iter = 0; iter < 320; iter++) {
       const cool = 1 - iter / 340;
@@ -266,7 +268,7 @@ export function initConstellation() {
     ctx.lineWidth = 1;
     for (const [a, b] of edges) {
       const lit = hoverId && (a.id === hoverId || b.id === hoverId);
-      const alpha = Math.min(a.alpha, b.alpha) * (lit ? 0.85 : 0.22);
+      const alpha = Math.min(a.alpha, b.alpha) * (lit ? 0.85 : 0.3);
       if (alpha < 0.01) continue;
       const color = lit ? catById[(a.id === hoverId ? a : b).cat].color : '#8fa3cc';
       ctx.globalAlpha = alpha;
@@ -284,12 +286,12 @@ export function initConstellation() {
       const r = n.baseR * (hovered ? 1.25 : 1);
       ctx.globalAlpha = n.alpha;
 
-      const glowSize = r * 7;
+      const glowSize = r * 5.5;
       ctx.drawImage(glowByCat[n.cat], n.px - glowSize / 2, n.py - glowSize / 2, glowSize, glowSize);
 
       // Proficiency ring: arc fraction = level / 5.
       ctx.strokeStyle = cat.color;
-      ctx.lineWidth = 1.5;
+      ctx.lineWidth = 1.25;
       ctx.beginPath();
       ctx.arc(n.px, n.py, r + 4, -Math.PI / 2, -Math.PI / 2 + (Math.PI * 2 * n.level) / 5);
       ctx.stroke();
@@ -384,10 +386,10 @@ export function initConstellation() {
         </article>`;
     }).join('');
 
-    // Hovering a row lights the matching star in the canvas.
+    // Hovering a row lights the matching node, when it's on the canvas.
     cardsRoot.addEventListener('pointerover', (e) => {
       const row = e.target.closest('[data-skill]');
-      if (row) { setHover(row.dataset.skill); staticTick(); }
+      if (row && nodeById[row.dataset.skill]) { setHover(row.dataset.skill); staticTick(); }
     });
     cardsRoot.addEventListener('pointerleave', () => { setHover(null); staticTick(); });
   }

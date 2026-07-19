@@ -1,8 +1,9 @@
 # Joshua Bumatay — Portfolio
 
-A hand-built portfolio with a cosmic design language: a layered parallax starfield,
-an interactive skills constellation, and a restrained, premium UI. Zero runtime
-dependencies — everything is vanilla JS, hand-rolled canvas, and modern CSS.
+A hand-built portfolio with a minimal, night-sky-adjacent design language: a
+sparse ambient particle field, an interactive skills graph, and a restrained,
+premium UI. Zero runtime dependencies — everything is vanilla JS, hand-rolled
+canvas, and modern CSS.
 
 ## Architecture
 
@@ -12,7 +13,7 @@ src/
   main.js               Entry point — wires up the three modules below
   data/skills.js        Single source of truth for all skills, categories, links
   lib/
-    starfield.js        Background engine: parallax stars, nebulae, meteors
+    starfield.js        Ambient background: sparse parallax particle field
     constellation.js    Interactive skills graph (seeded force layout on canvas)
     interactions.js     Nav, scrollspy, reveals, spotlight cards, copy-email
   styles/
@@ -24,11 +25,12 @@ src/
 
 ## Design notes
 
-- **Skills are the centerpiece.** The constellation renders from `data/skills.js`:
+- **Skills are the centerpiece.** The graph renders from `data/skills.js`:
   nodes are technologies (sized and ringed by proficiency), edges are pairings
   actually used together. A seeded force simulation lays it out deterministically
-  per aspect ratio. The skill cards below are the accessible ground truth and
-  stay in sync with the canvas (hover a row → the star lights up).
+  per aspect ratio. Skills flagged `minor` appear only in the cards, keeping the
+  canvas to a curated core set. The skill cards below are the accessible ground
+  truth and stay in sync with the canvas (hover a row → the node lights up).
 - **Performance.** One rAF loop per canvas, paused when offscreen or the tab is
   hidden; glow sprites are pre-rendered; DPR capped at 2; scroll handlers are
   rAF-throttled and transform-only.
