@@ -1,0 +1,30 @@
+---
+import Base from '../../layouts/Base.astro';
+import Scene from '../../components/Scene.astro';
+import { collection, siteMap, specFor } from '../../lib/site.ts';
+
+const spec = specFor('/live');
+const events = Object.fromEntries(collection.events.map((e) => [e.path, e]));
+const titleFor = (action: string | undefined) => (action && events[action]?.title) || null;
+const [first, second] = spec.groupsBackToFront.map((g) => titleFor(g.action));
+---
+
+<Base title="After hours" description="Two live memories: Camp Flog Gnaw and Daniel Caesar.">
+  <Scene spec={spec}>
+    <h1 slot="before" class="stage-extra page-title" style="left:4%;top:9%;width:40%;height:10%">After hours</h1>
+    <Fragment slot="g0"><span class="kicker">{first ?? 'Coming soon'}</span></Fragment>
+    <Fragment slot="g1"><span class="kicker">{second ?? 'Coming soon'}</span></Fragment>
+  </Scene>
+  {
+    collection.events.length === 0 && (
+      <section class="reading">
+        <p class="muted">No shows are published yet.</p>
+      </section>
+    )
+  }
+  <nav class="reading crumbs" aria-label="Shows">
+    <ul>
+      {siteMap.children('/live').map((d) => <li><a href={d.path}>{d.label}</a></li>)}
+    </ul>
+  </nav>
+</Base>

@@ -1,0 +1,17 @@
+---
+import { collection } from '../lib/site.ts';
+
+interface Props {
+  path: string;
+}
+const { path } = Astro.props;
+const current = (href: string) => (href === path ? 'page' : undefined);
+---
+
+<header class="masthead">
+  <a class="wordmark" href="/">{collection.about.name}</a>
+  <nav aria-label="Primary">
+    <a href="/" aria-current={current('/')}>Board</a>
+    <a href="/index" aria-current={current('/index')}>Index</a>
+  </nav>
+</header>

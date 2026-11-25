@@ -1,0 +1,62 @@
+---
+import Base from '../../layouts/Base.astro';
+import Scene from '../../components/Scene.astro';
+import { collection, siteMap, specFor } from '../../lib/site.ts';
+import { DIRECTORY_LABELS } from '../../lib/routes.ts';
+import { overridesFor } from '../../data/scene-overrides.ts';
+
+// The complete public directory: every section and every published entry.
+const spec = specFor('/index');
+const sections = siteMap.destinations.filter((d) => d.kind === 'section' && d.path !== '/index');
+const contacts = collection.about.publicContactLinks;
+---
+
+<Base title="About & index" description="About Joshua Bumatay, and an index of everything on the board.">
+  <Scene spec={spec} overrides={overridesFor(spec.drawing)}>
+    <Fragment slot="g0">
+      <h1>{collection.about.name}</h1>
+      <p>Data science at UC Riverside.<br />Music, the coast, and things I build.</p>
+      {
+        contacts.length > 0 && (
+          <ul>
+            {contacts.map((c) => (
+              <li>
+                <a href={c.url} rel="me noopener">{c.label}</a>
+              </li>
+            ))}
+          </ul>
+        )
+      }
+    </Fragment>
+    <Fragment slot="g1">
+      <h2>Index</h2>
+      <ul class="toc">
+        {sections.map((d) => <li><a href={d.path}>{DIRECTORY_LABELS[d.path] ?? d.label}</a></li>)}
+      </ul>
+    </Fragment>
+  </Scene>
+  <nav class="reading" aria-labelledby="everything">
+    <h2 id="everything">Everything on the board</h2>
+    <ul>
+      {
+        sections.map((d) => {
+          const kids = siteMap.children(d.path).filter((k) => k.kind === 'detail');
+          return (
+            <li>
+              <a href={d.path}>{d.label}</a>
+              {kids.length > 0 && (
+                <ul>
+                  {kids.map((k) => (
+                    <li>
+                      <a href={k.path}>{k.label}</a> {k.isDraft && <span class="badge">Draft</span>}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </li>
+          );
+        })
+      }
+    </ul>
+  </nav>
+</Base>

@@ -1,0 +1,30 @@
+---
+import Base from '../../layouts/Base.astro';
+import Scene from '../../components/Scene.astro';
+import { collection, specFor } from '../../lib/site.ts';
+
+// Foundation: static selection (first project). Prompt 08 wires the file
+// tabs to the monitor preview.
+const spec = specFor('/projects');
+const projects = collection.projects;
+const selected = projects[0];
+---
+
+<Base title="The workshop" description="Project files: SeaState, Heliotap and CogniTrack.">
+  <Scene spec={spec} labels={{ 0: selected ? `${selected.title} preview` : 'Preview' }}>
+    <h1 slot="before" class="stage-extra page-title" style="left:6%;top:10%;width:40%;height:12%">The workshop</h1>
+    <Fragment slot="g1">
+      <ul class="toc">
+        {projects.map((p) => <li><a href={p.path}>{p.title}</a></li>)}
+      </ul>
+      {projects.length === 0 && <p class="muted">No projects are published yet.</p>}
+    </Fragment>
+  </Scene>
+  {
+    selected && (
+      <p class="reading">
+        <a href={selected.path}>Open project: {selected.title} →</a>
+      </p>
+    )
+  }
+</Base>

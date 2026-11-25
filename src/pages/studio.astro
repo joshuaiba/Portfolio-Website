@@ -1,0 +1,20 @@
+---
+import Base from '../layouts/Base.astro';
+import Scene from '../components/Scene.astro';
+import { specFor } from '../lib/site.ts';
+import { overridesFor } from '../data/scene-overrides.ts';
+
+// Private owner area. Prompt 09 adds owner authentication, persistent storage
+// and the draft / preview / publish editor. Until then this page only shows
+// the desk and is excluded from search engines and the public directory.
+const spec = specFor('/studio');
+---
+
+<Base title="Curator’s desk" noindex description="Private editing desk.">
+  <Scene spec={spec} overrides={overridesFor(spec.drawing)} labels={{ 0: 'Collections' }}>
+    <Fragment slot="g1">
+      <h1>Curator’s desk</h1>
+      <p class="muted">Owner sign-in isn’t set up yet. Editing, previews and publishing arrive with the studio build.</p>
+    </Fragment>
+  </Scene>
+</Base>

@@ -1,0 +1,121 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { createMediaAdapter, type Catalog } from '../src/lib/media.ts';
+import { loadCollection, type RawCollection } from '../src/lib/content.ts';
+import { buildSiteMap, mediaKeysOf, type RouteSpec } from '../src/lib/routes.ts';
+import { layoutScene } from '../src/lib/scene.ts';
+
+const read = <T>(p: string): T => JSON.parse(readFileSync(new URL(`../${p}`, import.meta.url), 'utf8')) as T;
+const catalog = read<Catalog>('assets/catalog.json');
+const routes = read<RouteSpec[]>('build/routes.json');
+const raw = read<RawCollection>('content/collection.json');
+
+const approvedNewport = {
+  id: 'newport-cover',
+  file: 'assets/photos/newport-cover.webp',
+  width: 1600,
+  height: 1200,
+  alt: 'Newport pier at sunset',
+  publicApproved: true,
+};
+
+function setup(mode: 'draft' | 'public', data: RawCollection = raw) {
+  const media = createMediaAdapter({ catalog, approved: data.media, mode });
+  const illustrations = Object.fromEntries(routes.map((r) => [r.route, mediaKeysOf(r, (k) => media.isIllustration(k))]));
+  const collection = loadCollection(data, { media, illustrations });
+  return { media, collection, siteMap: buildSiteMap(routes, collection) };
+}
+
+test('every routes.json layer resolves in the catalog', () => {
+  for (const r of routes) for (const g of r.groupsBackToFront) for (const k of g.layers) assert.ok(catalog[k], `${r.route}: ${k}`);
+});
+
+test('draft mode lists named draft entries with illustrations kept separate', () => {
+  const { collection } = setup('draft');
+  const newport = collection.trips.find((t) => t.slug === 'newport')!;
+  assert.equal(newport.isDraft, true);
+  assert.equal(newport.approved.cover, null);
+  assert.equal(newport.illustration.cover?.id, 'newport-pier');
+  assert.equal(newport.illustration.cover?.illustrative, true);
+  // trip-five has no name yet, so it stays hidden.
+  assert.ok(!collection.trips.some((t) => t.slug === 'trip-five'));
+});
+
+test('public mode hides drafts, illustrations and entries without an approved hero', () => {
+  const { collection, siteMap, media } = setup('public');
+  assert.equal(collection.all().length, 0);
+  assert.equal(media.photo('newport-cover', 'newport-pier'), null);
+  // Detail links fall back to their section.
+  assert.equal(siteMap.resolve('/field-trips/newport'), '/field-trips');
+  assert.ok(siteMap.has('/music') && siteMap.has('/index'));
+});
+
+test('a published entry with an approved hero appears publicly', () => {
+  const data: RawCollection = structuredClone(raw);
+  data.visibility = 'public';
+  data.media = [approvedNewport];
+  const t = data.trips.find((x) => x.slug === 'newport')!;
+  t.visibility = 'public';
+  t.coverMediaId = 'newport-cover';
+  const { collection, siteMap } = setup('public', data);
+  assert.deepEqual(collection.trips.map((x) => x.slug), ['newport']);
+  assert.equal(collection.trips[0].approved.cover?.src, '/assets/photos/newport-cover.webp');
+  assert.equal(collection.trips[0].illustration.cover, null);
+  assert.equal(siteMap.resolve('/field-trips/newport'), '/field-trips/newport');
+});
+
+test('a fifth trip gets a page from a sibling composition', () => {
+  const data: RawCollection = structuredClone(raw);
+  data.trips.find((x) => x.slug === 'trip-five')!.name = 'Joshua Tree';
+  const { siteMap } = setup('draft', data);
+  const d = siteMap.get('/field-trips/trip-five');
+  assert.ok(d);
+  assert.equal(d.label, 'Joshua Tree');
+  assert.equal(d.spec.route, '/field-trips/trip-five');
+});
+
+test('every section and detail has a direct URL', () => {
+  const { siteMap } = setup('draft');
+  const paths = siteMap.destinations.map((d) => d.path);
+  for (const p of ['/', '/music', '/live', '/field-trips', '/projects', '/photos', '/index', '/studio']) assert.ok(paths.includes(p), p);
+  assert.equal(siteMap.destinations.filter((d) => d.kind === 'detail').length, 9);
+});
+
+test('aperture mounts use catalog geometry and moving parts record an origin', () => {
+  const { media } = setup('draft');
+  const board = routes.find((r) => r.route === '/')!;
+  const groups = layoutScene(board.groupsBackToFront, { media, photoFor: (k) => media.photo(null, k) });
+  const pier = groups[0].layers.find((l) => l.key === 'print-frame')!;
+  const [x, y, w, h] = pier.mounts[0].rect;
+  assert.ok(Math.abs(x - (28 / 615) * 100 + 0.25) < 0.01 && Math.abs(y - (37 / 453) * 100 + 0.25) < 0.01);
+  assert.ok(w > (559 / 615) * 100 && h > (330 / 453) * 100);
+  assert.equal(pier.mounts[0].media?.id, 'newport-pier');
+  for (const g of groups) {
+    if (g.bodyMotion) assert.match(g.bodyOrigin ?? '', /%/);
+    for (const l of g.layers) if (l.motion) assert.match(l.origin ?? '', /%/, `${g.recipe}:${l.key}`);
+  }
+  const strip = groups[5].layers.find((l) => l.key === 'photo-strip')!;
+  assert.equal(strip.mounts.length, 4);
+});
+
+test('board: six links, tacks on their own layer, lift pivots on the tack', async () => {
+  const { media } = setup('draft');
+  const { SCENE_OVERRIDES } = await import('../src/data/scene-overrides.ts');
+  const board = routes.find((r) => r.route === '/')!;
+  const groups = layoutScene(board.groupsBackToFront, { media, photoFor: (k) => media.photo(null, k) }, SCENE_OVERRIDES[board.drawing]);
+  assert.deepEqual(
+    groups.map((g) => g.action),
+    ['/field-trips/newport', '/live', '/music', '/field-trips', '/projects', '/photos'],
+  );
+  for (const i of [0, 1, 4]) {
+    const g = groups[i];
+    const pin = g.layers.find((l) => l.key.startsWith('pin-'))!;
+    assert.equal(pin.inBody, false, `${g.recipe} pin moves with the paper`);
+    assert.equal(g.bodyMotion, 'free-edge');
+    const [ox, oy] = (g.bodyOrigin ?? '').split(' ').map(parseFloat);
+    assert.ok(Math.abs(ox - (pin.box.left + pin.box.width / 2)) < 0.05 && Math.abs(oy - (pin.box.top + pin.box.height / 2)) < 0.05);
+  }
+  assert.equal(groups[2].discText, 'Side A');
+  assert.equal(groups[3].layers.find((l) => l.key === 'passport-cover')?.motion, 'slip');
+});

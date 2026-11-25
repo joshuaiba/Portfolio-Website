@@ -1,0 +1,44 @@
+---
+import Base from '../layouts/Base.astro';
+import Scene from '../components/Scene.astro';
+import { collection, siteMap, specFor } from '../lib/site.ts';
+import { overridesFor } from '../data/scene-overrides.ts';
+
+// The board (design/screens/01-board.jpg). Each souvenir is one link:
+// Newport print → its field note, ticket → After hours, sleeve → Music,
+// passport → Field trips, floppy → Projects, photo strip → Photos.
+const spec = specFor('/');
+const lead = collection.trips.find((t) => t.slug === 'newport') ?? collection.trips[0];
+const flog = collection.events.find((e) => e.slug === 'camp-flog-gnaw');
+const leadHref = siteMap.resolve('/field-trips/newport');
+const leadLabel = leadHref === '/field-trips/newport' ? (lead?.title ?? 'Newport') : 'Field trips';
+---
+
+<Base title="The board" description="Joshua Bumatay’s board: records, field trips, live shows, photographs and projects.">
+  <Scene spec={spec} overrides={overridesFor(spec.drawing)} labels={{ 0: leadLabel, 2: 'The listening room', 5: 'Photo roll' }}>
+    <h1 slot="before" class="stage-extra title-tape" style="left:2.4%;top:8.2%;width:15%;height:11.6%">On my board</h1>
+    <Fragment slot="g1">
+      {flog && <span class="kicker" aria-hidden="true">{flog.title}</span>}
+      <span class="title">After Hours</span>
+      {
+        flog?.approved.date && (
+          <span class="meta" aria-hidden="true">
+            <span>{flog.approved.date}</span>
+          </span>
+        )
+      }
+      <span class="stub" aria-hidden="true">
+        <span>Admit<br />one</span>
+        <span class="barcode"></span>
+      </span>
+    </Fragment>
+    <Fragment slot="g3">
+      <span class="kicker" aria-hidden="true">Passport</span>
+      <svg class="icon" viewBox="0 0 120 52" aria-hidden="true" focusable="false">
+        <path d="M2 50 L38 14 L52 28 L68 6 L118 50 M30 22 L38 28 L46 22 M60 16 L68 22 L76 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"></path>
+      </svg>
+      <span class="title">Field trips</span>
+    </Fragment>
+    <span slot="g4" class="scrawl">Projects</span>
+  </Scene>
+</Base>

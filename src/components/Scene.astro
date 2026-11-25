@@ -1,0 +1,216 @@
+---
+/**
+ * Renders a route's object groups (build/routes.json) on the board.
+ *
+ * One stable hit target per object:
+ *  - a route action ("/music") or an `hrefs` override → the whole object is a link;
+ *  - "open photo / hero / detail / gallery" → a button over the print opens the
+ *    lightbox (src/scripts/lightbox.ts);
+ *  - `tabs` → each folder in a file stack is a toggle button (workshop);
+ *  - anything else → a plain container.
+ * Layers paint back to front; photos sit behind cutout apertures. Labels are
+ * live text (slot `g{index}` or `labels`); a journal's label rides inside its
+ * leaf so it turns with the page. Moving parts carry data-motion and their
+ * transform-origin; transforms never change layout.
+ */
+import type { Media } from '../lib/media.ts';
+import type { RouteSpec } from '../lib/routes.ts';
+import { layoutScene, type Box, type SceneOverrides, type PlacedLayer } from '../lib/scene.ts';
+import { media, photoFor as defaultPhotoFor, siteMap } from '../lib/site.ts';
+
+export interface SceneTabs {
+  group: number;
+  /** Back to front, one per folder in the group. */
+  items: { id: string; label: string }[];
+  selected: string;
+}
+
+interface Props {
+  spec: RouteSpec;
+  photoFor?: (key: string) => Media | null;
+  labels?: Record<number, string>;
+  overrides?: SceneOverrides;
+  /** In-page or alternate links for groups whose action is not a route. */
+  hrefs?: Record<number, string>;
+  tabs?: SceneTabs;
+}
+
+const { spec, photoFor = defaultPhotoFor, labels = {}, overrides = {}, hrefs = {}, tabs } = Astro.props;
+const groups = layoutScene(spec.groupsBackToFront, { media, photoFor }, overrides);
+
+const slotHtml: Record<number, string> = {};
+for (const g of groups) {
+  const name = `g${g.index}`;
+  if (Astro.slots.has(name)) slotHtml[g.index] = await Astro.slots.render(name);
+}
+
+function hrefOf(action: string | null) {
+  return action && action.startsWith('/') ? siteMap.resolve(action) : null;
+}
+function defaultLabel(action: string | null) {
+  const href = hrefOf(action);
+  return href ? (siteMap.get(href)?.label ?? '') : '';
+}
+
+const ENLARGE = /^open (photo|hero|detail|gallery)/;
+
+const vars = (o: Record<string, string | number>) =>
+  Object.entries(o)
+    .map(([k, v]) => `--${k}:${v}`)
+    .join(';');
+
+const boxVars = (b: Box) => vars({ x: b.left, y: b.top, lw: b.width, lh: b.height });
+
+/** Express a box given in group percentages relative to another box. */
+const within = (b: Box, host: Box): Box => ({
+  left: ((b.left - host.left) / host.width) * 100,
+  top: ((b.top - host.top) / host.height) * 100,
+  width: (b.width / host.width) * 100,
+  height: (b.height / host.height) * 100,
+});
+
+const loadingFor = (index: number) => (index < 3 ? 'eager' : 'lazy');
+
+const layerStyle = (l: PlacedLayer) =>
+  vars({ x: l.box.left, y: l.box.top, lw: l.box.width, lh: l.box.height, lz: l.z, ar: `${l.media.width}/${l.media.height}` }) +
+  (l.origin ? `;transform-origin:${l.origin}` : '');
+
+const motionClass: Record<string, string> = { slip: 'slip', hinge: 'hinge', 'file-tab': 'file-tab', disc: 'disc', 'free-edge': 'free-edge' };
+
+const lightboxItem = (m: Media) => ({
+  src: m.src,
+  width: m.width,
+  height: m.height,
+  alt: m.alt,
+  caption: m.caption,
+  credit: m.credit,
+  illustrative: m.illustrative,
+});
+---
+
+<div class="frame" data-route={spec.route} data-drawing={spec.drawing}>
+  <slot name="before" />
+  {
+    groups.map((g) => {
+      const href = hrefs[g.index] ?? hrefOf(g.action);
+      const Tag = href ? 'a' : 'div';
+      const text = labels[g.index] ?? defaultLabel(g.action);
+      const html = slotHtml[g.index];
+      const [l, t, w, h] = g.stage;
+      const loading = loadingFor(g.index);
+
+      // Enlargeable prints: one button over the print (or strip) opens the lightbox.
+      const photos = g.layers.flatMap((x) => [...x.mounts.flatMap((m) => (m.media ? [m.media] : [])), ...(x.role === 'photo' ? [x.media] : [])]);
+      const frame = g.layers.find((x) => x.mounts.length) ?? g.layers.find((x) => x.role === 'photo');
+      const enlarge = !href && g.action && ENLARGE.test(g.action) && photos.length && frame ? { gallery: photos.length > 1 } : null;
+
+      // The journal's label rides inside the leaf so it turns with the page.
+      const leaf = g.label?.style === 'leaf' ? g.layers.find((x) => x.key === 'journal-leaf') : undefined;
+      const labelEl = g.label && (html || text) && (
+        <div
+          class={`label label--${g.label.style}`}
+          style={boxVars(leaf ? within(g.label.box, leaf.box) : g.label.box)}
+          id={leaf ? 'contents' : undefined}
+          tabindex={leaf ? -1 : undefined}
+        >
+          {html ? <Fragment set:html={html} /> : <span>{text}</span>}
+        </div>
+      );
+
+      let tabIndex = 0;
+      const renderLayer = (layer: PlacedLayer) => {
+        const tab = tabs && tabs.group === g.index && layer.key === 'folder-closed' ? tabs.items[tabIndex++] : undefined;
+        const LayerTag = tab ? 'button' : 'div';
+        return (
+          <LayerTag
+            class:list={['layer', layer.motion && motionClass[layer.motion]]}
+            style={layerStyle(layer)}
+            data-key={layer.key}
+            data-role={layer.role}
+            data-motion={layer.motion ?? undefined}
+            data-origin={layer.origin ?? undefined}
+            type={tab ? 'button' : undefined}
+            data-tab={tab?.id}
+            aria-pressed={tab ? (tab.id === tabs?.selected ? 'true' : 'false') : undefined}
+          >
+            {layer.mounts.map((m) => (
+              <span
+                class="mount"
+                style={vars({ mx: m.rect[0], my: m.rect[1], mw2: m.rect[2], mh: m.rect[3] })}
+                data-media={m.media?.id ?? m.slot}
+                data-illustrative={m.media?.illustrative ? 'true' : undefined}
+                data-fit={layer.key === 'monitor' && m.media && !m.media.illustrative ? 'contain' : undefined}
+              >
+                {m.media && (
+                  <img
+                    src={m.media.src}
+                    width={m.media.width}
+                    height={m.media.height}
+                    alt={href || enlarge ? '' : m.media.alt}
+                    loading={loading}
+                    decoding="async"
+                    style={`object-position:${m.media.focal[0] * 100}% ${m.media.focal[1] * 100}%`}
+                  />
+                )}
+                {m.media?.illustrative && <span class="illus-tag" aria-hidden="true">illus.</span>}
+              </span>
+            ))}
+            {layer.glint ? (
+              <>
+                <span class="spin" data-motion="spin" data-origin="50% 50%">
+                  <img src={layer.media.src} width={layer.media.width} height={layer.media.height} alt="" loading={loading} decoding="async" />
+                  {g.discText && <span class="disc-label" aria-hidden="true">{g.discText}</span>}
+                </span>
+                <img class="glint" src={layer.glint.src} width={layer.glint.width} height={layer.glint.height} alt="" data-motion="fixed" />
+              </>
+            ) : layer.role === 'photo' ? (
+              <img src={layer.media.src} width={layer.media.width} height={layer.media.height} alt={href || enlarge ? '' : layer.media.alt} loading={loading} decoding="async" />
+            ) : (
+              <img class={layer.mounts.length ? 'cutout' : undefined} src={layer.media.src} width={layer.media.width} height={layer.media.height} alt="" loading={loading} decoding="async" />
+            )}
+            {tab && <span class="hit" aria-hidden="true" />}
+            {tab && <span class="tab-label">{tab.label}</span>}
+            {leaf === layer && labelEl}
+            {enlarge && frame === layer && (
+              <button
+                type="button"
+                class="enlarge"
+                data-lightbox={JSON.stringify(photos.map(lightboxItem))}
+                aria-label={enlarge.gallery ? `Open ${photos.length} photographs` : `Enlarge photograph: ${photos[0].alt || 'print'}`}
+                aria-haspopup="dialog"
+              />
+            )}
+          </LayerTag>
+        );
+      };
+
+      return (
+        <Tag
+          class="obj anchored"
+          href={href ?? undefined}
+          style={
+            vars({ l, t, w, h, tilt: g.tilt, z: g.index + 1, aspect: g.aspect }) +
+            (g.mobile.width ? `;--mw:${g.mobile.width}%` : '') +
+            (g.mobile.tilt !== undefined ? `;--mtilt:${g.mobile.tilt}` : '')
+          }
+          data-recipe={g.recipe}
+          data-malign={g.mobile.align}
+          data-action={g.action ?? undefined}
+        >
+          <div
+            class:list={['obj-body', g.bodyMotion && motionClass[g.bodyMotion]]}
+            style={g.bodyOrigin ? `transform-origin:${g.bodyOrigin}` : undefined}
+            data-motion={g.bodyMotion ?? undefined}
+            data-origin={g.bodyOrigin ?? undefined}
+          >
+            {g.layers.filter((x) => x.inBody).map(renderLayer)}
+            {!leaf && labelEl}
+            {!labelEl && text && <span class="sr-only">{text}</span>}
+          </div>
+          {g.layers.filter((x) => !x.inBody).map(renderLayer)}
+        </Tag>
+      );
+    })
+  }
+</div>
+<slot />

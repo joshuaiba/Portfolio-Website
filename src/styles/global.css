@@ -1,0 +1,749 @@
+/* On my board — shared shell, board geometry and object layers.
+   Desktop: objects sit at percentages of a 1440 × 900 frame (build/routes.json).
+   Below 768 px: objects reflow in reading order, each keeping its own composition. */
+
+:root {
+  --ink: #2b241c;
+  --ink-soft: #5a4c3b;
+  --cream: #f3ead8;
+  --cream-deep: #e8dcc4;
+  --board: #22344a;
+  --walnut: #3a2416;
+  --focus: #f2a541;
+  --serif: 'EB Garamond', Garamond, 'Times New Roman', serif;
+  --script: 'Caveat', 'Segoe Print', cursive;
+  --mono: 'Courier Prime', 'Courier New', monospace;
+  --frame-w: min(100vw, 160vh);
+  --mast-h: max(48px, calc(var(--frame-w) * 0.039));
+  --shadow-rest: drop-shadow(2px 4px 2px #140c0566) drop-shadow(0 1px 1px #140c0540);
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font: 400 1.0625rem/1.5 var(--serif);
+  color: var(--ink);
+  background-color: var(--board);
+  background-image:
+    linear-gradient(118deg, #fff3d826 0%, #fff3d80d 22%, transparent 46%),
+    url('/assets/surfaces/board.webp');
+  background-size: auto, 900px;
+}
+
+body[data-surface='walnut'] {
+  background-color: var(--walnut);
+  background-image:
+    radial-gradient(ellipse at 22% 8%, #ffcf8a2e, transparent 55%),
+    url('/assets/surfaces/walnut.webp');
+  background-size: auto, 1000px;
+}
+
+body[data-surface='paper'] {
+  background-color: var(--cream);
+  background-image: url('/assets/surfaces/paper.webp');
+  background-size: 700px;
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip {
+  position: absolute;
+  left: 12px;
+  top: -60px;
+  z-index: 100;
+  padding: 8px 14px;
+  background: var(--cream);
+  color: var(--ink);
+}
+
+.skip:focus {
+  top: 8px;
+}
+
+/* ---------- Masthead ---------- */
+
+.masthead {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 50;
+  height: var(--mast-h);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0 clamp(16px, 2.4vw, 40px);
+  background: var(--cream) url('/assets/surfaces/paper.webp') center / 600px;
+  box-shadow: 0 2px 6px #0a070433;
+  font-family: var(--serif);
+}
+
+.wordmark {
+  font-size: clamp(1.35rem, calc(var(--frame-w) * 0.0205), 2.1rem);
+  text-decoration: none;
+  letter-spacing: 0.005em;
+  white-space: nowrap;
+}
+
+.masthead nav {
+  display: flex;
+  gap: clamp(0.5rem, 3vw, 3rem);
+}
+
+.masthead nav a {
+  font-size: clamp(1.05rem, calc(var(--frame-w) * 0.016), 1.6rem);
+  text-decoration: none;
+  padding: 0.35rem 0.25rem;
+}
+
+.masthead nav a[aria-current='page'] {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+}
+
+/* ---------- Frame & stage ---------- */
+
+.frame {
+  position: relative;
+  width: var(--frame-w);
+  aspect-ratio: 1440 / 900;
+  margin-inline: auto;
+}
+
+.stage-extra {
+  position: absolute;
+  z-index: 40;
+}
+
+.obj {
+  --mw: min(100%, max(46%, calc(var(--w) * 2.3%)));
+  position: absolute;
+  left: calc(var(--l) * 1%);
+  top: calc(var(--t) * 1%);
+  width: calc(var(--w) * 1%);
+  height: calc(var(--h) * 1%);
+  z-index: var(--z);
+  transform: rotate(calc(var(--tilt) * 1deg));
+  container-type: inline-size;
+  display: block;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+a.obj {
+  cursor: pointer;
+}
+
+.obj:focus-visible {
+  outline-offset: 6px;
+}
+
+.obj-body {
+  position: absolute;
+  inset: 0;
+}
+
+.layer {
+  position: absolute;
+  left: calc(var(--x) * 1%);
+  top: calc(var(--y) * 1%);
+  width: calc(var(--lw) * 1%);
+  height: calc(var(--lh) * 1%);
+  z-index: var(--lz);
+  filter: var(--shadow-rest);
+}
+
+.layer > img,
+.layer .cutout {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.layer[data-role='sheet'] {
+  filter: drop-shadow(3px 6px 4px #140c0559);
+}
+
+.layer[data-role='sheet'] > img {
+  object-fit: fill;
+}
+
+.layer[data-role='shelf'] {
+  filter: drop-shadow(0 7px 5px #0d0707b0);
+}
+
+.layer[data-role='shelf'] > img {
+  object-fit: fill;
+}
+
+.layer[data-role='fastener'] {
+  filter: drop-shadow(2px 3px 1.5px #140c0580);
+}
+
+/* Photos behind transparent apertures; the cutout sits above them. */
+.mount {
+  position: absolute;
+  left: calc(var(--mx) * 1%);
+  top: calc(var(--my) * 1%);
+  width: calc(var(--mw2) * 1%);
+  height: calc(var(--mh) * 1%);
+  overflow: hidden;
+  background: #d9ccb2 url('/assets/surfaces/paper.webp') center / 300px;
+}
+
+.mount img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.mount[data-fit='contain'] img {
+  object-fit: contain;
+  background: #10141a;
+}
+
+.layer .cutout {
+  pointer-events: none;
+}
+
+.illus-tag {
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
+  padding: 0 4px;
+  font: 9px/1.5 var(--mono);
+  letter-spacing: 0.04em;
+  color: #fffaf0;
+  background: #0f0b0799;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+
+/* Vinyl: the wrapper translates; only the disc rotates; the glint stays put. */
+.disc .spin,
+.disc .glint {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.disc .spin {
+  display: block;
+  transform-origin: 50% 50%;
+}
+
+.disc .spin img {
+  width: 100%;
+  height: 100%;
+}
+
+.disc-label {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(22%, -50%);
+  font: 400 clamp(0.6rem, 3.2cqi, 1.15rem) / 1 var(--serif);
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+/* ---------- Live labels ---------- */
+
+.label {
+  position: absolute;
+  left: calc(var(--x) * 1%);
+  top: calc(var(--y) * 1%);
+  width: calc(var(--lw) * 1%);
+  height: calc(var(--lh) * 1%);
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.label--script {
+  align-items: flex-end;
+  justify-content: flex-end;
+  font: 500 clamp(1rem, 7.2cqi, 2.6rem) / 1 var(--script);
+  transform: rotate(-4deg);
+}
+
+.label--ticket {
+  font-family: var(--serif);
+}
+
+.label--ticket .kicker {
+  font: 400 clamp(0.6rem, 3.2cqi, 1.1rem) / 1.2 var(--mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.label--ticket .title {
+  font: italic 700 clamp(1.6rem, 11.6cqi, 4.6rem) / 1 var(--serif);
+  letter-spacing: -0.01em;
+  border-bottom: 2px solid currentColor;
+  padding-bottom: 0.1em;
+  margin: 0.08em 0;
+}
+
+.label--ticket .meta {
+  font: 400 clamp(0.6rem, 3cqi, 1.05rem) / 1.2 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  display: flex;
+  justify-content: space-between;
+  gap: 1em;
+}
+
+.label--ticket .stub {
+  position: absolute;
+  left: 113%;
+  top: 20%;
+  width: 26%;
+  height: 74%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4em;
+  text-align: center;
+  font: 400 clamp(0.55rem, 3.1cqi, 1.1rem) / 1.25 var(--mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.barcode {
+  width: 86%;
+  height: 34%;
+  background: repeating-linear-gradient(90deg, var(--ink) 0 2px, transparent 2px 3px, var(--ink) 3px 4px, transparent 4px 6px, var(--ink) 6px 9px, transparent 9px 10px);
+  opacity: 0.85;
+}
+
+.label--cover {
+  align-items: center;
+  justify-content: flex-start;
+  text-align: center;
+  gap: 0.4em;
+}
+
+.label--cover .kicker {
+  font: 400 clamp(0.6rem, 5cqi, 1rem) / 1 var(--serif);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.label--cover .icon {
+  width: 40%;
+  height: auto;
+  margin: 0.7em 0 0.3em;
+}
+
+.label--cover .title {
+  font: italic 500 clamp(1.3rem, 12cqi, 3rem) / 1 var(--serif);
+  transform: rotate(-4deg);
+}
+
+.label--sticker {
+  align-items: center;
+  font: 500 clamp(1.1rem, 13cqi, 2.4rem) / 1 var(--script);
+  transform: rotate(-6deg);
+}
+
+/* A pen swash under the handwritten floppy label. */
+.scrawl {
+  position: relative;
+  padding-bottom: 0.18em;
+}
+
+.scrawl::after {
+  content: '';
+  position: absolute;
+  left: 4%;
+  right: -6%;
+  bottom: 0;
+  height: 0.3em;
+  border-bottom: 2px solid currentColor;
+  border-radius: 0 0 60% 40% / 0 0 100% 100%;
+  transform: rotate(-2deg);
+}
+
+.label--sheet,
+.label--leaf {
+  justify-content: flex-start;
+  overflow: auto;
+  font-size: clamp(0.95rem, 2.1cqi, 1.3rem);
+  line-height: 1.4;
+}
+
+.label--leaf {
+  font-size: clamp(0.9rem, 3.4cqi, 1.25rem);
+}
+
+.label--shelf {
+  justify-content: flex-end;
+  color: var(--cream);
+  font: italic 400 clamp(1.1rem, 2.4cqi, 2rem) / 1.1 var(--serif);
+}
+
+.label :is(h1, h2, h3) {
+  font-weight: 400;
+  font-style: italic;
+  margin: 0 0 0.3em;
+  line-height: 1.05;
+}
+
+.label h1 {
+  font-size: clamp(1.8rem, 6.5cqi, 4.2rem);
+}
+
+.label h2 {
+  font-size: clamp(1.3rem, 4.2cqi, 2.6rem);
+}
+
+.label p {
+  margin: 0 0 0.6em;
+}
+
+.label ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.toc li {
+  border-bottom: 1px solid #8aa4c255;
+  padding: 0.25em 0;
+}
+
+.toc a {
+  font-style: italic;
+  font-size: 1.2em;
+  text-decoration: none;
+}
+
+.toc a:hover,
+.toc a:focus-visible {
+  text-decoration: underline;
+}
+
+.muted {
+  color: var(--ink-soft);
+  font-style: italic;
+}
+
+.badge {
+  display: inline-block;
+  font: 400 0.7rem/1.6 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 0 0.5em;
+  border: 1px solid currentColor;
+  border-radius: 2px;
+  vertical-align: middle;
+}
+
+/* Board title tape ("On my board") */
+.title-tape {
+  display: grid;
+  place-items: center;
+  margin: 0;
+  font: 500 clamp(1.4rem, calc(var(--frame-w) * 0.027), 3rem) / 1 var(--script);
+  color: var(--ink);
+  white-space: nowrap;
+  transform: rotate(-12deg);
+  isolation: isolate;
+}
+
+/* The tape's shadow lives on a pseudo-element so the live text stays crisp. */
+.title-tape::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: url('/assets/props/tape.webp') center / 100% 100% no-repeat;
+  filter: drop-shadow(2px 4px 2px #140c0566);
+}
+
+.page-title {
+  margin: 0;
+  color: var(--cream);
+  font: italic 400 clamp(2rem, calc(var(--frame-w) * 0.042), 4.4rem) / 1 var(--serif);
+  text-shadow: 0 2px 8px #0a070480;
+}
+
+body[data-surface='paper'] .page-title {
+  color: var(--ink);
+  text-shadow: none;
+}
+
+/* ---------- Below-the-board reading content ---------- */
+
+.reading {
+  width: min(100% - 32px, 960px);
+  margin: clamp(24px, 4vw, 56px) auto 0;
+  padding: clamp(20px, 3vw, 40px);
+  background: var(--cream) url('/assets/surfaces/paper.webp') center / 600px;
+  box-shadow: 3px 6px 10px #0a07044d;
+}
+
+.reading h2 {
+  font-weight: 400;
+  font-style: italic;
+  margin: 0 0 0.4em;
+}
+
+.crumbs {
+  font: 400 0.9rem/1.4 var(--mono);
+  letter-spacing: 0.04em;
+}
+
+.crumbs a {
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+.site-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+  width: min(100% - 32px, 1440px);
+  margin: clamp(32px, 5vw, 64px) auto 0;
+  padding: 16px 0 28px;
+  color: #efe4cf;
+  font: 400 0.85rem/1.4 var(--mono);
+}
+
+body[data-surface='paper'] .site-foot {
+  color: var(--ink-soft);
+}
+
+.draft-flag {
+  position: fixed;
+  left: 12px;
+  bottom: 12px;
+  z-index: 60;
+  padding: 4px 10px;
+  font: 400 0.72rem/1.5 var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #fffaf0;
+  background: #7a2e1ccc;
+  border-radius: 3px;
+}
+
+/* Upper-left window light across the board (desktop composition only). */
+@media (min-width: 768px) {
+  .frame {
+    overflow: clip;
+  }
+
+  body[data-surface='board'] .frame::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 45;
+    pointer-events: none;
+    background:
+      linear-gradient(122deg, transparent 0 3%, #fff3dc24 6%, transparent 11%, #fff3dc17 15%, transparent 21%, #fff3dc10 25%, transparent 31%),
+      radial-gradient(ellipse 60% 70% at 0% 0%, #fff0d21f, transparent 70%);
+    mix-blend-mode: screen;
+  }
+}
+
+/* ---------- Motion hooks (timings in build/motion.css) ---------- */
+
+.disc {
+  transition: transform var(--disc-time, 420ms) var(--paper-ease, ease-out);
+}
+
+/* ---------- Narrow screens: normal reading order ---------- */
+
+@media (max-width: 767.98px) {
+  .masthead {
+    position: relative;
+    height: 56px;
+  }
+
+  .frame {
+    width: 100%;
+    aspect-ratio: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    padding: 20px 16px 8px;
+  }
+
+  .stage-extra {
+    position: relative;
+    left: auto !important;
+    top: auto !important;
+    width: auto !important;
+    height: auto !important;
+  }
+
+  .title-tape {
+    width: min(58%, 220px) !important;
+    aspect-ratio: 760 / 219;
+    margin-bottom: -12px;
+    font-size: 1.45rem;
+  }
+
+  .obj[data-recipe='strip'] {
+    --mw: 34%;
+  }
+
+  .draft-flag {
+    position: static;
+    width: fit-content;
+    margin: 0 16px 16px;
+  }
+
+  .masthead nav a[href='/'] {
+    display: none;
+  }
+
+  .obj {
+    position: relative;
+    left: auto;
+    top: auto;
+    width: var(--mw);
+    height: auto;
+    aspect-ratio: var(--aspect);
+    transform: rotate(calc(var(--mtilt, var(--tilt)) * 1deg));
+  }
+
+  .obj:nth-of-type(even) {
+    align-self: flex-end;
+  }
+
+  .obj[data-malign='start'] {
+    align-self: flex-start;
+  }
+
+  .obj[data-malign='center'] {
+    align-self: center;
+  }
+
+  .obj[data-malign='end'] {
+    align-self: flex-end;
+  }
+
+  .frame[data-route='/'] {
+    gap: 6px;
+  }
+
+  /* The pocket hangs below the passport's box; keep room for it. */
+  .obj[data-recipe='passport'] {
+    margin-bottom: calc(var(--mw) / var(--aspect) * 0.6);
+  }
+
+  .label--ticket .kicker {
+    display: none;
+  }
+
+  /* Sheets keep their paper but let the text set the height. */
+  .obj[data-recipe='sheet'],
+  .obj[data-recipe='case'],
+  .obj[data-recipe='journal'] {
+    width: 100%;
+    aspect-ratio: auto;
+    transform: none;
+  }
+
+  .obj[data-recipe='sheet'] .layer:not([data-role='sheet'], [data-role='fastener']),
+  .obj[data-recipe='case'] .layer:not([data-key='folder-open'], [data-role='fastener']),
+  .obj[data-recipe='journal'] .layer:not([data-key='journal-spread']) {
+    position: relative;
+    left: auto;
+    top: auto;
+    width: 100%;
+    height: auto;
+    aspect-ratio: var(--ar);
+    margin-top: 16px;
+  }
+
+  .obj[data-recipe='sheet'] .layer[data-role='sheet'],
+  .obj[data-recipe='case'] .layer[data-key='folder-open'],
+  .obj[data-recipe='journal'] .layer[data-key='journal-spread'] {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .obj[data-recipe='journal'] .layer[data-key='journal-spread'] > img {
+    object-fit: fill;
+  }
+
+  .obj[data-recipe='sheet'] .obj-body,
+  .obj[data-recipe='case'] .obj-body,
+  .obj[data-recipe='journal'] .obj-body {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: 14% 8% 9%;
+  }
+
+  .obj[data-recipe='sheet'] .label,
+  .obj[data-recipe='case'] .label,
+  .obj[data-recipe='journal'] .label {
+    position: relative;
+    left: auto;
+    top: auto;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    font-size: 1.05rem;
+    order: -1;
+  }
+
+  .obj[data-recipe='rack'] {
+    width: 100%;
+  }
+
+  /* The contents list replaces the turning leaf on phones. */
+  .obj[data-recipe='journal'] .layer[data-key='journal-leaf'] {
+    display: none;
+  }
+}
