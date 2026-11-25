@@ -196,7 +196,9 @@ export async function initCabinet(root: HTMLElement, sourceOverride?: ShelfSourc
   const out = $<HTMLAnchorElement>('[data-out]');
   const live = $('[data-live]');
 
-  let range: Range = isRange(params.get('range')) ? (params.get('range') as Range) : DEFAULT_RANGE;
+  const configured = root.dataset.defaultRange;
+  const defaultRange: Range = isRange(configured) ? configured : DEFAULT_RANGE;
+  let range: Range = isRange(params.get('range')) ? (params.get('range') as Range) : defaultRange;
   let revision = 0;
   let selection = 0;
   let selected: ShelfItem | null = null;
@@ -382,7 +384,7 @@ export async function initCabinet(root: HTMLElement, sourceOverride?: ShelfSourc
     if (!isRange(next) || next === range) return;
     range = next;
     const url = new URL(location.href);
-    if (range === DEFAULT_RANGE) url.searchParams.delete('range');
+    if (range === defaultRange) url.searchParams.delete('range');
     else url.searchParams.set('range', range);
     history.replaceState(null, '', url);
     void draw();

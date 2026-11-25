@@ -2,7 +2,7 @@
   "visibility": "draft",
   "music": {
     "source": "spotify",
-    "defaultRange": "medium_term",
+    "defaultRange": "short_term",
     "publishApproved": false
   },
   "trips": [
@@ -134,7 +134,12 @@
   ],
   "about": {
     "name": "Joshua Bumatay",
-    "publicContactLinks": []
+    "publicContactLinks": [
+      {
+        "label": "GitHub",
+        "url": "https://github.com/joshuaiba"
+      }
+    ]
   },
   "media": []
 }

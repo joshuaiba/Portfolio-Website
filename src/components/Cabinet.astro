@@ -8,7 +8,7 @@
  * stay in step.
  */
 import '../styles/cabinet.css';
-import { media } from '../lib/site.ts';
+import { collection, media } from '../lib/site.ts';
 import {
   DEFAULT_RANGE,
   KINDS,
@@ -17,6 +17,7 @@ import {
   SHELF_TITLES,
   describe,
   examplePage,
+  isRange,
   jacketFor,
   jacketUrl,
   type ShelfItem,
@@ -29,7 +30,9 @@ interface Props {
 }
 const { source } = Astro.props;
 
-const pages = Object.fromEntries(KINDS.map((k) => [k, examplePage(k, DEFAULT_RANGE)]));
+// The opening window is Joshua's choice (content/collection.json → music.defaultRange).
+const initialRange = isRange(collection.music.defaultRange) ? collection.music.defaultRange : DEFAULT_RANGE;
+const pages = Object.fromEntries(KINDS.map((k) => [k, examplePage(k, initialRange)]));
 const selected: ShelfItem | undefined = pages.tracks.items[0] ?? pages.artists.items[0];
 const vinyl = media.prop('vinyl');
 const glint = media.prop('vinyl-glint');
@@ -37,7 +40,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
 const sourceNote = source === 'spotify' ? 'From Spotify' : 'Example collection · not real listening data';
 ---
 
-<div class="cabinet" data-cabinet data-source={source} data-range={DEFAULT_RANGE} data-drawing="design/screens/02-music.jpg">
+<div class="cabinet" data-cabinet data-source={source} data-range={initialRange} data-default-range={initialRange} data-drawing="design/screens/02-music.jpg">
   <section class="cab-hero" aria-labelledby="room-title">
     <div class="featured" data-featured aria-hidden="true">
       <div class="disc" data-disc data-motion="disc" data-origin="50% 50%">
@@ -60,7 +63,7 @@ const sourceNote = source === 'spotify' ? 'From Spotify' : 'Example collection �
         <legend class="sr-only">Listening window</legend>
         {
           RANGES.map((r) => (
-            <button type="button" data-range={r} aria-pressed={r === DEFAULT_RANGE ? 'true' : 'false'}>
+            <button type="button" data-range={r} aria-pressed={r === initialRange ? 'true' : 'false'}>
               {RANGE_LABELS[r]}
             </button>
           ))
