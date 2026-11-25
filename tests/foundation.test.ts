@@ -79,7 +79,9 @@ test('every section and detail has a direct URL', () => {
   const { siteMap } = setup('draft');
   const paths = siteMap.destinations.map((d) => d.path);
   for (const p of ['/', '/music', '/live', '/field-trips', '/projects', '/photos', '/index', '/studio']) assert.ok(paths.includes(p), p);
-  assert.equal(siteMap.destinations.filter((d) => d.kind === 'detail').length, 9);
+  // Every named show, trip and project in the collection gets a page.
+  assert.equal(siteMap.destinations.filter((d) => d.kind === 'detail').length, raw.events.length + raw.projects.length + raw.trips.filter((t) => t.name).length);
+  assert.ok(siteMap.has('/projects/highlander-hub'));
 });
 
 test('aperture mounts use catalog geometry and moving parts record an origin', () => {
@@ -140,7 +142,7 @@ test('intake: CSV round-trips and imports attach media to their entries in sheet
   assert.deepEqual(parseCsv('a,b\n"x, ""y""",z\n'), [['a', 'b'], ['x, "y"', 'z']]);
   const sheet = readFileSync(new URL('../content/import-assets.csv', import.meta.url), 'utf8');
   const rows = readIntake(sheet);
-  assert.equal(rows.length, 37);
+  assert.equal(rows.length, sheet.trim().split('\n').length - 1, 'one row per sheet line');
   assert.equal(readIntake(writeIntake(rows)).length, rows.length);
   const cover = { ...rows.find((r) => r.mediaId === 'newport-cover')!, originalFilename: 'IMG_1.jpg', alt: 'Under the pier', publicApproved: true };
   const detail = { ...rows.find((r) => r.mediaId === 'newport-detail')!, originalFilename: 'IMG_2.jpg', publicApproved: true };
