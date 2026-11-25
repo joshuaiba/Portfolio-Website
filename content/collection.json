@@ -1,5 +1,5 @@
 {
-  "visibility": "draft",
+  "visibility": "public",
   "music": {
     "source": "spotify",
     "defaultRange": "short_term",
@@ -88,7 +88,7 @@
       "liveUrl": null,
       "repoUrl": "https://github.com/kevinjylin/spyglass",
       "role": null,
-      "visibility": "draft",
+      "visibility": "public",
       "stack": [],
       "evidence": [
         {
@@ -107,7 +107,7 @@
       "liveUrl": null,
       "repoUrl": "https://github.com/kevinjylin/Yardsale",
       "role": null,
-      "visibility": "draft",
+      "visibility": "public",
       "stack": [],
       "evidence": [
         {
@@ -126,7 +126,7 @@
       "liveUrl": "https://flock-lemon-ten.vercel.app",
       "repoUrl": "https://github.com/joshuaiba/flock",
       "role": null,
-      "visibility": "draft",
+      "visibility": "public",
       "stack": [],
       "evidence": []
     },
@@ -140,7 +140,7 @@
       "liveUrl": null,
       "repoUrl": "https://github.com/joshuaiba/Second-Grader",
       "role": null,
-      "visibility": "draft",
+      "visibility": "public",
       "stack": [],
       "evidence": []
     },
@@ -154,7 +154,7 @@
       "liveUrl": "https://highlanderhub.app",
       "repoUrl": "https://github.com/Highlander-Builders-Initiative/HighlanderHub",
       "role": null,
-      "visibility": "draft",
+      "visibility": "public",
       "stack": [],
       "evidence": []
     }
