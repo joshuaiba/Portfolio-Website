@@ -13,15 +13,28 @@
 }
 
 .journal-region {
-  margin: 0.4em 0 0.1em;
-  padding-bottom: 0.15em;
+  margin: 0.9em 0 0.25em;
+  padding-bottom: 0.2em;
   font: italic 500 1.65em / 1.1 var(--serif);
   border-bottom: 1.5px solid currentColor;
+}
+
+.journal-region:first-of-type {
+  margin-top: 0.2em;
+}
+
+.journal-nav {
+  margin-top: 0.6em;
 }
 
 .journal-nav .journal-region {
   font-size: 1.15em;
   border-bottom-width: 1px;
+}
+
+/* The heading already rules the section; drop the last link's rule. */
+.label .toc li:last-child {
+  border-bottom: 0;
 }
 
 .toc a[aria-current='page'] {

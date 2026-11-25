@@ -358,10 +358,11 @@ body[data-surface='walnut'] .site-foot {
 
 /* Warm lamp light across the top-left of the cabinet. */
 @media (min-width: 768px) {
-  .cabinet::after {
+  body[data-surface='walnut']::after {
     content: '';
-    position: absolute;
+    position: fixed;
     inset: 0 0 40% 0;
+    z-index: 45;
     pointer-events: none;
     background: linear-gradient(118deg, #ffc47a2b 0%, #ffc47a14 14%, transparent 34%);
     mix-blend-mode: screen;
