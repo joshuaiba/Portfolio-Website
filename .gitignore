@@ -9,3 +9,5 @@ dist
 design/On-My-Board.pdf
 .data
 !.env.example
+content/originals/
+content/crop-preview.html

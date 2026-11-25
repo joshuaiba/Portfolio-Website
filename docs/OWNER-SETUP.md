@@ -26,6 +26,14 @@ Add a Redis database from **Vercel → Storage** (Upstash). Vercel sets
 `KV_REST_API_URL` and `KV_REST_API_TOKEN` for you. For uploaded photos add a
 **Blob** store; Vercel sets `BLOB_READ_WRITE_TOKEN`.
 
+Originals are always encrypted before storage. To keep them in a private
+Blob store as well, add a second (private) Blob store and expose its token as
+`BLOB_PRIVATE_READ_WRITE_TOKEN`.
+
+Vercel functions accept uploads up to about 4.5 MB; the studio resizes larger
+photos in the browser first. For full-size originals and video clips use the
+intake sheet (`docs/CONTENT-INTAKE.md`).
+
 Local development needs neither: state is kept in the git-ignored `.data/`
 folder.
 
