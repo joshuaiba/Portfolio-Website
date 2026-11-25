@@ -203,7 +203,10 @@ import { makePublicDerivative, UploadError } from '../src/server/images.ts';
 import * as content from '../src/server/content-store.ts';
 import type { RawCollection } from '../src/lib/content.ts';
 
+// An all-draft copy of the collection, so the tests hold whatever is published.
 const seed = JSON.parse(readFileSync(new URL('../content/collection.json', import.meta.url), 'utf8')) as RawCollection;
+seed.visibility = 'draft';
+for (const entry of [...seed.trips, ...seed.events, ...seed.projects]) entry.visibility = 'draft';
 
 test('uploads: public derivative drops GPS / EXIF, keeps orientation, caps size', async () => {
   const withGps = await sharp({ create: { width: 3000, height: 2000, channels: 3, background: '#336699' } })

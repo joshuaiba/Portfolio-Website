@@ -9,7 +9,14 @@ import { layoutScene } from '../src/lib/scene.ts';
 const read = <T>(p: string): T => JSON.parse(readFileSync(new URL(`../${p}`, import.meta.url), 'utf8')) as T;
 const catalog = read<Catalog>('assets/catalog.json');
 const routes = read<RouteSpec[]>('build/routes.json');
-const raw = read<RawCollection>('content/collection.json');
+// The tests start from an all-draft copy, so they hold whatever is published.
+function asDraft(data: RawCollection): RawCollection {
+  const copy = structuredClone(data);
+  copy.visibility = 'draft';
+  for (const entry of [...copy.trips, ...copy.events, ...copy.projects]) entry.visibility = 'draft';
+  return copy;
+}
+const raw = asDraft(read<RawCollection>('content/collection.json'));
 
 const approvedNewport = {
   id: 'lake-tahoe-cover',
