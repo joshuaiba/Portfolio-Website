@@ -1,0 +1,259 @@
+/* Physical interactions (prompt 04). Timings come from build/motion.css;
+   every movement is a transform, so nothing reflows and hit targets stay put.
+   build/motion.css switches all of it off for prefers-reduced-motion. */
+
+/* ---- Pinned paper lifts for any focused control inside the object ---- */
+.anchored:has(:focus-visible) .free-edge {
+  transform: rotate(-2deg) translateY(-3px);
+  filter: drop-shadow(5px 9px 4px #24190d77);
+}
+
+/* ---- Board sleeve: the disc wrapper slides ~18 px; only the disc turns ---- */
+.layer.disc .spin {
+  display: block;
+  transition: transform 640ms var(--paper-ease, ease-out);
+}
+
+.anchored:is(:hover, :focus-visible) .layer.disc {
+  transform: translateX(5.5%);
+}
+
+/* Objects can sit on the board's clipped edge: keep their focus ring inside. */
+@media (min-width: 768px) {
+  .frame .obj:focus-visible {
+    outline-offset: -4px;
+  }
+}
+
+.anchored:is(:hover, :focus-visible) .layer.disc .spin {
+  transform: rotate(48deg);
+}
+
+/* The glint is light on the room, not on the record: it never rotates. */
+.layer.disc .glint {
+  transform: none !important;
+}
+
+/* ---- Passport: cover rises out of the stationary pocket ---- */
+.slip {
+  will-change: transform;
+}
+
+/* ---- Enlargeable prints ---- */
+.enlarge {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  padding: 0;
+  background: none;
+  border: 0;
+  cursor: zoom-in;
+}
+
+.enlarge:focus-visible {
+  outline-offset: 2px;
+}
+
+/* ---- File stack: each folder is a toggle; the active one pulls 6 px ---- */
+button.layer {
+  padding: 0;
+  margin: 0;
+  font: inherit;
+  color: var(--ink);
+  text-align: left;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+/* Folders overlap: only the folder's own silhouette (tab + body) takes the
+   pointer, so the tab behind is never shadowed by a transparent corner. */
+button.layer[data-tab] {
+  pointer-events: none;
+}
+
+button.layer[data-tab] .hit {
+  position: absolute;
+  inset: 0;
+  pointer-events: auto;
+  clip-path: polygon(0% 17%, 1% 4%, 38% 4%, 40% 13%, 100% 13%, 100% 100%, 0% 100%);
+}
+
+.tab-label {
+  position: absolute;
+  left: 6%;
+  top: 4.5%;
+  width: 31%;
+  height: 12%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: italic 500 clamp(0.9rem, 5.2cqi, 2rem) / 1 var(--serif);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.file-tab[aria-pressed='true'] {
+  filter: drop-shadow(5px 8px 5px #140c0580) brightness(1.04);
+}
+
+.file-tab[aria-pressed='true'] .tab-label {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+
+/* Product preview crossfade on the monitor. */
+.mount img + img {
+  position: absolute;
+  inset: 0;
+}
+
+.label--screen {
+  justify-content: flex-start;
+  align-items: flex-start;
+  color: #fbf3e2;
+  font: italic 500 clamp(1.2rem, 9cqi, 3.6rem) / 1 var(--serif);
+  text-shadow: 0 2px 10px #0a1422b3;
+  pointer-events: none;
+}
+
+/* Torn paper tag link ("Open project →"). */
+.paper-tag {
+  display: grid;
+  place-items: center;
+  color: var(--ink);
+  font: italic 400 clamp(1.05rem, calc(var(--frame-w) * 0.017), 1.7rem) / 1 var(--serif);
+  text-decoration: none;
+  background: url('/assets/props/liner-note.webp') center / 100% 100% no-repeat;
+  filter: drop-shadow(2px 5px 3px #140c0566);
+  transition: transform var(--lift-time, 180ms) var(--paper-ease, ease-out);
+}
+
+.paper-tag:hover,
+.paper-tag:focus-visible {
+  transform: translateY(-2px) rotate(-1deg);
+}
+
+/* ---- Lightbox ---- */
+.lightbox {
+  max-width: min(1100px, 94vw);
+  max-height: 94vh;
+  padding: 14px 14px 10px;
+  color: var(--ink);
+  background: #f8f1e1 url('/assets/surfaces/paper.webp') center / 500px;
+  border: 0;
+  box-shadow: 0 20px 50px #0008;
+}
+
+.lightbox-print {
+  margin: 0;
+}
+
+.lightbox img {
+  display: block;
+  width: min(88vw, 1060px);
+  height: auto;
+  max-height: 72vh;
+  margin: 0 auto;
+  object-fit: contain;
+  background: #1a1612;
+}
+
+.lightbox figcaption {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 10px;
+  font: italic 400 1.05rem / 1.35 var(--serif);
+}
+
+.lightbox-count {
+  font: 400 0.8rem / 1.6 var(--mono);
+  font-style: normal;
+  white-space: nowrap;
+}
+
+.lightbox-controls {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.lightbox-controls form {
+  margin: 0;
+}
+
+.lightbox-controls button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 14px;
+  color: var(--ink);
+  font: 400 1rem / 1 var(--serif);
+  background: transparent;
+  border: 1px solid #2b241c55;
+  border-radius: 2px;
+  cursor: pointer;
+}
+
+/* ---- Journal: the leaf turns about the spine between trips ---- */
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-old(journal-leaf) {
+    transform-origin: 0% 50%;
+    animation: leaf-turn var(--leaf-time, 380ms) var(--paper-ease, ease-out) both;
+  }
+
+  ::view-transition-new(journal-leaf) {
+    animation: leaf-settle var(--leaf-time, 380ms) var(--paper-ease, ease-out) both;
+  }
+}
+
+@keyframes leaf-turn {
+  to {
+    transform: perspective(1400px) rotateY(-100deg);
+    opacity: 0;
+  }
+}
+
+@keyframes leaf-settle {
+  0%,
+  35% {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .tab-label {
+    font-size: clamp(0.85rem, 6cqi, 1.3rem);
+  }
+}
+
+@media (max-width: 767.98px) {
+  .paper-tag {
+    width: min(70%, 260px) !important;
+    height: 58px !important;
+  }
+
+  /* Workshop on phones: preview, its link, then the files. */
+  .frame[data-route='/projects'] .obj[data-recipe='monitor'] {
+    order: 1;
+  }
+
+  .frame[data-route='/projects'] .paper-tag {
+    order: 2;
+    align-self: center;
+  }
+
+  .frame[data-route='/projects'] .obj[data-recipe='files'] {
+    order: 3;
+  }
+
+  .frame[data-route='/projects'] .obj[data-recipe='floppy'] {
+    order: 4;
+  }
+}
