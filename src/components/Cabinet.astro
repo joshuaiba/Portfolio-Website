@@ -24,7 +24,8 @@ import {
 } from '../lib/shelf.ts';
 
 interface Props {
-  source: Source;
+  /** 'auto' picks the owner preview, the published snapshot or the examples at load. */
+  source: Source | 'auto';
 }
 const { source } = Astro.props;
 
@@ -69,6 +70,9 @@ const sourceNote = source === 'spotify' ? 'From Spotify' : 'Example collection Â
         Open in Spotify <span aria-hidden="true">â†—</span>
       </a>
       <p class="liner-source" data-mode>{sourceNote}</p>
+      <p class="liner-attrib" data-attrib hidden>
+        <img data-src="https://developer-assets.spotifycdn.com/images/guidelines/design/full-logo-framed.svg" alt="Spotify" width="84" height="25" />
+      </p>
     </article>
   </section>
 

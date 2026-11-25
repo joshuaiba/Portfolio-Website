@@ -1,5 +1,6 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
+import vercel from '@astrojs/vercel';
 import { createReadStream, cpSync, existsSync, statSync } from 'node:fs';
 import { extname, join, normalize, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -11,6 +12,14 @@ import { fileURLToPath } from 'node:url';
  * (assets/media) are only shipped when drafts are shown.
  */
 const ROOT = fileURLToPath(new URL('.', import.meta.url));
+
+// Local secrets for the studio and Spotify live in a git-ignored .env file;
+// on Vercel they come from the project's environment variables.
+try {
+  process.loadEnvFile(join(ROOT, '.env'));
+} catch {
+  /* no .env: fine */
+}
 const SHOW_DRAFTS = process.env.SHOW_DRAFTS === 'true';
 const PUBLIC_DIRS = ['props', 'sleeves', 'surfaces', 'photos'];
 const TYPES = { '.webp': 'image/webp', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.mp4': 'video/mp4', '.vtt': 'text/vtt' };
@@ -62,6 +71,8 @@ function kitAssets() {
 }
 
 export default defineConfig({
+  // Pages are prerendered; the studio and /api routes run on demand (Vercel functions).
+  adapter: vercel(),
   integrations: [kitAssets()],
   build: { format: 'directory' },
   trailingSlash: 'ignore',

@@ -69,12 +69,12 @@ export function exampleSource(simulate: string | null): ShelfSource {
   };
 }
 
-/** Server-backed shelves (wired up with the Spotify connection, prompt 05). */
-export function httpSource(endpoint = '/api/shelf'): ShelfSource {
+/** Server-backed shelves: the published snapshot, or (preview=1) the owner's live data. */
+export function httpSource(extra: Record<string, string> = {}, endpoint = '/api/shelf'): ShelfSource {
   return {
     kind: 'spotify',
     async page(kind, range, offset, signal) {
-      const url = `${endpoint}?${new URLSearchParams({ kind, range, offset: String(offset) })}`;
+      const url = `${endpoint}?${new URLSearchParams({ kind, range, offset: String(offset), ...extra })}`;
       const res = await fetch(url, { signal, headers: { Accept: 'application/json' } });
       const body = await res.json().catch(() => ({}));
       if (!res.ok) {
@@ -143,11 +143,52 @@ export function stepRail(rail: HTMLElement, dir: number) {
   }, 650);
 }
 
-export function initCabinet(root: HTMLElement, sourceOverride?: ShelfSource) {
+interface ResolvedSource {
+  source: ShelfSource;
+  note: string;
+  attribution: boolean;
+}
+
+const EXAMPLE_NOTE = 'Example collection · not real listening data';
+
+/**
+ * Which shelves to show: the owner's private live preview (?preview=1, the
+ * server checks the session), the published snapshot when one is shared, or
+ * the labeled example collection.
+ */
+export async function resolveSource(root: HTMLElement, params: URLSearchParams): Promise<ResolvedSource> {
+  const example = { source: exampleSource(params.get('simulate')), note: EXAMPLE_NOTE, attribution: false };
+  if (root.dataset.source === 'example') return example;
+  if (params.get('preview') === '1') {
+    return { source: httpSource({ preview: '1' }), note: 'Private preview · live from your Spotify · not public', attribution: true };
+  }
+  try {
+    const res = await fetch('/api/music', { headers: { Accept: 'application/json' } });
+    const body = res.ok ? ((await res.json()) as { published?: boolean; publishedAt?: string | null }) : null;
+    if (body?.published) {
+      const date = body.publishedAt ? new Date(body.publishedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '';
+      return { source: httpSource(), note: `From Joshua’s Spotify${date ? ` · updated ${date}` : ''}`, attribution: true };
+    }
+  } catch {
+    // No server (static preview) or offline: fall back to the examples.
+  }
+  return example;
+}
+
+export async function initCabinet(root: HTMLElement, sourceOverride?: ShelfSource) {
   const $ = <T extends Element = HTMLElement>(sel: string, scope: ParentNode = root) => scope.querySelector<T & Element>(sel) as T;
   const params = new URLSearchParams(location.search);
-  const source: ShelfSource =
-    sourceOverride ?? (root.dataset.source === 'spotify' ? httpSource() : exampleSource(params.get('simulate')));
+  const resolved: ResolvedSource = sourceOverride
+    ? { source: sourceOverride, note: '', attribution: sourceOverride.kind === 'spotify' }
+    : await resolveSource(root, params);
+  const source = resolved.source;
+  if (resolved.note) $('[data-mode]').textContent = resolved.note;
+  const attrib = root.querySelector<HTMLElement>('[data-attrib]');
+  if (attrib && resolved.attribution) {
+    const logo = attrib.querySelector<HTMLImageElement>('img');
+    if (logo && !logo.src) logo.src = logo.dataset.src ?? '';
+    attrib.hidden = false;
+  }
 
   const featured = $('[data-featured]');
   const jacket = $<HTMLImageElement>('[data-jacket]');

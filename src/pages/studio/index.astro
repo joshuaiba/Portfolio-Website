@@ -1,0 +1,199 @@
+---
+/**
+ * Curator's desk (private). Owner sign-in, then one panel per collection.
+ * Music: connect Spotify, preview privately, publish or unpublish the
+ * listening room. Content panels are added with prompt 09.
+ */
+import Base from '../../layouts/Base.astro';
+import '../../styles/studio.css';
+import { ConfigError, serverEnv } from '../../server/env.ts';
+import { spotifyDeps } from '../../server/context.ts';
+import { status as spotifyStatus } from '../../server/spotify.ts';
+
+export const prerender = false;
+
+const TABS = [
+  { id: 'trips', label: 'Trips' },
+  { id: 'shows', label: 'Shows' },
+  { id: 'projects', label: 'Projects' },
+  { id: 'photos', label: 'Photos' },
+  { id: 'music', label: 'Music' },
+] as const;
+type Tab = (typeof TABS)[number]['id'];
+
+const env = serverEnv();
+const owner = Astro.locals.owner;
+const q = Astro.url.searchParams;
+const tab: Tab = (TABS.find((t) => t.id === q.get('tab'))?.id ?? 'trips') as Tab;
+const signInReady = Boolean(env.ownerPasswordHash && env.sessionSecret);
+
+const NOTICES: Record<string, string> = {
+  connected: 'Spotify is connected. Preview the room, then publish when you’re happy with it.',
+  declined: 'Spotify access was declined. Nothing was connected.',
+  disconnected: 'Spotify is disconnected. The stored tokens and any shared snapshot were deleted.',
+  published: 'The listening room is public. Visitors see the snapshot you just took.',
+  refreshed: 'The shared snapshot was refreshed from Spotify.',
+  unpublished: 'The listening room is private again. The shared snapshot was deleted.',
+};
+const ERRORS: Record<string, string> = {
+  login: 'That password didn’t match.',
+  locked: 'Too many attempts. Wait 15 minutes and try again.',
+  setup: 'Owner sign-in isn’t configured on the server yet.',
+  'signed-out': 'Sign in first, then connect Spotify again.',
+  state: 'That Spotify authorization expired or didn’t start from this desk. Connect again.',
+  'spotify-setup': 'Spotify isn’t configured on the server yet (SPOTIFY_CLIENT_ID, TOKEN_ENCRYPTION_KEY and SITE_URL).',
+  spotify: 'Spotify couldn’t be reached. Try again in a minute.',
+  rate: 'Spotify is rate limiting requests. Wait a minute, then try again.',
+  reconnect: 'Spotify access expired or was revoked. Connect again.',
+  forbidden: 'Spotify refused the request. Check that your account is on the app’s user allowlist in the Spotify dashboard.',
+};
+const notice = NOTICES[q.get('notice') ?? ''];
+const error = ERRORS[q.get('error') ?? ''];
+
+let music: Awaited<ReturnType<typeof spotifyStatus>> | null = null;
+let storageProblem: string | null = null;
+if (owner && tab === 'music') {
+  try {
+    music = await spotifyStatus(spotifyDeps());
+  } catch (e) {
+    storageProblem = e instanceof ConfigError ? e.message : 'Storage couldn’t be reached.';
+  }
+}
+const when = (iso: string | null | undefined) =>
+  iso ? new Date(iso).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'America/Los_Angeles' }) : '—';
+---
+
+<Base title="Curator’s desk" noindex description="Private editing desk.">
+  <div class="desk">
+    <nav class="desk-index" aria-label="Collections">
+      {
+        owner ? (
+          <>
+            <ul>
+              {TABS.map((t) => (
+                <li>
+                  <a href={`/studio?tab=${t.id}`} aria-current={t.id === tab ? 'page' : undefined}>
+                    {t.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+            <form method="post" action="/studio/logout">
+              <button class="btn btn-quiet">Sign out</button>
+            </form>
+          </>
+        ) : (
+          <p class="mono">Private · owner only</p>
+        )
+      }
+    </nav>
+
+    <section class="sheet" aria-labelledby="desk-title">
+      <header class="sheet-head">
+        <h1 id="desk-title">Curator’s desk</h1>
+        <span class="stamp">{owner ? 'Private draft' : 'Owner sign-in'}</span>
+      </header>
+
+      {notice && <p class="notice" role="status">{notice}</p>}
+      {error && <p class="alert" role="alert">{error}</p>}
+
+      {
+        !owner && !signInReady && (
+          <>
+            <p>Owner sign-in isn’t set up on this server yet.</p>
+            <p>
+              Set <code>OWNER_PASSWORD_HASH</code> and <code>SESSION_SECRET</code> in the environment (see <code>docs/OWNER-SETUP.md</code>), then
+              reload this page.
+            </p>
+          </>
+        )
+      }
+
+      {
+        !owner && signInReady && (
+          <form method="post" action="/studio/login">
+            <div class="field">
+              <label for="password">Password</label>
+              <input id="password" name="password" type="password" autocomplete="current-password" required />
+            </div>
+            <div class="actions">
+              <button class="btn btn-primary">Sign in</button>
+            </div>
+          </form>
+        )
+      }
+
+      {
+        owner && tab === 'music' && (
+          <>
+            <h2>The listening room</h2>
+            {storageProblem && <p class="alert">{storageProblem}</p>}
+            {music && (
+              <>
+                <dl class="status-list">
+                  <dt>Spotify</dt>
+                  <dd>{!music.configured ? 'Not configured on the server' : music.connected ? `Connected ${when(music.connectedAt)}` : 'Not connected'}</dd>
+                  <dt>Public room</dt>
+                  <dd>{music.published ? `Shared · snapshot ${when(music.publishedAt)}` : 'Private · visitors see the example shelves'}</dd>
+                </dl>
+                <p>
+                  Connecting asks Spotify for read access to your top tracks and artists (<span class="mono">user-top-read</span>). Your
+                  tokens are encrypted and stay on the server; visitors never connect to your account.
+                </p>
+                <div class="actions">
+                  {music.connected ? (
+                    <form method="post" action="/studio/spotify/disconnect" class="inline-form">
+                      <button class="btn">Disconnect Spotify</button>
+                    </form>
+                  ) : (
+                    <form method="post" action="/studio/spotify/connect" class="inline-form">
+                      <button class="btn btn-primary" disabled={!music.configured}>
+                        Connect Spotify
+                      </button>
+                    </form>
+                  )}
+                  {music.connected && (
+                    <a class="btn" href="/music?preview=1">
+                      Preview
+                    </a>
+                  )}
+                </div>
+
+                <h2>Sharing</h2>
+                <p>
+                  Publishing takes a snapshot of your top tracks and artists for all three windows — titles, artists, artwork and Spotify
+                  links, in Spotify’s order — and shows it in the public listening room. It refreshes once a day while shared.
+                  Unpublishing deletes the snapshot immediately; disconnecting does too.
+                </p>
+                <div class="actions">
+                  {music.published ? (
+                    <>
+                      <form method="post" action="/studio/music/refresh" class="inline-form">
+                        <button class="btn" disabled={!music.connected}>Refresh snapshot</button>
+                      </form>
+                      <form method="post" action="/studio/music/unpublish" class="inline-form">
+                        <button class="btn">Unpublish</button>
+                      </form>
+                    </>
+                  ) : (
+                    <form method="post" action="/studio/music/publish" class="inline-form">
+                      <button class="btn btn-primary" disabled={!music.connected}>
+                        Publish
+                      </button>
+                    </form>
+                  )}
+                </div>
+              </>
+            )}
+          </>
+        )
+      }
+
+      {
+        owner && tab !== 'music' && (
+          <p class="muted">Editing for {TABS.find((t) => t.id === tab)?.label.toLowerCase()} arrives with the content editor.</p>
+        )
+      }
+    </section>
+  </div>
+</Base>

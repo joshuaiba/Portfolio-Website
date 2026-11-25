@@ -188,6 +188,16 @@ body[data-surface='walnut'] .site-foot {
   text-decoration: underline;
 }
 
+.liner-attrib {
+  margin: calc(0.6 * var(--u)) 0 0;
+}
+
+.liner-attrib img {
+  width: calc(6.2 * var(--u));
+  min-width: 70px;
+  height: auto;
+}
+
 .liner-source {
   margin: calc(0.7 * var(--u)) 0 0;
   color: var(--ink-soft);
