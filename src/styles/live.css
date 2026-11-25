@@ -42,20 +42,25 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  gap: 0.25em 0.6em;
   margin: 0;
   font: 400 clamp(0.68rem, var(--live-facts), 1.5rem) / 1.5 var(--mono);
   letter-spacing: 0.14em;
   text-transform: uppercase;
 }
 
-.live-facts span:not(.badge) + span:not(.badge)::before,
+/* The gap separates the facts, so a wrapped line starts at the left edge. */
+.live-facts span:not(.badge) + span:not(.badge)::before {
+  content: '·';
+  margin-right: 0.6em;
+}
+
 .frame[data-route^='/live/'] .label--ticket .meta span + span::before {
   content: '·';
   margin: 0 0.55em;
 }
 
 .live-facts .badge {
-  margin-left: 1em;
   font-size: 0.72em;
   letter-spacing: 0.1em;
 }
