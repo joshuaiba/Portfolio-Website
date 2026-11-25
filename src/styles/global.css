@@ -732,6 +732,11 @@ body[data-surface='walnut'] .site-foot {
     padding: 14% 8% 9%;
   }
 
+  /* The open folder's tab takes the top fifth; the text starts below it. */
+  .obj[data-recipe='case'] .obj-body {
+    padding-top: 23%;
+  }
+
   .obj[data-recipe='sheet'] .label,
   .obj[data-recipe='case'] .label,
   .obj[data-recipe='journal'] .label {
