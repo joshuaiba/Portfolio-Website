@@ -158,5 +158,43 @@
       }
     ]
   },
-  "media": []
+  "media": [],
+  "places": [
+    {
+      "slug": "lake-tahoe",
+      "name": "Lake Tahoe",
+      "country": "United States",
+      "lat": 39.0968,
+      "lng": -120.0324,
+      "featured": true,
+      "trip": "lake-tahoe"
+    },
+    {
+      "slug": "japan",
+      "name": "Japan",
+      "country": "Japan",
+      "lat": 35.6762,
+      "lng": 139.6503,
+      "featured": true,
+      "trip": "japan"
+    },
+    {
+      "slug": "rome",
+      "name": "Rome",
+      "country": "Italy",
+      "lat": 41.9028,
+      "lng": 12.4964,
+      "featured": true,
+      "trip": "rome"
+    },
+    {
+      "slug": "san-francisco",
+      "name": "San Francisco",
+      "country": "United States",
+      "lat": 37.7749,
+      "lng": -122.4194,
+      "featured": true,
+      "trip": "san-francisco"
+    }
+  ]
 }

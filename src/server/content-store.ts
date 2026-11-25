@@ -260,6 +260,7 @@ export function publicProjection(draft: RawCollection): RawCollection {
   return {
     visibility: pub(draft.trips).length + pub(draft.events).length + pub(draft.projects).length ? 'public' : 'draft',
     music: draft.music,
+    places: draft.places ?? [],
     about: {
       name: draft.about.name,
       bio: draft.about.bio ?? null,

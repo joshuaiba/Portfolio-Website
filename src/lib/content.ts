@@ -65,8 +65,21 @@ export interface RawProject {
   visibility: Visibility;
 }
 
+/** A pin on the places map (prompts/13-places-map-build.md). */
+export interface Place {
+  slug: string;
+  name: string;
+  country: string;
+  lat: number;
+  lng: number;
+  /** Featured places get the large coral pins and link to their trip. */
+  featured: boolean;
+  trip?: string | null;
+}
+
 export interface RawCollection {
   visibility: Visibility;
+  places?: Place[];
   music: { source: string; defaultRange: string; publishApproved: boolean };
   trips: RawTrip[];
   events: RawEvent[];
