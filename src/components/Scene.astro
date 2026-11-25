@@ -35,9 +35,11 @@ interface Props {
   tabs?: SceneTabs;
   /** Where the lightbox's "all photographs" link goes. */
   archive?: string;
+  /** Show approved (non-illustrative) images whole: product screenshots. */
+  productFit?: boolean;
 }
 
-const { spec, photoFor = defaultPhotoFor, labels = {}, overrides = {}, hrefs = {}, tabs, archive = '/photos' } = Astro.props;
+const { spec, photoFor = defaultPhotoFor, labels = {}, overrides = {}, hrefs = {}, tabs, archive = '/photos', productFit = false } = Astro.props;
 const groups = layoutScene(spec.groupsBackToFront, { media, photoFor }, overrides);
 
 const slotHtml: Record<number, string> = {};
@@ -134,6 +136,7 @@ const lightboxItem = (m: Media) => ({
             data-origin={layer.origin ?? undefined}
             type={tab ? 'button' : undefined}
             data-tab={tab?.id}
+            data-mirror={layer.mirror ? 'true' : undefined}
             aria-pressed={tab ? (tab.id === tabs?.selected ? 'true' : 'false') : undefined}
           >
             {layer.mounts.map((m) => (
@@ -142,7 +145,7 @@ const lightboxItem = (m: Media) => ({
                 style={vars({ mx: m.rect[0], my: m.rect[1], mw2: m.rect[2], mh: m.rect[3] })}
                 data-media={m.media?.id ?? m.slot}
                 data-illustrative={m.media?.illustrative ? 'true' : undefined}
-                data-fit={layer.key === 'monitor' && m.media && !m.media.illustrative ? 'contain' : undefined}
+                data-fit={(layer.key === 'monitor' || productFit) && m.media && !m.media.illustrative ? 'contain' : undefined}
               >
                 {m.media && (
                   <img

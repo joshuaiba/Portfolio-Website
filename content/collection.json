@@ -92,35 +92,44 @@
     {
       "slug": "seastate",
       "title": "SeaState",
+      "summary": null,
       "overviewMediaId": null,
       "detailMediaIds": [],
       "demoId": null,
       "liveUrl": null,
       "repoUrl": null,
       "role": null,
-      "visibility": "draft"
+      "visibility": "draft",
+      "stack": [],
+      "evidence": []
     },
     {
       "slug": "heliotap",
       "title": "Heliotap",
+      "summary": null,
       "overviewMediaId": null,
       "detailMediaIds": [],
       "demoId": null,
       "liveUrl": null,
       "repoUrl": null,
       "role": null,
-      "visibility": "draft"
+      "visibility": "draft",
+      "stack": [],
+      "evidence": []
     },
     {
       "slug": "cognitrack",
       "title": "CogniTrack",
+      "summary": null,
       "overviewMediaId": null,
       "detailMediaIds": [],
       "demoId": null,
       "liveUrl": null,
       "repoUrl": null,
       "role": null,
-      "visibility": "draft"
+      "visibility": "draft",
+      "stack": [],
+      "evidence": []
     }
   ],
   "about": {

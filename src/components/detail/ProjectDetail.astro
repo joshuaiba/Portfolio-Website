@@ -1,0 +1,90 @@
+---
+/**
+ * A project case file (design/screens/09-seastate.jpg, 18-heliotap.jpg,
+ * 19-cognitrack.jpg). Used by the public page and the studio preview.
+ * Product screenshots are shown whole at their native aspect ratio; the kit's
+ * illustrated studies are labeled as concept material. Role, stack, links,
+ * evidence and a demo appear only once supplied and verified.
+ */
+import Scene from '../Scene.astro';
+import Clip from '../Clip.astro';
+import type { Entry, ProjectApproved } from '../../lib/content.ts';
+import type { RouteSpec } from '../../lib/routes.ts';
+import { detailPhotoResolver, media } from '../../lib/site.ts';
+import { overridesFor } from '../../data/scene-overrides.ts';
+
+interface Props {
+  project: Entry<ProjectApproved>;
+  spec: RouteSpec;
+  ownDrawing: boolean;
+}
+const { project, spec, ownDrawing } = Astro.props;
+const a = project.approved;
+const photoFor = detailPhotoResolver(spec, [a.overview, ...a.details], ownDrawing);
+const groups = spec.groupsBackToFront;
+const fileIndex = groups.findIndex((g) => g.layers.includes('folder-open'));
+const printIndex = groups.findIndex((g) => g.action === 'open project evidence');
+const heroKey = printIndex >= 0 ? groups[printIndex].layers.find((k) => media.isIllustration(k)) : undefined;
+const hero = heroKey ? photoFor(heroKey) : null;
+const links = [
+  a.liveUrl && { label: 'Live site', url: a.liveUrl },
+  a.repoUrl && { label: 'Source code', url: a.repoUrl },
+  ...a.evidence,
+].filter((l): l is { label: string; url: string } => Boolean(l));
+const evidence = [a.overview, ...a.details].filter((m) => m !== null);
+const demo = media.clip(a.demoId);
+---
+
+<Scene
+  spec={spec}
+  photoFor={photoFor}
+  overrides={overridesFor(spec.drawing)}
+  labels={hero?.illustrative ? { [printIndex]: 'Concept study' } : hero?.caption ? { [printIndex]: hero.caption } : {}}
+  archive="/projects"
+  productFit
+>
+  <Fragment slot={`g${fileIndex}`}>
+    <p class="back-link"><a href="/projects"><span aria-hidden="true">←</span> The workshop</a></p>
+    <h1 class="case-title">{project.title}</h1>
+    {a.summary ? <p class="case-summary">{a.summary}</p> : <p class="muted">A one-line description in Joshua’s words goes here.</p>}
+    {project.isDraft && <p><span class="badge">Draft</span></p>}
+    {a.role && <p><span class="mono">Role</span> {a.role}</p>}
+    {a.stack.length > 0 && <p><span class="mono">Stack</span> {a.stack.join(' · ')}</p>}
+  </Fragment>
+</Scene>
+
+<article class="reading case-file">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="/projects">The workshop</a> / {project.title}</nav>
+  {demo && <Clip clip={demo} />}
+  {
+    evidence.length > 0 ? (
+      <section aria-labelledby="evidence">
+        <h2 id="evidence">From the project</h2>
+        {evidence.map((m) => (
+          <figure class="evidence">
+            <img src={m.src} width={m.width} height={m.height} alt={m.alt} loading="lazy" decoding="async" />
+            {m.caption && <figcaption>{m.caption}</figcaption>}
+          </figure>
+        ))}
+      </section>
+    ) : (
+      <p class="muted">Product screens (overview, main interaction and result) appear here once Joshua supplies them. The image above is a concept study.</p>
+    )
+  }
+  {
+    links.length > 0 && (
+      <section aria-labelledby="links">
+        <h2 id="links">Links</h2>
+        <ul>
+          {links.map((l) => (
+            <li>
+              <a href={l.url} rel="noopener">
+                {l.label} <span aria-hidden="true">↗</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+</article>
