@@ -5,6 +5,7 @@
  * on phones the order is title, hero, note, then the secondary photograph.
  */
 import Scene from '../Scene.astro';
+import '../../styles/journal.css';
 import Clip from '../Clip.astro';
 import type { Entry, TripApproved } from '../../lib/content.ts';
 import type { RouteSpec } from '../../lib/routes.ts';
@@ -34,18 +35,23 @@ const regions = [...new Set(collection.trips.map((t) => t.approved.region ?? 'Tr
   trips: collection.trips.filter((t) => (t.approved.region ?? 'Trips') === region),
 }));
 const clip = media.clip(a.clipId);
+const meta = [a.region, a.date].filter(Boolean).join(' · ');
 ---
 
 <Scene spec={spec} photoFor={photoFor} overrides={overridesFor(spec.drawing)} labels={captions} archive="/photos?filter=trips">
   <Fragment slot={`g${journal}`}>
-    <p class="back-link"><a href="/field-trips"><span aria-hidden="true">←</span> Field trips</a></p>
-    <h1>{trip.title}</h1>
-    {(a.date || a.region) && <p class="mono">{[a.region, a.date].filter(Boolean).join(' · ')}</p>}
-    {trip.isDraft && <p><span class="badge">Draft</span></p>}
+    <header class="journal-head">
+      <div class="journal-top">
+        <p class="back-link"><a href="/field-trips"><span aria-hidden="true">←</span> Field trips</a></p>
+        {trip.isDraft && <span class="badge">Draft</span>}
+      </div>
+      <h1>{trip.title}</h1>
+      {meta && <p class="journal-meta">{meta}</p>}
+    </header>
     <nav class="journal-nav" aria-label="Field trips">
       {
         regions.map((r) => (
-          <>
+          <div class="journal-section">
             <p class="journal-region">{r.region}</p>
             <ul class="toc">
               {r.trips.map((t) => (
@@ -56,7 +62,7 @@ const clip = media.clip(a.clipId);
                 </li>
               ))}
             </ul>
-          </>
+          </div>
         ))
       }
     </nav>

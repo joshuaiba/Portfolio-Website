@@ -41,17 +41,17 @@ const regions = [...new Set(collection.trips.map((t) => t.approved.region ?? 'Tr
       {
         regions.length ? (
           regions.map((r) => (
-            <>
+            <section class="journal-section">
               <h2 class="journal-region">{r.region}</h2>
               <ul class="toc">
                 {r.trips.map((t) => (
                   <li>
                     <a href={t.path}>{t.title}</a>
-                    {t.approved.date && <span class="muted"> · {t.approved.date}</span>}
+                    {t.approved.date && <span class="toc-date">{t.approved.date}</span>}
                   </li>
                 ))}
               </ul>
-            </>
+            </section>
           ))
         ) : (
           <p class="muted">No trips are published yet.</p>

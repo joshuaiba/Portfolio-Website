@@ -12,34 +12,154 @@
   view-transition-name: journal-leaf;
 }
 
-.journal-region {
-  margin: 0.9em 0 0.25em;
-  padding-bottom: 0.2em;
-  font: italic 500 1.65em / 1.1 var(--serif);
+/* ---------- Journal text ----------
+   The `.label` prefix lifts these over the generic `.label p` / `.label h2`
+   rules, which would otherwise flatten the headings' own margins. */
+
+/* Both text blocks scale with the journal all the way down to a small
+   tablet, so the list never outgrows its page (the shared floor is higher). */
+@media (min-width: 768px) {
+  .frame[data-route='/field-trips'] .label--leaf {
+    font-size: clamp(0.75rem, 2.1cqi, 1.6rem);
+  }
+
+  .frame[data-route^='/field-trips/'] .label--sheet {
+    font-size: clamp(0.75rem, 2.2cqi, 1.3rem);
+  }
+}
+
+/* A region: ruled heading, then its trips indented beneath. */
+.label .journal-section + .journal-section {
+  margin-top: 1.5em;
+}
+
+.label .journal-region {
+  margin: 0 0 0.3em;
+  padding-bottom: 0.16em;
+  font: italic 400 2em / 1.1 var(--serif);
   border-bottom: 1.5px solid currentColor;
 }
 
-.journal-region:first-of-type {
-  margin-top: 0.2em;
+.label .toc li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 0.9em;
+  padding: 0.34em 0 0.34em 1em;
 }
 
-.journal-nav {
-  margin-top: 0.6em;
-}
-
-.journal-nav .journal-region {
-  font-size: 1.15em;
-  border-bottom-width: 1px;
-}
-
-/* The heading already rules the section; drop the last link's rule. */
+/* The next heading (or the page edge) closes the list; drop the last rule. */
 .label .toc li:last-child {
   border-bottom: 0;
 }
 
-.toc a[aria-current='page'] {
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
+.label .toc a {
+  line-height: 1.25;
+}
+
+.toc-date {
+  font: 400 0.7em / 1.4 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+/* Trip page: back link and status, title, where and when, then the contents. */
+.label .journal-head {
+  margin-bottom: 1.7em;
+}
+
+.journal-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1em;
+  margin-bottom: 0.75em;
+}
+
+.label .journal-top .back-link {
+  margin: 0;
+  font-size: 1.05em;
+  color: var(--ink-soft);
+}
+
+.label .journal-head h1 {
+  margin: 0 0 0.22em;
+  font-size: clamp(1.5rem, 6.5cqi, 4.2rem);
+  text-wrap: balance;
+}
+
+.label .journal-meta {
+  margin: 0;
+  font: 400 0.78em / 1.5 var(--mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+/* The contents on a trip page are a compact copy of the index leaf. */
+.label .journal-nav .journal-section + .journal-section {
+  margin-top: 1.15em;
+}
+
+.label .journal-nav .journal-region {
+  font-size: 1.5em;
+  border-bottom-width: 1px;
+}
+
+.label .journal-nav .toc li {
+  padding-block: 0.3em;
+}
+
+/* The open trip: a pen dot in the margin and a heavier hand, not a link underline. */
+.label .toc a[aria-current='page'] {
+  position: relative;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.label .toc a[aria-current='page']::before {
+  content: '';
+  position: absolute;
+  left: -0.72em;
+  top: 50%;
+  width: 0.3em;
+  height: 0.3em;
+  border-radius: 50%;
+  background: currentColor;
+  transform: translateY(-50%);
+}
+
+/* Small tablets: the page is short, so close up the leading. */
+@media (min-width: 768px) {
+  @container (max-width: 440px) {
+    .label .journal-head {
+      margin-bottom: 0.85em;
+    }
+
+    .journal-top {
+      margin-bottom: 0.4em;
+    }
+
+    .label .journal-meta {
+      font-size: 0.84em;
+      letter-spacing: 0.06em;
+    }
+
+    .label .journal-nav .journal-section + .journal-section {
+      margin-top: 0.5em;
+    }
+
+    .label .journal-nav .journal-region {
+      margin-bottom: 0.15em;
+      font-size: 1.3em;
+    }
+
+    .label .journal-nav .toc li {
+      padding-block: 0.12em;
+    }
+  }
 }
 
 .mobile-note {
@@ -66,6 +186,28 @@
 
   .frame[data-route^='/field-trips/'] .obj[data-action='open detail'] {
     order: 4;
+  }
+
+  /* The index's contents are printed on the turning leaf, which phones hide.
+     Keep the leaf's box for the text and drop only its artwork. */
+  .frame[data-route='/field-trips'] .obj[data-recipe='journal'] .layer[data-key='journal-leaf'] {
+    display: block;
+    aspect-ratio: auto;
+    margin-top: 0;
+    filter: none;
+  }
+
+  .frame[data-route='/field-trips'] .obj[data-recipe='journal'] .layer[data-key='journal-leaf'] > img {
+    display: none;
+  }
+
+  .frame[data-route='/field-trips'] .label .journal-region {
+    font-size: 1.7em;
+  }
+
+  /* The title has the whole column to itself here; keep it well above the headings. */
+  .frame[data-route^='/field-trips/'] .label .journal-head h1 {
+    font-size: 2.5rem;
   }
 
   .frame[data-route^='/field-trips/'] ~ .reading h2,
