@@ -1,0 +1,68 @@
+---
+import '../../build/motion.css';
+import '../styles/global.css';
+import Masthead from '../components/Masthead.astro';
+import { mode } from '../lib/site.ts';
+
+interface Props {
+  title: string;
+  description?: string;
+  surface?: string;
+  /** Private or unfinished pages stay out of search engines. */
+  noindex?: boolean;
+}
+
+const { title, description = 'Joshua Bumatay’s physical archive of records, trips, shows, photographs and projects.', surface = 'board', noindex = false } = Astro.props;
+const pageTitle = title === 'The board' ? 'Joshua Bumatay · On my board' : `${title} · Joshua Bumatay`;
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    {(noindex || mode === 'draft') && <meta name="robots" content="noindex, nofollow" />}
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta name="theme-color" content="#22344a" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&family=Courier+Prime&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="preload" as="image" href={`/assets/surfaces/${surface}.webp`} />
+  </head>
+  <body data-surface={surface} data-mode={mode}>
+    <a class="skip" href="#main">Skip to content</a>
+    <Masthead path={path} />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <footer class="site-foot">
+      <span>© {new Date().getFullYear()} Joshua Bumatay</span>
+      <a href="/index">Index of everything on the board</a>
+    </footer>
+    {mode === 'draft' && <p class="draft-flag" role="note">Draft preview · illustrative artwork</p>}
+    {
+      import.meta.env.DEV && (
+        <script>
+          // Dev alignment aid: add ?overlay (or ?overlay=0.3) to lay the route's
+          // design plate over the board at the given opacity.
+          const value = new URLSearchParams(location.search).get('overlay');
+          const frame = document.querySelector<HTMLElement>('[data-drawing]');
+          if (value !== null && frame && innerWidth >= 768) {
+            const img = document.createElement('img');
+            img.src = '/' + frame.dataset.drawing;
+            img.alt = '';
+            img.style.cssText = `position:absolute;left:0;top:0;width:100%;height:auto;z-index:90;pointer-events:none;opacity:${Number(value) || 0.5}`;
+            frame.append(img);
+          }
+        </script>
+      )
+    }
+  </body>
+</html>

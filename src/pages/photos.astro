@@ -1,0 +1,19 @@
+---
+import Base from '../layouts/Base.astro';
+import Scene from '../components/Scene.astro';
+import { specFor } from '../lib/site.ts';
+import { overridesFor } from '../data/scene-overrides.ts';
+
+// Foundation: static contact sheet. Prompt 07 adds All / Live / Coast / Trips
+// filters with URL persistence and the lightbox.
+const spec = specFor('/photos');
+---
+
+<Base title="Photo roll" description="A contact sheet of Joshua’s photographs.">
+  <Scene spec={spec} overrides={overridesFor(spec.drawing)} labels={{ 1: 'Contact sheet' }}>
+    <Fragment slot="g0">
+      <h1>Photo roll</h1>
+      <p class="muted">All · Live · Coast · Trips</p>
+    </Fragment>
+  </Scene>
+</Base>

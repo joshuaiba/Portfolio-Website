@@ -1,0 +1,43 @@
+import type { SceneOverrides } from '../lib/scene.ts';
+
+/**
+ * Per-drawing adjustments to the default layer recipes, keyed by the route's
+ * drawing (so entries that borrow a sibling's composition get them too).
+ * Values are fractions of the group box (areas) or percentages (label boxes).
+ */
+export const SCENE_OVERRIDES: Record<string, SceneOverrides> = {
+  // The board (01-board.jpg at 1440 × 900; phone column from 13-mobilea.jpg, left view).
+  'design/screens/01-board.jpg': {
+    0: { pin: { x: 0.43, y: 0.045, w: 0.085 }, mobile: { width: 90, tilt: -2, align: 'center' } },
+    1: { pin: { x: 0.5, y: 0.09, w: 0.085 }, mobile: { width: 74, tilt: 4, align: 'end' } },
+    2: { pin: { x: 0.39, y: 0.035, w: 0.11 }, discText: 'Side A', mobile: { width: 96, tilt: -3, align: 'start' } },
+    // Cover rides high in the pocket; the pocket runs off the bottom edge.
+    3: {
+      areas: {
+        'passport-cover': { x: 0.06, y: 0, w: 0.86, h: 1.1, ay: 0 },
+        'pocket-front': { x: 0.08, y: 0.5, w: 0.91, h: 1.07, ay: 0 },
+      },
+      mobile: { width: 60, tilt: -3, align: 'center' },
+    },
+    4: {
+      areas: { floppy: { x: -0.08, y: -0.1, w: 0.95, h: 1.1, ax: 0, ay: 0 } },
+      pin: { x: 0.45, y: 0.08, w: 0.13 },
+      mobile: { width: 46, tilt: -6, align: 'start' },
+    },
+    5: { mobile: { width: 34, tilt: 4, align: 'end' } },
+  },
+  // The stage print takes most of the sheet; the title sits in the top band.
+  'design/screens/05-daniel.jpg': { 0: { label: { left: 4, top: 4, width: 60, height: 18 } } },
+  // The large print fills the liner note; the title sits beside the ticket.
+  'design/screens/04-flog.jpg': {
+    0: { areas: { 'print-frame': { x: 0.04, y: 0.2, w: 0.92, h: 0.78, ay: 1 } }, label: { left: 5, top: 3, width: 90, height: 16 } },
+  },
+  // Bio on the upper sheet, cyanotype print lower left (11-index.jpg).
+  'design/screens/11-index.jpg': {
+    0: { areas: { 'print-frame': { x: 0.1, y: 0.55, w: 0.75, h: 0.47, ax: 0, ay: 1 } }, label: { left: 8, top: 12, width: 86, height: 40 } },
+  },
+  'design/screens/10-photos.jpg': { 0: { label: { left: 6, top: 6, width: 88, height: 22 } } },
+  'design/screens/12-studio.jpg': { 1: { label: { left: 6, top: 8, width: 40, height: 84 } } },
+};
+
+export const overridesFor = (drawing: string): SceneOverrides => SCENE_OVERRIDES[drawing] ?? {};

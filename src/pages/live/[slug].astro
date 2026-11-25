@@ -1,0 +1,41 @@
+---
+import Base from '../../layouts/Base.astro';
+import Scene from '../../components/Scene.astro';
+import { collection, detailPhotoResolver, hasOwnDrawing, siteMap } from '../../lib/site.ts';
+import { overridesFor } from '../../data/scene-overrides.ts';
+
+export function getStaticPaths() {
+  return collection.events.map((event) => ({ params: { slug: event.slug }, props: { event } }));
+}
+
+const { event } = Astro.props;
+const spec = siteMap.get(event.path)!.spec;
+const a = event.approved;
+const photoFor = detailPhotoResolver(spec, [a.cover, ...a.media], hasOwnDrawing(event.path));
+const sheetIndex = spec.groupsBackToFront.findIndex((g) => g.layers.includes('liner-note'));
+const ticketIndex = spec.groupsBackToFront.findIndex((g) => g.layers.some((l) => l.startsWith('ticket-')) && !g.layers.includes('print-frame'));
+const meta = [a.date, a.venue].filter(Boolean).join(' · ');
+---
+
+<Base title={event.title} description={`${event.title} — a live memory on Joshua Bumatay’s board.`}>
+  <Scene spec={spec} photoFor={photoFor} overrides={overridesFor(spec.drawing)}>
+    <Fragment slot={`g${sheetIndex}`}>
+      <h1>{event.title}</h1>
+      {meta && <p>{meta}</p>}
+      {event.isDraft && <p><span class="badge">Draft</span></p>}
+    </Fragment>
+    {
+      ticketIndex >= 0 && (
+        <Fragment slot={`g${ticketIndex}`}>
+          <span class="kicker">{event.title}</span>
+          <span class="title">Admit one</span>
+        </Fragment>
+      )
+    }
+  </Scene>
+  <article class="reading">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/live">After hours</a> / {event.title}</nav>
+    <h2>Favorite moment</h2>
+    {a.favoriteMoment ? <p>{a.favoriteMoment}</p> : <p class="muted">Joshua’s note about this show goes here once he writes it.</p>}
+  </article>
+</Base>

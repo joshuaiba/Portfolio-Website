@@ -1,0 +1,41 @@
+---
+import Base from '../../layouts/Base.astro';
+import Scene from '../../components/Scene.astro';
+import { collection, detailPhotoResolver, hasOwnDrawing, siteMap } from '../../lib/site.ts';
+import { overridesFor } from '../../data/scene-overrides.ts';
+
+export function getStaticPaths() {
+  return collection.projects.map((project) => ({ params: { slug: project.slug }, props: { project } }));
+}
+
+const { project } = Astro.props;
+const spec = siteMap.get(project.path)!.spec;
+const a = project.approved;
+const photoFor = detailPhotoResolver(spec, [a.overview, ...a.details], hasOwnDrawing(project.path));
+const links = [
+  a.liveUrl && { label: 'Live site', url: a.liveUrl },
+  a.repoUrl && { label: 'Source', url: a.repoUrl },
+].filter((l): l is { label: string; url: string } => Boolean(l));
+---
+
+<Base title={project.title} description={`${project.title} — a project file on Joshua Bumatay’s board.`}>
+  <Scene spec={spec} photoFor={photoFor} overrides={overridesFor(spec.drawing)}>
+    <Fragment slot="g0">
+      <h1>{project.title}</h1>
+      {project.isDraft && <p><span class="badge">Draft</span></p>}
+      {a.role ? <p>{a.role}</p> : <p class="muted">Role, stack and evidence go here once verified.</p>}
+      {
+        links.length > 0 && (
+          <ul>
+            {links.map((l) => (
+              <li>
+                <a href={l.url} rel="noopener">{l.label} ↗</a>
+              </li>
+            ))}
+          </ul>
+        )
+      }
+      <p><a href="/projects">← The workshop</a></p>
+    </Fragment>
+  </Scene>
+</Base>
