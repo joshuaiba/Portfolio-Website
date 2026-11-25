@@ -12,11 +12,11 @@ const routes = read<RouteSpec[]>('build/routes.json');
 const raw = read<RawCollection>('content/collection.json');
 
 const approvedNewport = {
-  id: 'newport-cover',
-  file: 'assets/photos/newport-cover.webp',
+  id: 'lake-tahoe-cover',
+  file: 'assets/photos/lake-tahoe-cover.webp',
   width: 1600,
   height: 1200,
-  alt: 'Newport pier at sunset',
+  alt: 'Lake Tahoe in winter',
   publicApproved: true,
 };
 
@@ -33,21 +33,27 @@ test('every routes.json layer resolves in the catalog', () => {
 
 test('draft mode lists named draft entries with illustrations kept separate', () => {
   const { collection } = setup('draft');
-  const newport = collection.trips.find((t) => t.slug === 'newport')!;
-  assert.equal(newport.isDraft, true);
-  assert.equal(newport.approved.cover, null);
-  assert.equal(newport.illustration.cover?.id, 'newport-pier');
-  assert.equal(newport.illustration.cover?.illustrative, true);
-  // trip-five has no name yet, so it stays hidden.
-  assert.ok(!collection.trips.some((t) => t.slug === 'trip-five'));
+  const tahoe = collection.trips.find((t) => t.slug === 'lake-tahoe')!;
+  assert.equal(tahoe.isDraft, true);
+  assert.equal(tahoe.approved.cover, null);
+  // No kit drawing of its own, so no sample photo stands in for it.
+  assert.equal(tahoe.illustration.cover, null);
+  const flog = collection.events.find((e) => e.slug === 'camp-flog-gnaw')!;
+  assert.equal(flog.illustration.cover?.id, 'festival-wheel');
+  assert.equal(flog.illustration.cover?.illustrative, true);
+  assert.equal(flog.approved.favoriteMoment, 'My favorite set was probably Steve Lacy.');
+  // An unnamed entry stays hidden.
+  const data: RawCollection = structuredClone(raw);
+  data.trips.push({ slug: 'unnamed', name: null, date: null, note: null, coverMediaId: null, mediaIds: [], clipId: null, visibility: 'draft' });
+  assert.ok(!setup('draft', data).collection.trips.some((t) => t.slug === 'unnamed'));
 });
 
 test('public mode hides drafts, illustrations and entries without an approved hero', () => {
   const { collection, siteMap, media } = setup('public');
   assert.equal(collection.all().length, 0);
-  assert.equal(media.photo('newport-cover', 'newport-pier'), null);
+  assert.equal(media.photo('lake-tahoe-cover', 'newport-pier'), null);
   // Detail links fall back to their section.
-  assert.equal(siteMap.resolve('/field-trips/newport'), '/field-trips');
+  assert.equal(siteMap.resolve('/field-trips/lake-tahoe'), '/field-trips');
   assert.ok(siteMap.has('/music') && siteMap.has('/index'));
 });
 
@@ -55,24 +61,24 @@ test('a published entry with an approved hero appears publicly', () => {
   const data: RawCollection = structuredClone(raw);
   data.visibility = 'public';
   data.media = [approvedNewport];
-  const t = data.trips.find((x) => x.slug === 'newport')!;
+  const t = data.trips.find((x) => x.slug === 'lake-tahoe')!;
   t.visibility = 'public';
-  t.coverMediaId = 'newport-cover';
+  t.coverMediaId = 'lake-tahoe-cover';
   const { collection, siteMap } = setup('public', data);
-  assert.deepEqual(collection.trips.map((x) => x.slug), ['newport']);
-  assert.equal(collection.trips[0].approved.cover?.src, '/assets/photos/newport-cover.webp');
+  assert.deepEqual(collection.trips.map((x) => x.slug), ['lake-tahoe']);
+  assert.equal(collection.trips[0].approved.cover?.src, '/assets/photos/lake-tahoe-cover.webp');
   assert.equal(collection.trips[0].illustration.cover, null);
-  assert.equal(siteMap.resolve('/field-trips/newport'), '/field-trips/newport');
+  assert.equal(siteMap.resolve('/field-trips/lake-tahoe'), '/field-trips/lake-tahoe');
 });
 
-test('a fifth trip gets a page from a sibling composition', () => {
+test('a new trip gets a page from a sibling composition', () => {
   const data: RawCollection = structuredClone(raw);
-  data.trips.find((x) => x.slug === 'trip-five')!.name = 'Joshua Tree';
+  data.trips.push({ slug: 'joshua-tree', name: 'Joshua Tree', region: 'California', date: null, note: null, coverMediaId: null, mediaIds: [], clipId: null, visibility: 'draft' });
   const { siteMap } = setup('draft', data);
-  const d = siteMap.get('/field-trips/trip-five');
+  const d = siteMap.get('/field-trips/joshua-tree');
   assert.ok(d);
   assert.equal(d.label, 'Joshua Tree');
-  assert.equal(d.spec.route, '/field-trips/trip-five');
+  assert.equal(d.spec.route, '/field-trips/joshua-tree');
 });
 
 test('every section and detail has a direct URL', () => {
@@ -123,15 +129,23 @@ test('board: six links, tacks on their own layer, lift pivots on the tack', asyn
 });
 
 test('photo roll: every photo once, reading order, filters by region', async () => {
-  const { photoRoll, filterRoll } = await import('../src/lib/photos.ts');
-  const { collection } = setup('draft');
+  const { photoRoll, filterRoll, filtersFor } = await import('../src/lib/photos.ts');
+  const data: RawCollection = structuredClone(raw);
+  data.media.push(
+    { id: 'rome-cover', file: 'assets/photos/rome-cover.webp', width: 10, height: 10, alt: 'Rome', publicApproved: true },
+    { id: 'lake-tahoe-cover', file: 'assets/photos/lake-tahoe-cover.webp', width: 10, height: 10, alt: 'Tahoe', publicApproved: true },
+  );
+  data.trips.find((t) => t.slug === 'rome')!.coverMediaId = 'rome-cover';
+  data.trips.find((t) => t.slug === 'lake-tahoe')!.coverMediaId = 'lake-tahoe-cover';
+  const { collection } = setup('draft', data);
+  assert.deepEqual(filtersFor(collection).map((f) => f.id), ['all', 'live', 'trips', 'california', 'abroad']);
   const roll = photoRoll(collection);
   const ids = roll.map((r) => r.media.id);
   assert.equal(new Set(ids).size, ids.length, 'no duplicates');
   assert.equal(roll[0].path.startsWith('/live/'), true, 'live memories first');
-  assert.ok(filterRoll(roll, 'coast').every((r) => ['/field-trips/newport', '/field-trips/huntington', '/field-trips/seal-beach'].includes(r.path)));
-  assert.ok(filterRoll(roll, 'trips').some((r) => r.path === '/field-trips/big-bear'));
-  assert.ok(!filterRoll(roll, 'coast').some((r) => r.path === '/field-trips/big-bear'));
+  assert.deepEqual(filterRoll(roll, 'abroad').map((r) => r.path), ['/field-trips/rome']);
+  assert.deepEqual(filterRoll(roll, 'california').map((r) => r.path), ['/field-trips/lake-tahoe']);
+  assert.equal(filterRoll(roll, 'trips').length, 2);
   assert.equal(filterRoll(roll, 'all').length, roll.length);
   // Public mode with nothing approved: an empty roll, never illustrations.
   assert.equal(photoRoll(setup('public').collection).length, 0);
@@ -144,15 +158,15 @@ test('intake: CSV round-trips and imports attach media to their entries in sheet
   const rows = readIntake(sheet);
   assert.equal(rows.length, sheet.trim().split('\n').length - 1, 'one row per sheet line');
   assert.equal(readIntake(writeIntake(rows)).length, rows.length);
-  const cover = { ...rows.find((r) => r.mediaId === 'newport-cover')!, originalFilename: 'IMG_1.jpg', alt: 'Under the pier', publicApproved: true };
-  const detail = { ...rows.find((r) => r.mediaId === 'newport-detail')!, originalFilename: 'IMG_2.jpg', publicApproved: true };
+  const cover = { ...rows.find((r) => r.mediaId === 'lake-tahoe-cover')!, originalFilename: 'IMG_1.jpg', alt: 'Snow on the lake', publicApproved: true };
+  const detail = { ...rows.find((r) => r.mediaId === 'lake-tahoe-detail')!, originalFilename: 'IMG_2.jpg', publicApproved: true };
   const next = applyImport(raw, [
-    { row: cover, file: 'assets/photos/newport-cover.webp', width: 2400, height: 1600, type: 'image' },
-    { row: detail, file: 'assets/photos/newport-detail.webp', width: 1600, height: 1600, type: 'image' },
+    { row: cover, file: 'assets/photos/lake-tahoe-cover.webp', width: 2400, height: 1600, type: 'image' },
+    { row: detail, file: 'assets/photos/lake-tahoe-detail.webp', width: 1600, height: 1600, type: 'image' },
   ]);
-  const t = next.trips.find((x) => x.slug === 'newport')!;
-  assert.equal(t.coverMediaId, 'newport-cover');
-  assert.deepEqual(t.mediaIds, ['newport-detail']);
-  assert.equal(next.media.find((m) => m.id === 'newport-detail')!.publicApproved, false, 'no alt text → stays private');
-  assert.equal(raw.trips.find((x) => x.slug === 'newport')!.coverMediaId, null, 'input untouched');
+  const t = next.trips.find((x) => x.slug === 'lake-tahoe')!;
+  assert.equal(t.coverMediaId, 'lake-tahoe-cover');
+  assert.deepEqual(t.mediaIds, ['lake-tahoe-detail']);
+  assert.equal(next.media.find((m) => m.id === 'lake-tahoe-detail')!.publicApproved, false, 'no alt text → stays private');
+  assert.equal(raw.trips.find((x) => x.slug === 'lake-tahoe')!.coverMediaId, null, 'input untouched');
 });

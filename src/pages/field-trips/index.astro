@@ -2,13 +2,18 @@
 import Base from '../../layouts/Base.astro';
 import Scene from '../../components/Scene.astro';
 import '../../styles/journal.css';
-import { collection, specFor } from '../../lib/site.ts';
+import { collection, photoFor, specFor } from '../../lib/site.ts';
 import { overridesFor } from '../../data/scene-overrides.ts';
 
 // Field trips (design/screens/06-trips.jpg; phone: left view of 14-mobileb).
 // The right leaf is the table of contents, grouped by region and built from
 // the collection, so a fifth trip or replaced examples update it.
 const spec = specFor('/field-trips');
+// The journal's two prints show the first two trips' own covers (empty prints
+// until supplied), never the kit's sample places.
+const [first, second] = collection.trips;
+const journalPhotoFor = (key: string) =>
+  key === 'newport-pier' ? (first?.approved.cover ?? null) : key === 'big-bear-ridge' ? (second?.approved.cover ?? null) : photoFor(key);
 const regions = [...new Set(collection.trips.map((t) => t.approved.region ?? 'Trips'))].map((region) => ({
   region,
   trips: collection.trips.filter((t) => (t.approved.region ?? 'Trips') === region),
@@ -16,7 +21,14 @@ const regions = [...new Set(collection.trips.map((t) => t.approved.region ?? 'Tr
 ---
 
 <Base title="Field trips" description="Joshua’s field trips: places, dates and photographs.">
-  <Scene spec={spec} labels={{ 0: 'Passport', 3: '' }} hrefs={{ 0: '#contents' }} overrides={overridesFor(spec.drawing)} archive="/photos?filter=trips">
+  <Scene
+    spec={spec}
+    photoFor={journalPhotoFor}
+    labels={{ 0: 'Passport', 3: '' }}
+    hrefs={{ 0: '#contents' }}
+    overrides={overridesFor(spec.drawing)}
+    archive="/photos?filter=trips"
+  >
     <Fragment slot="g0">
       <span class="kicker" aria-hidden="true">Passport</span>
       <svg class="icon" viewBox="0 0 120 52" aria-hidden="true" focusable="false">
