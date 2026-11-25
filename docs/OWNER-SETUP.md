@@ -11,9 +11,13 @@ npm run owner:setup
 ```
 
 The script asks for your studio password (12+ characters, not echoed) and
-prints `OWNER_PASSWORD_HASH`, `SESSION_SECRET`, `TOKEN_ENCRYPTION_KEY` and
-`CRON_SECRET`. Put them in `.env` for local work (copy `.env.example`) and in
-**Vercel → Project → Settings → Environment Variables** for Production.
+writes `OWNER_PASSWORD_HASH`, `SESSION_SECRET`, `TOKEN_ENCRYPTION_KEY` and
+`CRON_SECRET` into your git-ignored `.env`. For production, run
+`npm run owner:setup -- --print` and add the printed values in
+**Vercel → Project → Settings → Environment Variables**.
+
+Locally, use the site at `http://127.0.0.1:4321` (the dev server listens only
+on loopback, and Spotify's local redirect must use `127.0.0.1`).
 Set `SITE_URL` to the site's public origin (for example
 `https://your-domain.com`, no trailing slash).
 
