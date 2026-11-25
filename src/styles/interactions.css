@@ -70,6 +70,7 @@ button.layer {
    pointer, so the tab behind is never shadowed by a transparent corner. */
 button.layer[data-tab] {
   pointer-events: none;
+  outline: none;
   /* Tab text scales with its own folder, so long names fit the tab. */
   container-type: inline-size;
 }
@@ -427,4 +428,15 @@ button.layer[data-mirror='true'] .hit {
   gap: 0.4em 1.4em;
   margin-top: 0.8em;
   font: italic 400 clamp(1.05rem, 1.9cqi, 1.5rem) / 1.3 var(--serif);
+}
+
+/* Keyboard focus on a file: ring its tab label, never the folder's box. */
+button.layer[data-tab]:focus-visible {
+  outline: none;
+}
+
+button.layer[data-tab]:focus-visible .tab-label {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+  border-radius: 4px;
 }
