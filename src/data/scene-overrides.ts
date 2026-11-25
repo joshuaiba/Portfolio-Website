@@ -10,7 +10,7 @@ export const SCENE_OVERRIDES: Record<string, SceneOverrides> = {
   'design/screens/01-board.jpg': {
     0: { pin: { x: 0.43, y: 0.045, w: 0.085 }, mobile: { width: 90, tilt: -2, align: 'center' } },
     1: { pin: { x: 0.5, y: 0.09, w: 0.085 }, mobile: { width: 74, tilt: 4, align: 'end' } },
-    2: { pin: { x: 0.39, y: 0.035, w: 0.11 }, discText: 'Side A', mobile: { width: 96, tilt: -3, align: 'start' } },
+    2: { pin: { x: 0.39, y: 0.035, w: 0.11 }, mobile: { width: 96, tilt: -3, align: 'start' } },
     // Cover rides high in the pocket; the pocket runs off the bottom edge.
     3: {
       areas: {
