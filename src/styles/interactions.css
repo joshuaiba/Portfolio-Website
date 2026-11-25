@@ -54,48 +54,6 @@
   outline-offset: 2px;
 }
 
-/* ---- File stack: each folder is a toggle; the active one pulls 6 px ---- */
-button.layer {
-  padding: 0;
-  margin: 0;
-  font: inherit;
-  color: var(--ink);
-  text-align: left;
-  background: none;
-  border: 0;
-  cursor: pointer;
-}
-
-/* Folders overlap: only the folder's own silhouette (tab + body) takes the
-   pointer, so the tab behind is never shadowed by a transparent corner. */
-button.layer[data-tab] {
-  pointer-events: none;
-  outline: none;
-  /* Tab text scales with its own folder, so long names fit the tab. */
-  container-type: inline-size;
-}
-
-button.layer[data-tab] .hit {
-  position: absolute;
-  inset: 0;
-  pointer-events: auto;
-  clip-path: polygon(0% 17%, 1% 4%, 38% 4%, 40% 13%, 100% 13%, 100% 100%, 0% 100%);
-}
-
-/* A mirrored folder: tab on the right. Only the artwork flips, never the text. */
-.layer[data-mirror='true'] > img {
-  transform: scaleX(-1);
-}
-
-button.layer[data-mirror='true'] .hit {
-  clip-path: polygon(100% 17%, 99% 4%, 62% 4%, 60% 13%, 0% 13%, 0% 100%, 100% 100%);
-}
-
-.layer[data-mirror='true'] .tab-label {
-  left: auto;
-  right: 6%;
-}
-
 /* Tape on a torn title tag (workshop). */
 .title-tag.taped::before {
   content: '';
@@ -106,30 +64,6 @@ button.layer[data-mirror='true'] .hit {
   aspect-ratio: 760 / 219;
   background: url('/assets/props/tape.webp') center / 100% 100% no-repeat;
   transform: rotate(4deg);
-}
-
-.tab-label {
-  position: absolute;
-  left: 6%;
-  top: 4.5%;
-  width: 31%;
-  height: 12%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font: italic 500 clamp(0.8rem, 4.6cqi, 1.9rem) / 1 var(--serif);
-  white-space: nowrap;
-  pointer-events: none;
-}
-
-.file-tab[aria-pressed='true'] {
-  filter: drop-shadow(5px 8px 5px #140c0580) brightness(1.04);
-}
-
-.file-tab[aria-pressed='true'] .tab-label {
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.18em;
 }
 
 /* Product preview crossfade on the monitor. */
@@ -252,12 +186,6 @@ button.layer[data-mirror='true'] .hit {
 
   to {
     opacity: 1;
-  }
-}
-
-@media (max-width: 767.98px) {
-  .tab-label {
-    font-size: clamp(0.75rem, 4.6cqi, 1.3rem);
   }
 }
 
@@ -436,17 +364,6 @@ button.layer[data-mirror='true'] .hit {
   gap: 0.4em 1.4em;
   margin-top: 0.8em;
   font: italic 400 clamp(1.05rem, 1.9cqi, 1.5rem) / 1.3 var(--serif);
-}
-
-/* Keyboard focus on a file: ring its tab label, never the folder's box. */
-button.layer[data-tab]:focus-visible {
-  outline: none;
-}
-
-button.layer[data-tab]:focus-visible .tab-label {
-  outline: 2px solid var(--focus);
-  outline-offset: 3px;
-  border-radius: 4px;
 }
 
 /* Torn paper tags and tape labels: the paper and its shadow are drawn on a

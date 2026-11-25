@@ -6,7 +6,6 @@
  *  - a route action ("/music") or an `hrefs` override → the whole object is a link;
  *  - "open photo / hero / detail / gallery" → a button over the print opens the
  *    lightbox (src/scripts/lightbox.ts);
- *  - `tabs` → each folder in a file stack is a toggle button (workshop);
  *  - anything else → a plain container.
  * Layers paint back to front; photos sit behind cutout apertures. Labels are
  * live text (slot `g{index}` or `labels`); a journal's label rides inside its
@@ -18,13 +17,6 @@ import type { RouteSpec } from '../lib/routes.ts';
 import { layoutScene, type Box, type SceneOverrides, type PlacedLayer } from '../lib/scene.ts';
 import { media, photoFor as defaultPhotoFor, siteMap } from '../lib/site.ts';
 
-export interface SceneTabs {
-  group: number;
-  /** Back to front, one per folder in the group. */
-  items: { id: string; label: string }[];
-  selected: string;
-}
-
 interface Props {
   spec: RouteSpec;
   photoFor?: (key: string) => Media | null;
@@ -32,14 +24,13 @@ interface Props {
   overrides?: SceneOverrides;
   /** In-page or alternate links for groups whose action is not a route. */
   hrefs?: Record<number, string>;
-  tabs?: SceneTabs;
   /** Where the lightbox's "all photographs" link goes. */
   archive?: string;
   /** Show approved (non-illustrative) images whole: product screenshots. */
   productFit?: boolean;
 }
 
-const { spec, photoFor = defaultPhotoFor, labels = {}, overrides = {}, hrefs = {}, tabs, archive = '/photos', productFit = false } = Astro.props;
+const { spec, photoFor = defaultPhotoFor, labels = {}, overrides = {}, hrefs = {}, archive = '/photos', productFit = false } = Astro.props;
 const groups = layoutScene(spec.groupsBackToFront, { media, photoFor }, overrides);
 
 const slotHtml: Record<number, string> = {};
@@ -125,22 +116,15 @@ const lightboxItem = (m: Media) => ({
         </div>
       );
 
-      let tabIndex = 0;
       const renderLayer = (layer: PlacedLayer) => {
-        const tab = tabs && tabs.group === g.index && layer.key === 'folder-closed' ? tabs.items[tabIndex++] : undefined;
-        const LayerTag = tab ? 'button' : 'div';
         return (
-          <LayerTag
+          <div
             class:list={['layer', layer.motion && motionClass[layer.motion]]}
             style={layerStyle(layer)}
             data-key={layer.key}
             data-role={layer.role}
             data-motion={layer.motion ?? undefined}
             data-origin={layer.origin ?? undefined}
-            type={tab ? 'button' : undefined}
-            data-tab={tab?.id}
-            data-mirror={layer.mirror ? 'true' : undefined}
-            aria-pressed={tab ? (tab.id === tabs?.selected ? 'true' : 'false') : undefined}
           >
             {layer.mounts.map((m) => (
               <span
@@ -177,8 +161,6 @@ const lightboxItem = (m: Media) => ({
             ) : (
               <img class={layer.mounts.length ? 'cutout' : undefined} src={layer.media.src} width={layer.media.width} height={layer.media.height} alt="" loading={loading} decoding="async" />
             )}
-            {tab && <span class="hit" aria-hidden="true" />}
-            {tab && <span class="tab-label">{tab.label}</span>}
             {host === layer && labelEl}
             {enlarge && frame === layer && (
               <button
@@ -190,7 +172,7 @@ const lightboxItem = (m: Media) => ({
                 aria-haspopup="dialog"
               />
             )}
-          </LayerTag>
+          </div>
         );
       };
 

@@ -79,8 +79,6 @@ export interface PlacedLayer {
   glint: Media | null;
   /** Inside the group's moving paper wrapper (lifts with it). */
   inBody: boolean;
-  /** Drawn mirrored (a file folder with its tab on the other side). */
-  mirror?: boolean;
 }
 
 export type LabelStyle = 'script' | 'ticket' | 'cover' | 'sticker' | 'sheet' | 'leaf' | 'shelf' | 'screen';
@@ -123,8 +121,6 @@ export interface GroupOverride {
   pin?: { x: number; y: number; w?: number };
   /** Printed text on the record label; it turns with the disc. */
   discText?: string;
-  /** Layer ids (e.g. "folder-closed:0") drawn mirrored. */
-  mirror?: string[];
   mobile?: MobileLayout;
 }
 
@@ -314,7 +310,7 @@ export function layoutGroup(group: RouteGroup, index: number, ctx: LayoutContext
     const step = { x: 0.07, y: 0.1 };
     folders.forEach((k, i) => {
       const a = area(`${k}:${i}`, { x: i * step.x, y: i * step.y, w: 1 - (n - 1) * step.x, h: n > 1 ? 1 - (n - 1) * step.y : 0.6, ay: 0 });
-      add(k, 'body', fit(ctx.media.prop(k), a, aspect), { motion: 'file-tab', origin: '50% 100%', mirror: override.mirror?.includes(`${k}:${i}`) });
+      add(k, 'body', fit(ctx.media.prop(k), a, aspect), { motion: 'file-tab', origin: '50% 100%' });
     });
     const top = placed[placed.length - 1]?.box ?? FULL;
     if (has('envelope-front')) add('envelope-front', 'body', fit(ctx.media.prop('envelope-front'), area('envelope-front', { x: 0, y: 0.55, w: 1, h: 0.45, ay: 1 }), aspect));
