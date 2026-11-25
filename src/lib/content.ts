@@ -75,6 +75,8 @@ export interface Place {
   /** Featured places get the large coral pins and link to their trip. */
   featured: boolean;
   trip?: string | null;
+  /** A short aside, e.g. "Pinned at Athens". */
+  note?: string | null;
 }
 
 export interface RawCollection {
@@ -198,7 +200,8 @@ export function loadCollection(raw: RawCollection, options: LoadOptions): Collec
     rows: R[],
     title: (r: R) => string | null,
     approved: (r: R) => A,
-    hero: (a: A) => Media | null,
+    /** What an entry needs before it can be public (a photo, or a project's repo). */
+    hero: (a: A) => unknown,
   ): Entry<A>[] {
     return rows.flatMap((row) => {
       const a = approved(row);
@@ -268,7 +271,8 @@ export function loadCollection(raw: RawCollection, options: LoadOptions): Collec
       details: approvedOnly(media, p.detailMediaIds),
       demoId: p.demoId,
     }),
-    (a) => a.overview,
+    // A project can go public on its repository link alone.
+    (a) => a.overview ?? a.repoUrl,
   );
 
   const about = {

@@ -283,3 +283,10 @@ test('content: a fifth trip can be added with a safe address', async () => {
   const next = await content.addTrip(store, 'joshua-tree', 'Joshua Tree', d.version);
   assert.ok(next.value.trips.some((t) => t.slug === 'joshua-tree' && t.visibility === 'draft'));
 });
+
+test('content: a project with a repository link needs no screenshot to publish', () => {
+  assert.deepEqual(content.publishProblems(seed, 'projects', 'flock'), []);
+  const noRepo = structuredClone(seed);
+  noRepo.projects.find((p) => p.slug === 'flock')!.repoUrl = null;
+  assert.match(content.publishProblems(noRepo, 'projects', 'flock').join(' '), /repository link/);
+});

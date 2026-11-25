@@ -34,6 +34,9 @@ const links = [
   a.repoUrl && { label: 'Source code', url: a.repoUrl },
   ...a.evidence,
 ].filter((l): l is { label: string; url: string } => Boolean(l));
+// "github.com/owner/repo" for the file's label when there is no screen.
+const repoName = a.repoUrl ? a.repoUrl.replace(/^https:\/\/(www\.)?/, '').replace(/\/$/, '') : null;
+const printLabel = hero?.illustrative ? 'Concept study' : (hero?.caption ?? (hero ? null : repoName));
 const evidence = [a.overview, ...a.details].filter((m) => m !== null);
 const demo = media.clip(a.demoId);
 ---
@@ -42,17 +45,21 @@ const demo = media.clip(a.demoId);
   spec={spec}
   photoFor={photoFor}
   overrides={overridesFor(spec.drawing)}
-  labels={hero?.illustrative ? { [printIndex]: 'Concept study' } : hero?.caption ? { [printIndex]: hero.caption } : {}}
+  labels={printLabel ? { [printIndex]: printLabel } : {}}
   archive="/projects"
   productFit
 >
   <Fragment slot={`g${fileIndex}`}>
     <p class="back-link"><a href="/projects"><span aria-hidden="true">←</span> The workshop</a></p>
     <h1 class="case-title">{project.title}</h1>
-    {a.summary ? <p class="case-summary">{a.summary}</p> : <p class="muted">A one-line description in Joshua’s words goes here.</p>}
+    {a.summary && <p class="case-summary">{a.summary}</p>}
     {project.isDraft && <p><span class="badge">Draft</span></p>}
     {a.role && <p><span class="mono">Role</span> {a.role}</p>}
     {a.stack.length > 0 && <p><span class="mono">Stack</span> {a.stack.join(' · ')}</p>}
+    <p class="case-links">
+      {a.repoUrl && <a href={a.repoUrl} rel="noopener">View the code on GitHub <span aria-hidden="true">↗</span></a>}
+      {a.liveUrl && <a href={a.liveUrl} rel="noopener">Open the live site <span aria-hidden="true">↗</span></a>}
+    </p>
   </Fragment>
 </Scene>
 
@@ -71,7 +78,7 @@ const demo = media.clip(a.demoId);
         ))}
       </section>
     ) : (
-      <p class="muted">Product screens (overview, main interaction and result) appear here once Joshua supplies them. The image above is a concept study.</p>
+      !a.repoUrl && <p class="muted">Screens or a repository link appear here once supplied.</p>
     )
   }
   {
