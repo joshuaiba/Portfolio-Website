@@ -1,0 +1,863 @@
+[
+  {
+    "route": "/",
+    "label": "The board",
+    "drawing": "design/screens/01-board.jpg",
+    "surface": "board",
+    "groupsBackToFront": [
+      {
+        "layers": [
+          "newport-pier",
+          "print-frame",
+          "pin-nickel"
+        ],
+        "boxPercent": [
+          14,
+          9,
+          43,
+          44
+        ],
+        "tiltDegrees": -4,
+        "action": "/field-trips/newport"
+      },
+      {
+        "layers": [
+          "ticket-coral",
+          "pin-brass"
+        ],
+        "boxPercent": [
+          60,
+          13,
+          36,
+          24
+        ],
+        "tiltDegrees": 4,
+        "action": "/live"
+      },
+      {
+        "layers": [
+          "vinyl",
+          "vinyl-glint",
+          "jacket-wave",
+          "pin-nickel"
+        ],
+        "boxPercent": [
+          0,
+          54,
+          39,
+          45
+        ],
+        "tiltDegrees": 6,
+        "action": "/music"
+      },
+      {
+        "layers": [
+          "passport-cover",
+          "pocket-front",
+          "tape"
+        ],
+        "boxPercent": [
+          39,
+          55,
+          25,
+          45
+        ],
+        "tiltDegrees": -4,
+        "action": "/field-trips"
+      },
+      {
+        "layers": [
+          "floppy",
+          "pin-nickel"
+        ],
+        "boxPercent": [
+          66,
+          62,
+          17,
+          24
+        ],
+        "tiltDegrees": -6,
+        "action": "/projects"
+      },
+      {
+        "layers": [
+          "festival-wheel",
+          "newport-surf",
+          "stage-indigo",
+          "coast-road",
+          "photo-strip",
+          "tape"
+        ],
+        "boxPercent": [
+          84,
+          46,
+          11,
+          48
+        ],
+        "tiltDegrees": 5,
+        "action": "/photos"
+      }
+    ]
+  },
+  {
+    "route": "/music",
+    "label": "The listening room",
+    "drawing": "design/screens/02-music.jpg",
+    "surface": "walnut",
+    "groupsBackToFront": [
+      {
+        "layers": [
+          "vinyl",
+          "vinyl-glint",
+          "jacket-moon"
+        ],
+        "boxPercent": [
+          14,
+          8,
+          43,
+          40
+        ],
+        "tiltDegrees": 0,
+        "action": "reveal-selected"
+      },
+      {
+        "layers": [
+          "liner-note"
+        ],
+        "boxPercent": [
+          58,
+          12,
+          33,
+          33
+        ],
+        "tiltDegrees": 0,
+        "action": "select-window / open Spotify"
+      },
+      {
+        "layers": [
+          "jacket-mountains",
+          "jacket-botanical",
+          "jacket-window",
+          "jacket-dunes",
+          "jacket-pier",
+          "shelf-lip"
+        ],
+        "boxPercent": [
+          4,
+          50,
+          93,
+          22
+        ],
+        "tiltDegrees": 0,
+        "action": "browse top tracks"
+      },
+      {
+        "layers": [
+          "jacket-cloud",
+          "jacket-wave",
+          "jacket-dunes",
+          "jacket-botanical",
+          "jacket-window",
+          "shelf-lip"
+        ],
+        "boxPercent": [
+          4,
+          74,
+          93,
+          23
+        ],
+        "tiltDegrees": 0,
+        "action": "browse top artists"
+      }
+    ]
+  },
+  {
+    "route": "/live",
+    "label": "After hours",
+    "drawing": "design/screens/03-live.jpg",
+    "surface": "board",
+    "groupsBackToFront": [
+      {
+        "layers": [
+          "festival-wheel",
+          "print-frame",
+          "ticket-coral",
+          "pin-nickel"
+        ],
+        "boxPercent": [
+          4,
+          23,
+          44,
+          66
+        ],
+        "tiltDegrees": -3,
+        "action": "/live/camp-flog-gnaw"
+      },
+      {
+        "layers": [
+          "stage-indigo",
+          "print-frame",
+          "ticket-buff",
+          "pin-brass"
+        ],
+        "boxPercent": [
+          52,
+          17,
+          44,
+          72
+        ],
+        "tiltDegrees": 2,
+        "action": "/live/daniel-caesar"
+      }
+    ]
+  },
+  {
+    "route": "/live/camp-flog-gnaw",
+    "label": "Camp Flog Gnaw",
+    "drawing": "design/screens/04-flog.jpg",
+    "surface": "board",
+    "groupsBackToFront": [
+      {
+        "layers": [
+          "liner-note",
+          "festival-wheel",
+          "print-frame",
+          "pin-nickel"
+        ],
+        "boxPercent": [
+          5,
+          14,
+          62,
+          77
+        ],
+        "tiltDegrees": 0,
+        "action": "open photo"
+      },
+      {
+        "layers": [
+          "ticket-coral"
+        ],
+        "boxPercent": [
+          68,
+          16,
+          30,
+          24
+        ],
+        "tiltDegrees": 0
+      },
+      {
+        "layers": [
+          "festival-lights",
+          "concert-detail",
+          "photo-strip",
+          "tape"
+        ],
+        "boxPercent": [
+          75,
+          44,
+          15,
+          45
+        ],
+        "tiltDegrees": 0,
+        "action": "open gallery"
+      }
+    ]
+  },
+  {
+    "route": "/live/daniel-caesar",
+    "label": "Daniel Caesar",
+    "drawing": "design/screens/05-daniel.jpg",
+    "surface": "board",
+    "groupsBackToFront": [
+      {
+        "layers": [
+          "liner-note"
+        ],
+        "boxPercent": [
+          3,
+          13,
+          94,
+          80
+        ],
+        "tiltDegrees": 0
+      },
+      {
+        "layers": [
+          "concert-detail",
+          "print-frame",
+          "ticket-buff",
+          "corner-mount"
+        ],
+        "boxPercent": [
+          8,
+          32,
+          23,
+          50
+        ],
+        "tiltDegrees": 0,
+        "action": "open gallery"
+      },
+      {
+        "layers": [
+          "stage-indigo",
+          "print-frame"
+        ],
+        "boxPercent": [
+          38,
+          19,
+          56,
+          62
+        ],
+        "tiltDegrees": 0,
+        "action": "open photo"
+      }
+    ]
+  },
+  {
+    "route": "/field-trips",
+    "label": "Field trips",
+    "drawing": "design/screens/06-trips.jpg",
+    "surface": "board",
+    "groupsBackToFront": [
+      {
+        "layers": [
+          "passport-cover",
+          "pocket-front"
+        ],
+        "boxPercent": [
+          2,
+          25,
+          22,
+          69
+        ],
+        "tiltDegrees": -3,
+        "action": "open contents"
+      },
+      {
+        "layers": [
+          "journal-spread",
+          "journal-leaf"
+        ],
+        "boxPercent": [
+          26,
+          10,
+          71,
+          82
+        ],
+        "tiltDegrees": 0,
+        "action": "select trip"
+      },
+      {
+        "layers": [
+          "newport-pier",
+          "print-frame",
+          "coast-map",
+          "tape"
+        ],
+        "boxPercent": [
+          30,
+          22,
+          29,
+          59
+        ],
+        "tiltDegrees": 0
+      },
+      {
+        "layers": [
+          "big-bear-ridge",
+          "print-frame"
+        ],
+        "boxPercent": [
+          65,
+          61,
+          25,
+          23
+        ],
+        "tiltDegrees": 0
+      }
+    ]
+  },
+  {
+    "route": "/field-trips/newport",
+    "label": "Newport",
+    "drawing": "design/screens/07-newport.jpg",
+    "surface": "board",
+    "groupsBackToFront": [
+      {
+        "layers": [
+          "journal-spread",
+          "journal-leaf",
+          "coast-map"
+        ],
+        "boxPercent": [
+          3,
+          13,
+          48,
+          77
+        ],
+        "tiltDegrees": 0,
+        "action": "back to field trips"
+      },
+      {
+        "layers": [
+          "newport-pier",
+          "print-frame",
+          "tape"
+        ],
+        "boxPercent": [
+          42,
+          16,
+          52,
+          62
+        ],
+        "tiltDegrees": 0,
+        "action": "open hero"
+      },
+      {
+        "layers": [
+          "newport-surf",
+          "print-frame"
+        ],
+        "boxPercent": [
+          65,
+          65,
+          27,
+          26
+        ],
+        "tiltDegrees": 3,
+        "action": "open detail"
+      }
+    ]
+  },
+  {
+    "route": "/field-trips/huntington",
+    "label": "Huntington",
+    "drawing": "design/screens/15-huntington.jpg",
+    "surface": "board",
+    "groupsBackToFront": [
+      {
+        "layers": [
+          "journal-spread",
+          "journal-leaf",
+          "coast-map"
+        ],
+        "boxPercent": [
+          3,
+          13,
+          48,
+          77
+        ],
+        "tiltDegrees": 0,
+        "action": "back to field trips"
+      },
+      {
+        "layers": [
+          "huntington-pier",
+          "print-frame",
+          "tape"
+        ],
+        "boxPercent": [
+          42,
+          16,
+          52,
+          62
+        ],
+        "tiltDegrees": 0,
+        "action": "open hero"
+      },
+      {
+        "layers": [
+          "newport-surf",
+          "print-frame"
+        ],
+        "boxPercent": [
+          65,
+          65,
+          27,
+          26
+        ],
+        "tiltDegrees": 3,
+        "action": "open detail"
+      }
+    ]
+  },
+  {
+    "route": "/field-trips/seal-beach",
+    "label": "Seal Beach",
+    "drawing": "design/screens/16-seal.jpg",
+    "surface": "board",
+    "groupsBackToFront": [
+      {
+        "layers": [
+          "journal-spread",
+          "journal-leaf",
+          "coast-map"
+        ],
+        "boxPercent": [
+          3,
+          13,
+          48,
+          77
+        ],
+        "tiltDegrees": 0,
+        "action": "back to field trips"
+      },
+      {
+        "layers": [
+          "seal-shore",
+          "print-frame",
+          "tape"
+        ],
+        "boxPercent": [
+          42,
+          16,
+          52,
+          62
+        ],
+        "tiltDegrees": 0,
+        "action": "open hero"
+      },
+      {
+        "layers": [
+          "newport-surf",
+          "print-frame"
+        ],
+        "boxPercent": [
+          65,
+          65,
+          27,
+          26
+        ],
+        "tiltDegrees": 3,
+        "action": "open detail"
+      }
+    ]
+  },
+  {
+    "route": "/field-trips/big-bear",
+    "label": "Big Bear",
+    "drawing": "design/screens/17-bigbear.jpg",
+    "surface": "board",
+    "groupsBackToFront": [
+      {
+        "layers": [
+          "journal-spread",
+          "journal-leaf",
+          "coast-map"
+        ],
+        "boxPercent": [
+          3,
+          13,
+          48,
+          77
+        ],
+        "tiltDegrees": 0,
+        "action": "back to field trips"
+      },
+      {
+        "layers": [
+          "big-bear-ridge",
+          "print-frame",
+          "tape"
+        ],
+        "boxPercent": [
+          42,
+          16,
+          52,
+          62
+        ],
+        "tiltDegrees": 0,
+        "action": "open hero"
+      },
+      {
+        "layers": [
+          "big-bear-snow",
+          "print-frame"
+        ],
+        "boxPercent": [
+          65,
+          65,
+          27,
+          26
+        ],
+        "tiltDegrees": 3,
+        "action": "open detail"
+      }
+    ]
+  },
+  {
+    "route": "/projects",
+    "label": "The workshop",
+    "drawing": "design/screens/08-workshop.jpg",
+    "surface": "board",
+    "groupsBackToFront": [
+      {
+        "layers": [
+          "seastate-study",
+          "monitor"
+        ],
+        "boxPercent": [
+          6,
+          28,
+          32,
+          57
+        ],
+        "tiltDegrees": 0,
+        "action": "open selected project"
+      },
+      {
+        "layers": [
+          "folder-closed",
+          "folder-closed",
+          "folder-closed"
+        ],
+        "boxPercent": [
+          41,
+          17,
+          55,
+          69
+        ],
+        "tiltDegrees": 0,
+        "action": "select project"
+      },
+      {
+        "layers": [
+          "floppy"
+        ],
+        "boxPercent": [
+          43,
+          67,
+          14,
+          23
+        ],
+        "tiltDegrees": 6,
+        "action": "open selected project"
+      }
+    ]
+  },
+  {
+    "route": "/projects/seastate",
+    "label": "SeaState",
+    "drawing": "design/screens/09-seastate.jpg",
+    "surface": "board",
+    "groupsBackToFront": [
+      {
+        "layers": [
+          "folder-open",
+          "divider-tab"
+        ],
+        "boxPercent": [
+          4,
+          13,
+          92,
+          79
+        ],
+        "tiltDegrees": 0
+      },
+      {
+        "layers": [
+          "seastate-study",
+          "print-frame",
+          "clip-wire"
+        ],
+        "boxPercent": [
+          47,
+          19,
+          42,
+          66
+        ],
+        "tiltDegrees": 0,
+        "action": "open project evidence"
+      }
+    ]
+  },
+  {
+    "route": "/projects/heliotap",
+    "label": "Heliotap",
+    "drawing": "design/screens/18-heliotap.jpg",
+    "surface": "board",
+    "groupsBackToFront": [
+      {
+        "layers": [
+          "folder-open",
+          "divider-tab"
+        ],
+        "boxPercent": [
+          4,
+          13,
+          92,
+          79
+        ],
+        "tiltDegrees": 0
+      },
+      {
+        "layers": [
+          "heliotap-study",
+          "print-frame",
+          "envelope-front"
+        ],
+        "boxPercent": [
+          47,
+          19,
+          42,
+          66
+        ],
+        "tiltDegrees": 0,
+        "action": "open project evidence"
+      }
+    ]
+  },
+  {
+    "route": "/projects/cognitrack",
+    "label": "CogniTrack",
+    "drawing": "design/screens/19-cognitrack.jpg",
+    "surface": "board",
+    "groupsBackToFront": [
+      {
+        "layers": [
+          "folder-open",
+          "divider-tab"
+        ],
+        "boxPercent": [
+          4,
+          13,
+          92,
+          79
+        ],
+        "tiltDegrees": 0
+      },
+      {
+        "layers": [
+          "cognitrack-study",
+          "print-frame",
+          "index-card"
+        ],
+        "boxPercent": [
+          47,
+          19,
+          42,
+          66
+        ],
+        "tiltDegrees": 0,
+        "action": "open project evidence"
+      }
+    ]
+  },
+  {
+    "route": "/photos",
+    "label": "Photo roll",
+    "drawing": "design/screens/10-photos.jpg",
+    "surface": "board",
+    "groupsBackToFront": [
+      {
+        "layers": [
+          "liner-note",
+          "tape"
+        ],
+        "boxPercent": [
+          6,
+          13,
+          88,
+          80
+        ],
+        "tiltDegrees": 0
+      },
+      {
+        "layers": [
+          "festival-wheel",
+          "stage-indigo",
+          "newport-pier",
+          "newport-surf",
+          "big-bear-ridge",
+          "coast-road",
+          "film-strip"
+        ],
+        "boxPercent": [
+          10,
+          34,
+          79,
+          50
+        ],
+        "tiltDegrees": 0,
+        "action": "filter and open frames"
+      }
+    ]
+  },
+  {
+    "route": "/index",
+    "label": "About & index",
+    "drawing": "design/screens/11-index.jpg",
+    "surface": "board",
+    "groupsBackToFront": [
+      {
+        "layers": [
+          "liner-note",
+          "clip-bulldog",
+          "index-cyanotype",
+          "print-frame"
+        ],
+        "boxPercent": [
+          6,
+          15,
+          54,
+          76
+        ],
+        "tiltDegrees": 0
+      },
+      {
+        "layers": [
+          "index-card",
+          "pin-brass"
+        ],
+        "boxPercent": [
+          65,
+          23,
+          31,
+          61
+        ],
+        "tiltDegrees": 0,
+        "action": "directory"
+      }
+    ]
+  },
+  {
+    "route": "/studio",
+    "label": "Curator\u2019s desk",
+    "drawing": "design/screens/12-studio.jpg",
+    "surface": "board",
+    "groupsBackToFront": [
+      {
+        "layers": [
+          "folder-closed",
+          "divider-tab",
+          "envelope-front"
+        ],
+        "boxPercent": [
+          6,
+          18,
+          28,
+          63
+        ],
+        "tiltDegrees": 0,
+        "action": "select collection"
+      },
+      {
+        "layers": [
+          "liner-note",
+          "festival-wheel",
+          "print-frame",
+          "pencil",
+          "clip-bulldog"
+        ],
+        "boxPercent": [
+          36,
+          13,
+          59,
+          78
+        ],
+        "tiltDegrees": 0,
+        "action": "edit draft / preview / publish"
+      }
+    ]
+  }
+]

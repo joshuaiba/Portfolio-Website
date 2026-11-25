@@ -1,0 +1,3 @@
+# Wire the physical interactions
+
+Open preview/index.html and preview/motion.html. Port the working record translation, disc rotation, fixed glint, pinned ticket lift, passport pocket, hinged leaf, project file pull and enlarged print. Reuse build/motion.css, assets/catalog.json and build/layers.md. Translate the disc/glint wrapper together but rotate only the disc. Keep the glint orientation fixed. Use one stable hit target per object and a keyboard equivalent. Avoid layout displacement. Cancel interrupted motion, update selected data atomically, release transient styles, and check touch and reduced motion. Never couple spin or slide to Spotify playback.

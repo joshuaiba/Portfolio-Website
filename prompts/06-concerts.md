@@ -1,0 +1,3 @@
+# Build the two live memories
+
+Start from screens 03-live, 04-flog and 05-daniel under design/screens. Mount the two photographs as separate prints with coral and buff souvenir tickets on the same board. Link each print/stub pair to its event. Source names, dates, cover, captions and optional clip from content/collection.json. A missing clip removes the play affordance. Reuse the same assets for the detail hero and lightbox. Add native video controls, transcript/captions when supplied, focus return, accessible previous/next and a link to the archive. Use the intake prompt to get Joshua’s real favorite moment.

@@ -1,0 +1,513 @@
+{
+  "ticket-coral": {
+    "file": "assets/props/ticket-coral.webp",
+    "size": [
+      815,
+      280
+    ],
+    "alpha": true
+  },
+  "ticket-buff": {
+    "file": "assets/props/ticket-buff.webp",
+    "size": [
+      808,
+      265
+    ],
+    "alpha": true
+  },
+  "liner-note": {
+    "file": "assets/props/liner-note.webp",
+    "size": [
+      785,
+      454
+    ],
+    "alpha": true
+  },
+  "index-card": {
+    "file": "assets/props/index-card.webp",
+    "size": [
+      801,
+      447
+    ],
+    "alpha": true
+  },
+  "passport-cover": {
+    "file": "assets/props/passport-cover.webp",
+    "size": [
+      379,
+      521
+    ],
+    "alpha": true
+  },
+  "pocket-front": {
+    "file": "assets/props/pocket-front.webp",
+    "size": [
+      384,
+      508
+    ],
+    "alpha": true
+  },
+  "journal-spread": {
+    "file": "assets/props/journal-spread.webp",
+    "size": [
+      705,
+      501
+    ],
+    "alpha": true
+  },
+  "journal-leaf": {
+    "file": "assets/props/journal-leaf.webp",
+    "size": [
+      346,
+      499
+    ],
+    "alpha": true
+  },
+  "pin-nickel": {
+    "file": "assets/props/pin-nickel.webp",
+    "size": [
+      361,
+      409
+    ],
+    "alpha": true
+  },
+  "pin-brass": {
+    "file": "assets/props/pin-brass.webp",
+    "size": [
+      359,
+      372
+    ],
+    "alpha": true
+  },
+  "tape": {
+    "file": "assets/props/tape.webp",
+    "size": [
+      760,
+      219
+    ],
+    "alpha": true
+  },
+  "clip-wire": {
+    "file": "assets/props/clip-wire.webp",
+    "size": [
+      141,
+      397
+    ],
+    "alpha": true
+  },
+  "folder-closed": {
+    "file": "assets/props/folder-closed.webp",
+    "size": [
+      550,
+      443
+    ],
+    "alpha": true
+  },
+  "folder-open": {
+    "file": "assets/props/folder-open.webp",
+    "size": [
+      818,
+      436
+    ],
+    "alpha": true
+  },
+  "monitor": {
+    "file": "assets/props/monitor.webp",
+    "size": [
+      418,
+      428
+    ],
+    "alpha": true,
+    "aperturesPx": [
+      [
+        48,
+        74,
+        318,
+        250
+      ]
+    ]
+  },
+  "floppy": {
+    "file": "assets/props/floppy.webp",
+    "size": [
+      388,
+      395
+    ],
+    "alpha": true
+  },
+  "print-frame": {
+    "file": "assets/props/print-frame.webp",
+    "size": [
+      615,
+      453
+    ],
+    "alpha": true,
+    "aperturesPx": [
+      [
+        28,
+        37,
+        559,
+        330
+      ]
+    ]
+  },
+  "photo-strip": {
+    "file": "assets/props/photo-strip.webp",
+    "size": [
+      162,
+      512
+    ],
+    "alpha": true,
+    "aperturesPx": [
+      [
+        11,
+        14,
+        139,
+        107
+      ],
+      [
+        11,
+        134,
+        139,
+        107
+      ],
+      [
+        11,
+        254,
+        139,
+        109
+      ],
+      [
+        11,
+        376,
+        139,
+        108
+      ]
+    ]
+  },
+  "film-strip": {
+    "file": "assets/props/film-strip.webp",
+    "size": [
+      641,
+      324
+    ],
+    "alpha": true,
+    "aperturesPx": [
+      [
+        32,
+        58,
+        276,
+        208
+      ],
+      [
+        333,
+        58,
+        276,
+        208
+      ]
+    ]
+  },
+  "coast-map": {
+    "file": "assets/props/coast-map.webp",
+    "size": [
+      529,
+      506
+    ],
+    "alpha": true
+  },
+  "clip-bulldog": {
+    "file": "assets/props/clip-bulldog.webp",
+    "size": [
+      487,
+      372
+    ],
+    "alpha": true
+  },
+  "pencil": {
+    "file": "assets/props/pencil.webp",
+    "size": [
+      45,
+      529
+    ],
+    "alpha": true
+  },
+  "corner-mount": {
+    "file": "assets/props/corner-mount.webp",
+    "size": [
+      376,
+      373
+    ],
+    "alpha": true
+  },
+  "envelope-front": {
+    "file": "assets/props/envelope-front.webp",
+    "size": [
+      671,
+      399
+    ],
+    "alpha": true
+  },
+  "vinyl": {
+    "file": "assets/props/vinyl.webp",
+    "size": [
+      427,
+      440
+    ],
+    "alpha": true
+  },
+  "jacket-moon": {
+    "file": "assets/sleeves/jacket-moon.webp",
+    "size": [
+      455,
+      443
+    ],
+    "alpha": true
+  },
+  "jacket-wave": {
+    "file": "assets/sleeves/jacket-wave.webp",
+    "size": [
+      453,
+      385
+    ],
+    "alpha": true
+  },
+  "divider-tab": {
+    "file": "assets/props/divider-tab.webp",
+    "size": [
+      640,
+      190
+    ],
+    "alpha": true
+  },
+  "jacket-botanical": {
+    "file": "assets/sleeves/jacket-botanical.webp",
+    "size": [
+      467,
+      467
+    ],
+    "alpha": true
+  },
+  "jacket-window": {
+    "file": "assets/sleeves/jacket-window.webp",
+    "size": [
+      472,
+      467
+    ],
+    "alpha": true
+  },
+  "jacket-dunes": {
+    "file": "assets/sleeves/jacket-dunes.webp",
+    "size": [
+      467,
+      467
+    ],
+    "alpha": true
+  },
+  "jacket-pier": {
+    "file": "assets/sleeves/jacket-pier.webp",
+    "size": [
+      467,
+      465
+    ],
+    "alpha": true
+  },
+  "jacket-cloud": {
+    "file": "assets/sleeves/jacket-cloud.webp",
+    "size": [
+      469,
+      466
+    ],
+    "alpha": true
+  },
+  "jacket-mountains": {
+    "file": "assets/sleeves/jacket-mountains.webp",
+    "size": [
+      468,
+      466
+    ],
+    "alpha": true
+  },
+  "board": {
+    "file": "assets/surfaces/board.webp",
+    "size": [
+      1234,
+      1234
+    ],
+    "alpha": false
+  },
+  "walnut": {
+    "file": "assets/surfaces/walnut.webp",
+    "size": [
+      1234,
+      1234
+    ],
+    "alpha": false
+  },
+  "paper": {
+    "file": "assets/surfaces/paper.webp",
+    "size": [
+      1234,
+      1234
+    ],
+    "alpha": false
+  },
+  "manila": {
+    "file": "assets/surfaces/manila.webp",
+    "size": [
+      1234,
+      1234
+    ],
+    "alpha": false
+  },
+  "shelf-lip": {
+    "file": "assets/surfaces/shelf-lip.webp",
+    "size": [
+      1475,
+      19
+    ],
+    "alpha": false
+  },
+  "vinyl-glint": {
+    "file": "assets/props/vinyl-glint.webp",
+    "size": [
+      512,
+      512
+    ],
+    "alpha": true
+  },
+  "festival-wheel": {
+    "file": "assets/media/festival-wheel.webp",
+    "size": [
+      706,
+      426
+    ],
+    "alpha": false,
+    "usage": "Illustrative development media; replace with an approved personal photo or product capture."
+  },
+  "stage-indigo": {
+    "file": "assets/media/stage-indigo.webp",
+    "size": [
+      842,
+      542
+    ],
+    "alpha": false,
+    "usage": "Illustrative development media; replace with an approved personal photo or product capture."
+  },
+  "newport-pier": {
+    "file": "assets/media/newport-pier.webp",
+    "size": [
+      656,
+      581
+    ],
+    "alpha": false,
+    "usage": "Illustrative development media; replace with an approved personal photo or product capture."
+  },
+  "newport-surf": {
+    "file": "assets/media/newport-surf.webp",
+    "size": [
+      341,
+      164
+    ],
+    "alpha": false,
+    "usage": "Illustrative development media; replace with an approved personal photo or product capture."
+  },
+  "huntington-pier": {
+    "file": "assets/media/huntington-pier.webp",
+    "size": [
+      864,
+      397
+    ],
+    "alpha": false,
+    "usage": "Illustrative development media; replace with an approved personal photo or product capture."
+  },
+  "seal-shore": {
+    "file": "assets/media/seal-shore.webp",
+    "size": [
+      757,
+      368
+    ],
+    "alpha": false,
+    "usage": "Illustrative development media; replace with an approved personal photo or product capture."
+  },
+  "big-bear-ridge": {
+    "file": "assets/media/big-bear-ridge.webp",
+    "size": [
+      571,
+      272
+    ],
+    "alpha": false,
+    "usage": "Illustrative development media; replace with an approved personal photo or product capture."
+  },
+  "big-bear-snow": {
+    "file": "assets/media/big-bear-snow.webp",
+    "size": [
+      260,
+      130
+    ],
+    "alpha": false,
+    "usage": "Illustrative development media; replace with an approved personal photo or product capture."
+  },
+  "coast-road": {
+    "file": "assets/media/coast-road.webp",
+    "size": [
+      346,
+      198
+    ],
+    "alpha": false,
+    "usage": "Illustrative development media; replace with an approved personal photo or product capture."
+  },
+  "festival-lights": {
+    "file": "assets/media/festival-lights.webp",
+    "size": [
+      133,
+      109
+    ],
+    "alpha": false,
+    "usage": "Illustrative development media; replace with an approved personal photo or product capture."
+  },
+  "concert-detail": {
+    "file": "assets/media/concert-detail.webp",
+    "size": [
+      169,
+      238
+    ],
+    "alpha": false,
+    "usage": "Illustrative development media; replace with an approved personal photo or product capture."
+  },
+  "seastate-study": {
+    "file": "assets/media/seastate-study.webp",
+    "size": [
+      545,
+      422
+    ],
+    "alpha": false,
+    "usage": "Illustrative development media; replace with an approved personal photo or product capture."
+  },
+  "heliotap-study": {
+    "file": "assets/media/heliotap-study.webp",
+    "size": [
+      604,
+      384
+    ],
+    "alpha": false,
+    "usage": "Illustrative development media; replace with an approved personal photo or product capture."
+  },
+  "cognitrack-study": {
+    "file": "assets/media/cognitrack-study.webp",
+    "size": [
+      412,
+      358
+    ],
+    "alpha": false,
+    "usage": "Illustrative development media; replace with an approved personal photo or product capture."
+  },
+  "index-cyanotype": {
+    "file": "assets/media/index-cyanotype.webp",
+    "size": [
+      485,
+      256
+    ],
+    "alpha": false,
+    "usage": "Illustrative development media; replace with an approved personal photo or product capture."
+  }
+}

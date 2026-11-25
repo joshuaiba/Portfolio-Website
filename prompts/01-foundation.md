@@ -1,0 +1,3 @@
+# Set up the site
+
+Read design/On-My-Board.pdf, assets/catalog.json and build/routes.json. Inspect the existing repo before editing. Keep working routes and integrations. Use semantic server-renderable HTML, CSS transforms and the supplied photographic WebPs. Build a shared serif masthead, Board link, Index link, media adapter and draft-aware content loader. Give each named destination a direct URL and a real link. Place approved content and development illustrations in separate fields. Use percentages on a desktop board, record the transform origin for every moving part and reflow to normal reading order below 768 px. Implement and run the existing build and type checks.

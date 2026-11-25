@@ -1,0 +1,7 @@
+:root{--lift-time:180ms;--disc-time:420ms;--leaf-time:380ms;--paper-ease:cubic-bezier(.2,.72,.26,1)}
+.anchored{position:relative;isolation:isolate}.free-edge,.slip,.hinge,.file-tab{transition:transform var(--lift-time) var(--paper-ease),filter var(--lift-time)}
+.free-edge{transform-origin:50% 9%;filter:drop-shadow(2px 4px 2px #24190d66)}.anchored:is(:hover,:focus-visible,[aria-pressed=true]) .free-edge{transform:rotate(-2deg) translateY(-3px);filter:drop-shadow(5px 9px 4px #24190d77)}
+.slip{transform:translateY(6%)}.anchored:is(:hover,:focus-visible,[aria-pressed=true]) .slip{transform:translateY(-5%)}
+.hinge{transform-origin:0 50%;transition-duration:var(--leaf-time)}.anchored[aria-pressed=true] .hinge{transform:perspective(700px) rotateY(-55deg)}
+.file-tab[aria-pressed=true]{transform:translate(-6px,-6px)}dialog::backdrop{background:#100e0bc9}dialog[open]{animation:print-in .18s ease-out}@keyframes print-in{from{opacity:.4;transform:scale(.98)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:0s!important;animation-duration:0s!important;scroll-behavior:auto!important}}
