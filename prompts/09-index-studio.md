@@ -1,0 +1,3 @@
+# Build the directory and owner’s desk
+
+Use design/screens/11-index.jpg and 12-studio.jpg. Give the directory a complete public link list and contact links supplied by Joshua. Build a private owner-authenticated editing form with draft, preview and publish states for trips, shows, projects, photos and listening-room sharing. Reuse existing auth and database if present. Keep public reads restricted to published fields, serialize concurrent updates and present actionable save errors. Validate uploads and links, strip location metadata on public image derivatives, store the original privately, and record caption, alt, credit and crop focus. Keep tokens server-side.

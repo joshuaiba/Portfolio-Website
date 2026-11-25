@@ -1,0 +1,3 @@
+# Build the journal and photo roll
+
+Use journal-spread, passport-cover, pocket-front, journal-leaf and coast-map. Use 06-trips and the four individual trip JPGs for composition. Make the trip collection data-driven so Joshua can enter a fifth destination or replace all four existing examples. Contents and destination links must update from the collection. Every trip has a cover, two details, a caption and an optional clip or note. Use the two-column mobile sheet for photos. Build the Live/Coast/Trips/All filters, URL persistence, accessible lightbox, Restore focus, Escape and native back navigation. Refer to a single media ID from every place a photo appears.

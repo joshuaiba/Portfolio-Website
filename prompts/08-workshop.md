@@ -1,0 +1,3 @@
+# Build the project files
+
+Use the monitor cutout, folder-closed, folder-open, floppy, envelope-front and separate screen media. Match 08-workshop and detail plates 09-seastate, 18-heliotap and 19-cognitrack. Clicking a tab or using its keyboard control updates the selected file and the monitor preview. Keep Open project as an explicit deep link. On mobile put the monitor above the tabs. Put the actual product overview and two detail screenshots in the published file at native aspect ratio. Add role, stack, links, evidence and a short demo only where verified. Keep the illustrated coast/album/task studies as labeled concept material in development.

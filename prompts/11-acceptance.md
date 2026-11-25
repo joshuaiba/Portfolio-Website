@@ -1,0 +1,3 @@
+# Finish and verify every route
+
+Review every route in build/routes.json against its desktop JPG and both mobile proofs. Test at 320, 375, 768, 1024 and 1440 px. In the cabinet, browse the first and last records on each shelf, switch all ranges, trigger rapid selection, simulate no data and a 429, and disconnect. Confirm the header and every route work without hover or animation. Verify image positioning against aperture metadata and upper-left illumination across the pages. Test keyboard navigation, reduced motion, lightbox focus return and browser back. Run build, type checks and existing tests. Report tested outcomes, missing personal media and remaining Spotify setup.

@@ -1,0 +1,3 @@
+# Assemble the pinboard
+
+Match design/screens/01-board.jpg at 1440 × 900. Lay the three large anchored objects first: pier print, coral After Hours ticket and wave sleeve. Add the passport pocket, floppy and photo strip. Use build/routes.json for positions, layer keys and target URLs. For each print put the supplied photo behind the aperture in print-frame.webp. Keep the tack on its own layer so the free edge lifts independently. Keep each physical object one semantic link with a stable hit target; display handwritten labels as live text. At 375 px use the left view in 13-mobilea.jpg. Verify all six targets by touch and keyboard.

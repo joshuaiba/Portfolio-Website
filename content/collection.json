@@ -1,0 +1,124 @@
+{
+  "visibility": "draft",
+  "music": {
+    "source": "spotify",
+    "defaultRange": "medium_term",
+    "publishApproved": false
+  },
+  "trips": [
+    {
+      "slug": "newport",
+      "name": "Newport",
+      "date": null,
+      "note": null,
+      "coverMediaId": null,
+      "mediaIds": [],
+      "clipId": null,
+      "visibility": "draft"
+    },
+    {
+      "slug": "huntington",
+      "name": "Huntington",
+      "date": null,
+      "note": null,
+      "coverMediaId": null,
+      "mediaIds": [],
+      "clipId": null,
+      "visibility": "draft"
+    },
+    {
+      "slug": "seal-beach",
+      "name": "Seal Beach",
+      "date": null,
+      "note": null,
+      "coverMediaId": null,
+      "mediaIds": [],
+      "clipId": null,
+      "visibility": "draft"
+    },
+    {
+      "slug": "big-bear",
+      "name": "Big Bear",
+      "date": null,
+      "note": null,
+      "coverMediaId": null,
+      "mediaIds": [],
+      "clipId": null,
+      "visibility": "draft"
+    },
+    {
+      "slug": "trip-five",
+      "name": null,
+      "date": null,
+      "note": null,
+      "coverMediaId": null,
+      "mediaIds": [],
+      "clipId": null,
+      "visibility": "draft"
+    }
+  ],
+  "events": [
+    {
+      "slug": "camp-flog-gnaw",
+      "title": "Camp Flog Gnaw",
+      "date": null,
+      "venue": null,
+      "favoriteMoment": null,
+      "coverMediaId": null,
+      "mediaIds": [],
+      "clipId": null,
+      "visibility": "draft"
+    },
+    {
+      "slug": "daniel-caesar",
+      "title": "Daniel Caesar",
+      "date": null,
+      "venue": null,
+      "favoriteMoment": null,
+      "coverMediaId": null,
+      "mediaIds": [],
+      "clipId": null,
+      "visibility": "draft"
+    }
+  ],
+  "projects": [
+    {
+      "slug": "seastate",
+      "title": "SeaState",
+      "overviewMediaId": null,
+      "detailMediaIds": [],
+      "demoId": null,
+      "liveUrl": null,
+      "repoUrl": null,
+      "role": null,
+      "visibility": "draft"
+    },
+    {
+      "slug": "heliotap",
+      "title": "Heliotap",
+      "overviewMediaId": null,
+      "detailMediaIds": [],
+      "demoId": null,
+      "liveUrl": null,
+      "repoUrl": null,
+      "role": null,
+      "visibility": "draft"
+    },
+    {
+      "slug": "cognitrack",
+      "title": "CogniTrack",
+      "overviewMediaId": null,
+      "detailMediaIds": [],
+      "demoId": null,
+      "liveUrl": null,
+      "repoUrl": null,
+      "role": null,
+      "visibility": "draft"
+    }
+  ],
+  "about": {
+    "name": "Joshua Bumatay",
+    "publicContactLinks": []
+  },
+  "media": []
+}
