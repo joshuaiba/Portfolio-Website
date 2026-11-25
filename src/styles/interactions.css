@@ -70,6 +70,8 @@ button.layer {
    pointer, so the tab behind is never shadowed by a transparent corner. */
 button.layer[data-tab] {
   pointer-events: none;
+  /* Tab text scales with its own folder, so long names fit the tab. */
+  container-type: inline-size;
 }
 
 button.layer[data-tab] .hit {
@@ -114,7 +116,7 @@ button.layer[data-mirror='true'] .hit {
   display: flex;
   align-items: center;
   justify-content: center;
-  font: italic 500 clamp(0.9rem, 5.2cqi, 2rem) / 1 var(--serif);
+  font: italic 500 clamp(0.8rem, 4.6cqi, 1.9rem) / 1 var(--serif);
   white-space: nowrap;
   pointer-events: none;
 }
@@ -255,7 +257,7 @@ button.layer[data-mirror='true'] .hit {
 
 @media (max-width: 767.98px) {
   .tab-label {
-    font-size: clamp(0.85rem, 6cqi, 1.3rem);
+    font-size: clamp(0.75rem, 4.6cqi, 1.3rem);
   }
 }
 
@@ -412,4 +414,9 @@ button.layer[data-mirror='true'] .hit {
 .case-file .evidence figcaption {
   margin-top: 0.4em;
   font-style: italic;
+}
+
+/* A monitor with no product screen yet: a dark, switched-off tube. */
+.obj[data-recipe='monitor'] .mount:not(:has(img)) {
+  background: radial-gradient(ellipse at 50% 45%, #233040, #0c1117 75%);
 }

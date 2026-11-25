@@ -90,8 +90,8 @@
   ],
   "projects": [
     {
-      "slug": "seastate",
-      "title": "SeaState",
+      "slug": "spyglass",
+      "title": "Spyglass",
       "summary": null,
       "overviewMediaId": null,
       "detailMediaIds": [],
@@ -104,8 +104,8 @@
       "evidence": []
     },
     {
-      "slug": "heliotap",
-      "title": "Heliotap",
+      "slug": "yardsale",
+      "title": "Yardsale",
       "summary": null,
       "overviewMediaId": null,
       "detailMediaIds": [],
@@ -118,8 +118,36 @@
       "evidence": []
     },
     {
-      "slug": "cognitrack",
-      "title": "CogniTrack",
+      "slug": "flock",
+      "title": "Flock",
+      "summary": null,
+      "overviewMediaId": null,
+      "detailMediaIds": [],
+      "demoId": null,
+      "liveUrl": null,
+      "repoUrl": null,
+      "role": null,
+      "visibility": "draft",
+      "stack": [],
+      "evidence": []
+    },
+    {
+      "slug": "second-grader",
+      "title": "Second Grader",
+      "summary": null,
+      "overviewMediaId": null,
+      "detailMediaIds": [],
+      "demoId": null,
+      "liveUrl": null,
+      "repoUrl": null,
+      "role": null,
+      "visibility": "draft",
+      "stack": [],
+      "evidence": []
+    },
+    {
+      "slug": "highlander-hub",
+      "title": "Highlander Hub",
       "summary": null,
       "overviewMediaId": null,
       "detailMediaIds": [],

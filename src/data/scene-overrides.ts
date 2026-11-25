@@ -52,19 +52,6 @@ export const SCENE_OVERRIDES: Record<string, SceneOverrides> = {
       },
     ]),
   ),
-  // The workshop (08-workshop.jpg): three staggered files, tabs at three
-  // positions (the back file is mirrored so its tab sits on the right).
-  'design/screens/08-workshop.jpg': {
-    1: {
-      areas: {
-        'folder-closed:0': { x: 0.045, y: -0.03, w: 0.96, h: 0.91, ax: 0, ay: 0 },
-        'folder-closed:1': { x: 0.1, y: 0.083, w: 0.88, h: 0.85, ax: 0, ay: 0 },
-        'folder-closed:2': { x: -0.03, y: 0.19, w: 0.94, h: 0.88, ax: 0, ay: 0 },
-      },
-      mirror: ['folder-closed:0'],
-      label: null,
-    },
-  },
   // After hours: each souvenir stub overlaps the bottom of its print (03-live.jpg).
   'design/screens/03-live.jpg': {
     0: { areas: { 'ticket-coral': { x: 0.17, y: 0.73, w: 0.8, h: 0.36, ax: 0, ay: 0 } }, mobile: { width: 94, tilt: -2, align: 'center' } },

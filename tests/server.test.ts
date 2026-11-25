@@ -240,12 +240,12 @@ test('content: drafts are versioned; a stale save is refused with the newer vers
 
 test('content: form validation gives actionable, per-field messages', () => {
   const form = new FormData();
-  form.set('title', 'SeaState');
+  form.set('title', 'Spyglass');
   form.set('liveUrl', 'javascript:alert(1)');
   form.set('evidence', 'Write-up | https://example.com/post\nbroken line');
   form.set('overviewMediaId', 'not-mine');
   try {
-    content.parseEntryForm('projects', form, new Set(['seastate-overview']));
+    content.parseEntryForm('projects', form, new Set(['spyglass-overview']));
     assert.fail('should throw');
   } catch (e) {
     const fields = (e as content.ValidationError).fields;
