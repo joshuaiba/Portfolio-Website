@@ -1,19 +1,78 @@
 ---
+/**
+ * Photo roll (design/screens/10-photos.jpg; phone: right view of 14-mobileb).
+ * A contact sheet of every photograph in reading order. Filters and the open
+ * frame live in the URL (?filter=coast&photo=<id>), so links, reloads and the
+ * Back button all work. Each exposure is a button with a meaningful name.
+ */
 import Base from '../layouts/Base.astro';
-import Scene from '../components/Scene.astro';
-import { specFor } from '../lib/site.ts';
-import { overridesFor } from '../data/scene-overrides.ts';
+import '../styles/roll.css';
+import { collection } from '../lib/site.ts';
+import { FILTERS, photoRoll } from '../lib/photos.ts';
 
-// Foundation: static contact sheet. Prompt 07 adds All / Live / Coast / Trips
-// filters with URL persistence and the lightbox.
-const spec = specFor('/photos');
+const roll = photoRoll(collection);
+const items = roll.map((r) => ({
+  id: r.media.id,
+  src: r.media.src,
+  width: r.media.width,
+  height: r.media.height,
+  alt: r.media.alt,
+  caption: r.media.caption ? `${r.media.caption} · ${r.from}` : r.from,
+  credit: r.media.credit,
+  illustrative: r.media.illustrative,
+}));
+const pad = (n: number) => String(n).padStart(2, '0');
 ---
 
-<Base title="Photo roll" description="A contact sheet of Joshua’s photographs.">
-  <Scene spec={spec} overrides={overridesFor(spec.drawing)} labels={{ 1: 'Contact sheet' }}>
-    <Fragment slot="g0">
-      <h1>Photo roll</h1>
-      <p class="muted">All · Live · Coast · Trips</p>
-    </Fragment>
-  </Scene>
+<Base title="Photo roll" description="A contact sheet of Joshua’s photographs: live shows, the coast and trips." mobileSurface="paper">
+  <section class="roll" aria-labelledby="roll-title" data-roll>
+    <header class="roll-head">
+      <h1 id="roll-title">Photo roll</h1>
+      <nav class="roll-filters" aria-label="Filter photographs">
+        {
+          FILTERS.map((f) => (
+            <a href={f.id === 'all' ? '/photos' : `/photos?filter=${f.id}`} data-filter={f.id} aria-current={f.id === 'all' ? 'true' : undefined}>
+              {f.label}
+            </a>
+          ))
+        }
+      </nav>
+    </header>
+    <p class="sr-only" role="status" data-roll-status></p>
+    {
+      roll.length ? (
+        <ol class="contact-sheet" data-sheet>
+          {roll.map((r, i) => (
+            <li data-tags={r.tags.join(' ')}>
+              <button
+                type="button"
+                class="exposure"
+                data-id={r.media.id}
+                data-lightbox={JSON.stringify(items)}
+                data-lightbox-start={i}
+                data-lightbox-param="photo"
+                data-lightbox-archive="/photos"
+                aria-haspopup="dialog"
+                aria-label={`Open photograph ${pad(i + 1)}: ${r.media.alt || 'untitled'}, from ${r.from}`}
+              >
+                <img src={r.media.src} width={r.media.width} height={r.media.height} alt="" loading={i < 6 ? 'eager' : 'lazy'} decoding="async" />
+                <span class="frame-no" aria-hidden="true">
+                  <span data-no>{pad(i + 1)}</span> ▸
+                </span>
+                {r.media.illustrative && <span class="illus-tag" aria-hidden="true">illus.</span>}
+              </button>
+              <a class="exposure-from" href={r.path}>{r.from}</a>
+            </li>
+          ))}
+        </ol>
+      ) : (
+        <p class="muted">No photographs are published yet.</p>
+      )
+    }
+    <p class="muted roll-empty" data-roll-empty hidden>No photographs in this group yet.</p>
+  </section>
+  <script>
+    import { initPhotoRoll } from '../scripts/photos.ts';
+    initPhotoRoll();
+  </script>
 </Base>

@@ -7,6 +7,8 @@
  */
 
 export interface LightboxItem {
+  /** Media ID; with data-lightbox-param the open photo is kept in the URL. */
+  id?: string;
   src: string;
   width: number;
   height: number;
@@ -19,8 +21,9 @@ export interface LightboxItem {
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export function initLightbox() {
-  const dialog = document.querySelector<HTMLDialogElement>('[data-lightbox-dialog]');
-  if (!dialog) return;
+  const found = document.querySelector<HTMLDialogElement>('[data-lightbox-dialog]');
+  if (!found) return;
+  const dialog: HTMLDialogElement = found;
   const img = dialog.querySelector<HTMLImageElement>('[data-lightbox-img]')!;
   const text = dialog.querySelector<HTMLElement>('[data-lightbox-text]')!;
   const count = dialog.querySelector<HTMLElement>('[data-lightbox-count]')!;
@@ -32,6 +35,19 @@ export function initLightbox() {
   let index = 0;
   let opener: HTMLElement | null = null;
   let fade: Animation | null = null;
+  // URL integration (photo roll): ?photo=<id> while open; Back closes.
+  let param: string | null = null;
+  let pushed = false;
+  let closingFromHistory = false;
+
+  function syncUrl(mode: 'push' | 'replace') {
+    const id = items[index]?.id;
+    if (!param || !id) return;
+    const url = new URL(location.href);
+    url.searchParams.set(param, id);
+    if (mode === 'push') history.pushState({ lightbox: true }, '', url);
+    else history.replaceState(history.state, '', url);
+  }
 
   function show(i: number, animate: boolean) {
     index = (i + items.length) % items.length;
@@ -46,6 +62,7 @@ export function initLightbox() {
     text.textContent = parts.filter(Boolean).join(' · ');
     count.textContent = items.length > 1 ? `${index + 1} of ${items.length}` : '';
     prev.hidden = next.hidden = items.length < 2;
+    if (param && dialog.open) syncUrl('replace');
     if (animate && !reduced()) {
       fade = img.animate([{ opacity: 0.35 }, { opacity: 1 }], { duration: 180, easing: 'ease-out' });
       fade.onfinish = () => {
@@ -66,8 +83,22 @@ export function initLightbox() {
     if (!items.length) return;
     opener = trigger;
     if (archive) archive.href = trigger.dataset.lightboxArchive ?? '/photos';
+    param = trigger.dataset.lightboxParam ?? null;
     show(Number(trigger.dataset.lightboxStart ?? 0), false);
     dialog.showModal();
+    if (param) {
+      // A deep link (?photo= on load) replaces; a click adds a history entry so Back closes.
+      const replace = trigger.dataset.lightboxReplace === 'true';
+      delete trigger.dataset.lightboxReplace;
+      syncUrl(replace ? 'replace' : 'push');
+      pushed = !replace;
+    }
+  });
+
+  addEventListener('popstate', () => {
+    if (!dialog.open) return;
+    closingFromHistory = true;
+    dialog.close();
   });
 
   prev.addEventListener('click', () => show(index - 1, true));
@@ -86,6 +117,17 @@ export function initLightbox() {
   dialog.addEventListener('close', () => {
     fade?.cancel();
     fade = null;
+    if (param) {
+      if (pushed && !closingFromHistory) history.back();
+      else if (!pushed) {
+        const url = new URL(location.href);
+        url.searchParams.delete(param);
+        history.replaceState(history.state, '', url);
+      }
+    }
+    param = null;
+    pushed = false;
+    closingFromHistory = false;
     img.removeAttribute('src');
     opener?.focus({ preventScroll: true });
     opener = null;

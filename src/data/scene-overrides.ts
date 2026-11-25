@@ -26,6 +26,31 @@ export const SCENE_OVERRIDES: Record<string, SceneOverrides> = {
     },
     5: { mobile: { width: 34, tilt: 4, align: 'end' } },
   },
+  // Field trips (06-trips.jpg): Newport print taped to the left page over the
+  // map; the contents sit on the right leaf above the Big Bear print.
+  'design/screens/06-trips.jpg': {
+    1: { label: { left: 56, top: 7, width: 37, height: 54 } },
+    2: {
+      areas: {
+        'print-frame': { x: 0, y: -0.05, w: 1, h: 0.6, ay: 0 },
+        'coast-map': { x: 0, y: 0.6, w: 1, h: 0.44, ay: 0 },
+      },
+    },
+  },
+  ...Object.fromEntries(
+    ['07-newport', '15-huntington', '16-seal', '17-bigbear'].map((name) => [
+      `design/screens/${name}.jpg`,
+      {
+        // Trip pages: title and contents on the left page; the map peeks out
+        // from the right page beside the hero print.
+        0: {
+          label: { left: 6, top: 18, width: 40, height: 66 },
+          labelStyle: 'sheet' as const,
+          areas: { 'coast-map': { x: 0.56, y: 0.55, w: 0.3, h: 0.36, ax: 0 } },
+        },
+      },
+    ]),
+  ),
   // After hours: each souvenir stub overlaps the bottom of its print (03-live.jpg).
   'design/screens/03-live.jpg': {
     0: { areas: { 'ticket-coral': { x: 0.17, y: 0.73, w: 0.8, h: 0.36, ax: 0, ay: 0 } }, mobile: { width: 94, tilt: -2, align: 'center' } },

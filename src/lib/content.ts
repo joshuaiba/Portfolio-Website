@@ -23,6 +23,8 @@ export type Visibility = 'draft' | 'public';
 export interface RawTrip {
   slug: string;
   name: string | null;
+  /** Journal section, e.g. "Coast" or "Mountains". */
+  region?: string | null;
   date: string | null;
   note: string | null;
   coverMediaId: string | null;
@@ -80,6 +82,7 @@ export interface Entry<Approved> {
 }
 
 export interface TripApproved {
+  region: string | null;
   date: string | null;
   note: string | null;
   cover: Media | null;
@@ -191,6 +194,7 @@ export function loadCollection(raw: RawCollection, options: LoadOptions): Collec
     raw.trips,
     (t) => t.name,
     (t) => ({
+      region: t.region ?? null,
       date: t.date,
       note: t.note,
       cover: t.coverMediaId ? media.photo(t.coverMediaId) : null,
