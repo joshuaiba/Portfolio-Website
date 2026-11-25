@@ -34,10 +34,6 @@ body[data-surface='walnut'] .masthead :is(.wordmark, nav a) {
   color: #f1e3c6;
 }
 
-body[data-surface='walnut'] .site-foot {
-  color: #e9d8b7;
-}
-
 /* ---- shelf ledge: plank face from the shelf-lip strip ---- */
 .cab-hero,
 .rack {

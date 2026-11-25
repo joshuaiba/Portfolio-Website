@@ -7,7 +7,7 @@
   --ink-soft: #5a4c3b;
   --cream: #f3ead8;
   --cream-deep: #e8dcc4;
-  --board: #22344a;
+  --board: #374859;
   --walnut: #3a2416;
   --focus: #f2a541;
   --serif: 'EB Garamond', Garamond, 'Times New Roman', serif;
@@ -38,7 +38,8 @@ body {
   background-image:
     linear-gradient(118deg, #fff3d826 0%, #fff3d80d 22%, transparent 46%),
     url('/assets/surfaces/board.webp');
-  background-size: auto, 900px;
+  /* Seamless 2048 px tile shown at 2x density. */
+  background-size: auto, 1024px 1024px;
 }
 
 body[data-surface='walnut'] {
@@ -111,7 +112,8 @@ img {
   justify-content: space-between;
   gap: 1rem;
   padding: 0 clamp(16px, 2.4vw, 40px);
-  background: var(--cream) url('/assets/surfaces/paper.webp') center / 600px;
+  /* Paper header strip: repeats sideways at 2x density (1024 x 80). */
+  background: #f1e3ca url('/assets/surfaces/header-paper.webp') repeat-x left top / 1024px 80px;
   box-shadow: 0 2px 6px #0a070433;
   font-family: var(--serif);
 }
@@ -546,16 +548,21 @@ body[data-surface='paper'] .page-title {
 .site-foot {
   display: flex;
   flex-wrap: wrap;
+  align-items: flex-end;
   justify-content: space-between;
   gap: 0.5rem 1.5rem;
-  width: min(100% - 32px, 1440px);
-  margin: clamp(32px, 5vw, 64px) auto 0;
-  padding: 16px 0 28px;
-  color: #efe4cf;
+  margin-top: clamp(32px, 5vw, 64px);
+  /* Torn paper edge over the board, solid paper below it (pack README:
+     repeat-x at 1024 x 120, opaque from row 70 at this scale). */
+  padding: 92px clamp(16px, 2.4vw, 40px) 26px;
+  color: var(--ink-soft);
   font: 400 0.85rem/1.4 var(--mono);
+  background:
+    url('/assets/surfaces/footer-torn.webp') repeat-x left top / 1024px 120px,
+    linear-gradient(transparent 100px, #f1e3ca 100px);
 }
 
-body[data-surface='paper'] .site-foot {
+body[data-surface='walnut'] .site-foot {
   color: var(--ink-soft);
 }
 
