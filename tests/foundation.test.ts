@@ -170,3 +170,15 @@ test('intake: CSV round-trips and imports attach media to their entries in sheet
   assert.equal(next.media.find((m) => m.id === 'lake-tahoe-detail')!.publicApproved, false, 'no alt text → stays private');
   assert.equal(raw.trips.find((x) => x.slug === 'lake-tahoe')!.coverMediaId, null, 'input untouched');
 });
+
+test('a project can be public on its repository link alone', () => {
+  const data: RawCollection = structuredClone(raw);
+  data.visibility = 'public';
+  const p = data.projects.find((x) => x.slug === 'flock')!;
+  p.visibility = 'public';
+  const { collection } = setup('public', data);
+  assert.deepEqual(collection.projects.map((x) => x.slug), ['flock']);
+  assert.equal(collection.projects[0].approved.repoUrl, 'https://github.com/joshuaiba/flock');
+  assert.equal(raw.places?.length, 24);
+  assert.ok(raw.places!.every((pl) => Math.abs(pl.lat) <= 90 && Math.abs(pl.lng) <= 180));
+});
