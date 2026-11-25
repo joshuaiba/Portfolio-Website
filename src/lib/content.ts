@@ -50,6 +50,12 @@ export interface RawEvent {
 export interface RawProject {
   slug: string;
   title: string | null;
+  /** One line in Joshua's words: what it is. */
+  summary?: string | null;
+  /** Tools actually used, e.g. ["Swift", "SwiftUI"]. */
+  stack?: string[];
+  /** Verified links that back up claims (write-ups, results, store pages). */
+  evidence?: { label: string; url: string }[];
   overviewMediaId: string | null;
   detailMediaIds: string[];
   demoId: string | null;
@@ -101,6 +107,9 @@ export interface EventApproved {
 }
 
 export interface ProjectApproved {
+  summary: string | null;
+  stack: string[];
+  evidence: { label: string; url: string }[];
   role: string | null;
   liveUrl: string | null;
   repoUrl: string | null;
@@ -130,6 +139,17 @@ export interface LoadOptions {
 }
 
 const SECTION = { trip: '/field-trips', event: '/live', project: '/projects' } as const;
+
+/** Only absolute https links reach the page. */
+export function safeUrl(url: string | null | undefined): string | null {
+  if (!url) return null;
+  try {
+    const u = new URL(url);
+    return u.protocol === 'https:' ? u.href : null;
+  } catch {
+    return null;
+  }
+}
 
 function approvedOnly(media: MediaAdapter, ids: (string | null)[]): Media[] {
   return ids.flatMap((id) => {
@@ -225,9 +245,12 @@ export function loadCollection(raw: RawCollection, options: LoadOptions): Collec
     raw.projects,
     (p) => p.title,
     (p) => ({
+      summary: p.summary ?? null,
+      stack: (p.stack ?? []).filter((s) => typeof s === 'string' && s.trim()),
+      evidence: (p.evidence ?? []).filter((e) => e?.label && safeUrl(e.url)),
       role: p.role,
-      liveUrl: p.liveUrl,
-      repoUrl: p.repoUrl,
+      liveUrl: safeUrl(p.liveUrl),
+      repoUrl: safeUrl(p.repoUrl),
       overview: p.overviewMediaId ? media.photo(p.overviewMediaId) : null,
       details: approvedOnly(media, p.detailMediaIds),
       demoId: p.demoId,

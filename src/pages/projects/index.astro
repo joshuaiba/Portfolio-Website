@@ -3,6 +3,7 @@ import Base from '../../layouts/Base.astro';
 import Scene from '../../components/Scene.astro';
 import { collection, specFor } from '../../lib/site.ts';
 import { heroOf } from '../../lib/content.ts';
+import { overridesFor } from '../../data/scene-overrides.ts';
 
 // The workshop (design/screens/08-workshop.jpg). Each manila folder is a
 // toggle: selecting one pulls it 6 px, crossfades its product image onto the
@@ -38,9 +39,13 @@ const backToFront = [...files].reverse().map(({ id, label }) => ({ id, label }))
         tabs={{ group: 1, items: backToFront, selected: selected.id }}
         hrefs={{ 2: selected.path }}
         labels={{ 2: `Open ${selected.label}` }}
-        overrides={{ 0: { label: { left: 15, top: 22, width: 68, height: 16 }, labelStyle: 'screen' }, 2: { label: null } }}
+        overrides={{
+          ...overridesFor(spec.drawing),
+          0: { label: { left: 15, top: 22, width: 68, height: 16 }, labelStyle: 'screen' },
+          2: { label: null },
+        }}
       >
-        <h1 slot="before" class="stage-extra page-title" style="left:7%;top:9%;width:30%;height:12%">The workshop</h1>
+        <h1 slot="before" class="stage-extra title-tag taped" style="left:7.5%;top:10.5%;width:24%;height:13%">The workshop</h1>
         <a slot="before" class="stage-extra paper-tag" data-open-project href={selected.path} style="left:14.5%;top:83.5%;width:17%;height:9.5%">
           <span>
             Open <span data-project-title class="sr-only">{selected.label}</span> project <span aria-hidden="true">→</span>
