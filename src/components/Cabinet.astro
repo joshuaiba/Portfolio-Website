@@ -1,0 +1,120 @@
+---
+/**
+ * The listening room's record cabinet (design/screens/02-music.jpg).
+ *
+ * Server-rendered with the first page of each shelf so the room reads without
+ * JavaScript; src/scripts/cabinet.ts then takes over ranges, selection,
+ * scrolling and paging. Markup here and in the script's render functions must
+ * stay in step.
+ */
+import '../styles/cabinet.css';
+import { media } from '../lib/site.ts';
+import {
+  DEFAULT_RANGE,
+  KINDS,
+  RANGES,
+  RANGE_LABELS,
+  SHELF_TITLES,
+  describe,
+  examplePage,
+  jacketFor,
+  jacketUrl,
+  type ShelfItem,
+  type Source,
+} from '../lib/shelf.ts';
+
+interface Props {
+  source: Source;
+}
+const { source } = Astro.props;
+
+const pages = Object.fromEntries(KINDS.map((k) => [k, examplePage(k, DEFAULT_RANGE)]));
+const selected: ShelfItem | undefined = pages.tracks.items[0] ?? pages.artists.items[0];
+const vinyl = media.prop('vinyl');
+const glint = media.prop('vinyl-glint');
+const pad = (n: number) => String(n).padStart(2, '0');
+const sourceNote = source === 'spotify' ? 'From Spotify' : 'Example collection · not real listening data';
+---
+
+<div class="cabinet" data-cabinet data-source={source} data-range={DEFAULT_RANGE} data-drawing="design/screens/02-music.jpg">
+  <section class="cab-hero" aria-labelledby="room-title">
+    <div class="featured" data-featured aria-hidden="true">
+      <div class="disc" data-disc data-motion="disc" data-origin="50% 50%">
+        <img class="disc-spin" data-spin src={vinyl.src} width={vinyl.width} height={vinyl.height} alt="" data-motion="spin" data-origin="50% 50%" />
+        <img class="disc-glint" src={glint.src} width={glint.width} height={glint.height} alt="" data-motion="fixed" />
+      </div>
+      <div class="jacket-slot" data-slot>
+        <img data-jacket src={jacketUrl(selected ? jacketFor(selected.id) : 'moon')} width="455" height="443" alt="" />
+      </div>
+    </div>
+
+    <article class="liner">
+      <h1 id="room-title">The listening room</h1>
+      <p class="liner-meta" data-meta>
+        {selected ? `${SHELF_TITLES[selected.type]} · No. ${pad(selected.rank)}` : SHELF_TITLES.tracks}
+      </p>
+      <p class="liner-title" data-title>{selected?.name ?? 'Choose a record'}</p>
+      <p class="liner-artist" data-artist>{selected?.artist ?? ''}</p>
+      <fieldset class="ranges" data-ranges>
+        <legend class="sr-only">Listening window</legend>
+        {
+          RANGES.map((r) => (
+            <button type="button" data-range={r} aria-pressed={r === DEFAULT_RANGE ? 'true' : 'false'}>
+              {RANGE_LABELS[r]}
+            </button>
+          ))
+        }
+      </fieldset>
+      <a class="liner-out" data-out target="_blank" rel="noopener" hidden={!selected?.url} href={selected?.url ?? undefined}>
+        Open in Spotify <span aria-hidden="true">↗</span>
+      </a>
+      <p class="liner-source" data-mode>{sourceNote}</p>
+    </article>
+  </section>
+
+  {
+    KINDS.map((kind) => (
+      <section class="rack" data-rack={kind} aria-labelledby={`rack-${kind}`}>
+        <h2 id={`rack-${kind}`}>{SHELF_TITLES[kind]}</h2>
+        <ol class="rail" data-rail aria-labelledby={`rack-${kind}`}>
+          {pages[kind].items.map((item) => (
+            <li>
+              <button type="button" class="record" data-id={item.id} data-type={item.type} aria-pressed={item.id === selected?.id ? 'true' : 'false'} aria-label={describe(item)}>
+                <span class="sleeve">
+                  <img src={jacketUrl(jacketFor(item.id))} width="467" height="467" alt="" loading="lazy" decoding="async" />
+                </span>
+                <span class="caption" aria-hidden="true">
+                  <span class="rank">{pad(item.rank)}</span> {item.name}
+                  {item.artist && <span class="by">{item.artist}</span>}
+                </span>
+              </button>
+            </li>
+          ))}
+          {pages[kind].next !== null && (
+            <li class="more-slot">
+              <button type="button" class="more" data-more={pages[kind].next}>
+                More {kind}
+              </button>
+            </li>
+          )}
+        </ol>
+        <div class="rack-nav">
+          <button type="button" data-step="-1" aria-label={`Previous ${SHELF_TITLES[kind].toLowerCase()}`} disabled>
+            <span aria-hidden="true">←</span>
+          </button>
+          <button type="button" data-step="1" aria-label={`Next ${SHELF_TITLES[kind].toLowerCase()}`}>
+            <span aria-hidden="true">→</span>
+          </button>
+        </div>
+        <p class="rack-status" data-status></p>
+      </section>
+    ))
+  }
+  <p class="sr-only" role="status" data-live></p>
+</div>
+
+<script>
+  import { initCabinet } from '../scripts/cabinet.ts';
+  const root = document.querySelector<HTMLElement>('[data-cabinet]');
+  if (root) initCabinet(root);
+</script>

@@ -1,35 +1,22 @@
 ---
 import Base from '../layouts/Base.astro';
-import Scene from '../components/Scene.astro';
-import { collection, specFor } from '../lib/site.ts';
+import Cabinet from '../components/Cabinet.astro';
+import { collection } from '../lib/site.ts';
 
-// Foundation only: prompt 03 ports the interactive cabinet (preview/cabinet.js)
-// and prompt 05 connects Spotify. Until then the shelves show example sleeves.
-const spec = specFor('/music');
+// The listening room. Until Spotify is connected (prompt 05) the shelves show
+// the labeled example collection.
 const visible = collection.music.publicVisible;
 ---
 
 <Base title="The listening room" surface="walnut" description="Joshua’s top tracks and artists, shelved as records.">
-  <Scene
-    spec={spec}
-    overrides={{
-      2: { label: { left: 0, top: -16, width: 40, height: 14 }, labelStyle: 'shelf' },
-      3: { label: { left: 0, top: -16, width: 40, height: 14 }, labelStyle: 'shelf' },
-    }}
-    labels={{ 0: 'Featured record' }}
-  >
-    <Fragment slot="g1">
-      <h1>The listening room</h1>
-      {
-        visible ? (
-          <p class="muted">Example collection. Spotify top tracks and artists appear here once connected.</p>
-        ) : (
-          <p class="muted">The listening room isn’t public yet.</p>
-        )
-      }
-      <p><span class="badge">6 months</span></p>
-    </Fragment>
-    <h2 slot="g2">Top tracks</h2>
-    <h2 slot="g3">Top artists</h2>
-  </Scene>
+  {
+    visible ? (
+      <Cabinet source="example" />
+    ) : (
+      <section class="reading">
+        <h1>The listening room</h1>
+        <p class="muted">The listening room isn’t public yet.</p>
+      </section>
+    )
+  }
 </Base>
