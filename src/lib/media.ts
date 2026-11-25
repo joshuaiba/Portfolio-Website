@@ -41,10 +41,11 @@ export interface ApprovedMediaRecord {
   poster?: string | null;
   captions?: string | null;
   transcript?: string | null;
-  /** Studio bookkeeping (ignored by pages). */
+  /** Studio bookkeeping (ignored by pages, never published). */
   collection?: string;
   entrySlug?: string;
   role?: string;
+  originalKey?: string;
 }
 
 export interface Clip {

@@ -15,7 +15,17 @@ const contacts = collection.about.publicContactLinks;
   <Scene spec={spec} overrides={overridesFor(spec.drawing)}>
     <Fragment slot="g0">
       <h1>{collection.about.name}</h1>
-      <p>Data science at UC Riverside.<br />Music, the coast, and things I build.</p>
+      {
+        collection.about.bio ? (
+          <p>{collection.about.bio}</p>
+        ) : (
+          <p>
+            Data science at UC Riverside.
+            <br />
+            Music, the coast, and things I build.
+          </p>
+        )
+      }
       {
         contacts.length > 0 && (
           <ul>

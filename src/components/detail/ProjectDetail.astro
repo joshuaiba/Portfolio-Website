@@ -10,15 +10,18 @@ import Scene from '../Scene.astro';
 import Clip from '../Clip.astro';
 import type { Entry, ProjectApproved } from '../../lib/content.ts';
 import type { RouteSpec } from '../../lib/routes.ts';
-import { detailPhotoResolver, media } from '../../lib/site.ts';
+import { site as defaultSite, type SiteContext } from '../../lib/site.ts';
 import { overridesFor } from '../../data/scene-overrides.ts';
 
 interface Props {
   project: Entry<ProjectApproved>;
   spec: RouteSpec;
   ownDrawing: boolean;
+  /** Studio preview passes the draft's bindings. */
+  site?: SiteContext;
 }
-const { project, spec, ownDrawing } = Astro.props;
+const { project, spec, ownDrawing, site = defaultSite } = Astro.props;
+const { detailPhotoResolver, media } = site;
 const a = project.approved;
 const photoFor = detailPhotoResolver(spec, [a.overview, ...a.details], ownDrawing);
 const groups = spec.groupsBackToFront;

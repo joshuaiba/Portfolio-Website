@@ -194,3 +194,92 @@ test('spotify: bad shelf requests are rejected before reaching Spotify', async (
   await assert.rejects(() => spotify.ownerShelf(deps, 'tracks', 'lifetime' as never, 0), (e: spotify.SpotifyError) => e.status === 400);
   await assert.rejects(() => spotify.ownerShelf(deps, 'tracks', 'short_term', -1), (e: spotify.SpotifyError) => e.status === 400);
 });
+
+// ---- Studio content ------------------------------------------------------
+
+import sharp from 'sharp';
+import { readFileSync } from 'node:fs';
+import { makePublicDerivative, UploadError } from '../src/server/images.ts';
+import * as content from '../src/server/content-store.ts';
+import type { RawCollection } from '../src/lib/content.ts';
+
+const seed = JSON.parse(readFileSync(new URL('../content/collection.json', import.meta.url), 'utf8')) as RawCollection;
+
+test('uploads: public derivative drops GPS / EXIF, keeps orientation, caps size', async () => {
+  const withGps = await sharp({ create: { width: 3000, height: 2000, channels: 3, background: '#336699' } })
+    .jpeg()
+    .withExif({ IFD0: { Make: 'Phone', Orientation: '6' }, IFD3: { GPSLatitudeRef: 'N', GPSLatitude: '33/1 36/1 0/1' } })
+    .toBuffer();
+  const before = await sharp(withGps).metadata();
+  assert.ok(before.exif, 'fixture carries EXIF');
+  const out = await makePublicDerivative(withGps, 'image/jpeg');
+  const after = await sharp(out.bytes).metadata();
+  assert.equal(after.format, 'webp');
+  assert.equal(after.exif, undefined);
+  assert.equal(after.xmp, undefined);
+  assert.equal(Math.max(out.width, out.height), 2400);
+  const rotated = await sharp({ create: { width: 300, height: 200, channels: 3, background: '#000' } }).jpeg().withMetadata({ orientation: 6 }).toBuffer();
+  const upright = await makePublicDerivative(rotated, 'image/jpeg');
+  assert.ok(upright.height > upright.width, 'EXIF orientation applied before metadata is dropped');
+  await assert.rejects(() => makePublicDerivative(Buffer.from('not an image'), 'image/jpeg'), UploadError);
+  await assert.rejects(() => makePublicDerivative(withGps, 'application/pdf'), UploadError);
+});
+
+test('content: drafts are versioned; a stale save is refused with the newer version', async () => {
+  const store = tempStore();
+  const d0 = await content.loadDraft(store, seed);
+  assert.equal(d0.version, 1);
+  const d1 = await content.saveEntry(store, 'trips', 'newport', { note: 'Golden hour under the pier.' }, d0.version);
+  assert.equal(d1.version, 2);
+  await assert.rejects(
+    () => content.saveEntry(store, 'trips', 'newport', { note: 'stale tab' }, d0.version),
+    (e: content.ConflictError) => e instanceof content.ConflictError && e.current.version === 2,
+  );
+  assert.equal((await content.loadDraft(store, seed)).value.trips[0].note, 'Golden hour under the pier.');
+});
+
+test('content: form validation gives actionable, per-field messages', () => {
+  const form = new FormData();
+  form.set('title', 'SeaState');
+  form.set('liveUrl', 'javascript:alert(1)');
+  form.set('evidence', 'Write-up | https://example.com/post\nbroken line');
+  form.set('overviewMediaId', 'not-mine');
+  try {
+    content.parseEntryForm('projects', form, new Set(['seastate-overview']));
+    assert.fail('should throw');
+  } catch (e) {
+    const fields = (e as content.ValidationError).fields;
+    assert.match(fields.liveUrl, /https/);
+    assert.match(fields.evidence, /Line 2/);
+    assert.match(fields.overviewMediaId, /Choose/);
+  }
+});
+
+test('content: publishing needs an approved, described hero; the projection hides everything else', async () => {
+  const store = tempStore();
+  let d = await content.loadDraft(store, seed);
+  d = await content.addMedia(store, { id: 'newport-cover', file: '/media/newport.webp', width: 1200, height: 900, alt: '', publicApproved: false });
+  d = await content.addMedia(store, { id: 'secret', file: '/media/secret.webp', width: 10, height: 10, alt: 'x', publicApproved: false });
+  d = await content.saveEntry(store, 'trips', 'newport', { coverMediaId: 'newport-cover', mediaIds: ['secret'] }, d.version);
+  await assert.rejects(() => content.publishEntry(store, 'trips', 'newport', d.version), /OK to show publicly/);
+  d = await content.saveMedia(store, 'newport-cover', { publicApproved: true }, d.version);
+  await assert.rejects(() => content.publishEntry(store, 'trips', 'newport', d.version), /alt text/);
+  d = await content.saveMedia(store, 'newport-cover', { alt: 'Under the Newport pier at sunset', originalKey: 'originals/x.enc' } as never, d.version);
+  d = await content.publishEntry(store, 'trips', 'newport', d.version);
+  const pub = (await content.loadPublished(store))!;
+  assert.deepEqual(pub.trips.map((t) => t.slug), ['newport']);
+  assert.deepEqual(pub.trips[0].mediaIds, [], 'unapproved photos are not public');
+  assert.deepEqual(pub.media.map((m) => m.id), ['newport-cover']);
+  assert.ok(!JSON.stringify(pub).includes('originals/'), 'private originals never reach the projection');
+  assert.equal(pub.events.length + pub.projects.length, 0);
+  d = await content.unpublishEntry(store, 'trips', 'newport', d.version);
+  assert.equal((await content.loadPublished(store))!.trips.length, 0);
+});
+
+test('content: a fifth trip can be added with a safe address', async () => {
+  const store = tempStore();
+  const d = await content.loadDraft(store, seed);
+  await assert.rejects(() => content.addTrip(store, 'Joshua Tree!', 'Joshua Tree', d.version), content.ValidationError);
+  const next = await content.addTrip(store, 'joshua-tree', 'Joshua Tree', d.version);
+  assert.ok(next.value.trips.some((t) => t.slug === 'joshua-tree' && t.visibility === 'draft'));
+});
