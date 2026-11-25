@@ -34,6 +34,8 @@ export interface RawTrip {
 export interface RawEvent {
   slug: string;
   title: string | null;
+  /** Printed under the name on the ticket, e.g. "Festival", "Concert". */
+  category?: string | null;
   date: string | null;
   venue: string | null;
   favoriteMoment: string | null;
@@ -86,6 +88,7 @@ export interface TripApproved {
 }
 
 export interface EventApproved {
+  category: string | null;
   date: string | null;
   venue: string | null;
   favoriteMoment: string | null;
@@ -202,6 +205,7 @@ export function loadCollection(raw: RawCollection, options: LoadOptions): Collec
     raw.events,
     (e) => e.title,
     (e) => ({
+      category: e.category ?? null,
       date: e.date,
       venue: e.venue,
       favoriteMoment: e.favoriteMoment,

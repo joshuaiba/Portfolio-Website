@@ -35,6 +35,27 @@ export interface ApprovedMediaRecord {
   publicApproved: boolean;
   focalX?: number;
   focalY?: number;
+  /** 'video' for clips; images omit it. */
+  type?: 'image' | 'video';
+  /** Clips: poster image file, WebVTT captions file and plain-text transcript. */
+  poster?: string | null;
+  captions?: string | null;
+  transcript?: string | null;
+  /** Studio bookkeeping (ignored by pages). */
+  collection?: string;
+  entrySlug?: string;
+  role?: string;
+}
+
+export interface Clip {
+  id: string;
+  src: string;
+  width: number;
+  height: number;
+  title: string;
+  poster: string | null;
+  captions: string | null;
+  transcript: string | null;
 }
 
 export type Mode = 'draft' | 'public';
@@ -68,9 +89,12 @@ export interface MediaAdapter {
   photo(id: string | null | undefined, standIn?: string | null): Media | null;
   isIllustration(key: string): boolean;
   has(key: string): boolean;
+  /** A video clip, or null — a missing clip removes the play affordance. */
+  clip(id: string | null | undefined): Clip | null;
 }
 
 export function assetUrl(file: string): string {
+  if (/^https:\/\//.test(file)) return file; // uploaded media (Vercel Blob)
   return '/' + file.replace(/^\/+/, '');
 }
 
@@ -118,9 +142,23 @@ export function createMediaAdapter(options: {
     prop: fromCatalog,
     has: (key) => key in catalog,
     isIllustration: (key) => (catalog[key] ? isIllustrationEntry(catalog[key]) : false),
+    clip(id) {
+      const r = id ? approved.get(id) : undefined;
+      if (!r || r.type !== 'video' || !(mode === 'draft' || r.publicApproved)) return null;
+      return {
+        id: r.id,
+        src: assetUrl(r.file),
+        width: r.width,
+        height: r.height,
+        title: r.caption ?? r.alt,
+        poster: r.poster ? assetUrl(r.poster) : null,
+        captions: r.captions ? assetUrl(r.captions) : null,
+        transcript: r.transcript ?? null,
+      };
+    },
     photo(id, standIn) {
       const record = id ? approved.get(id) : undefined;
-      if (record && (mode === 'draft' || record.publicApproved)) {
+      if (record && record.type !== 'video' && (mode === 'draft' || record.publicApproved)) {
         return {
           id: record.id,
           src: assetUrl(record.file),

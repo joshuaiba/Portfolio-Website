@@ -2,18 +2,29 @@
 import Base from '../../layouts/Base.astro';
 import Scene from '../../components/Scene.astro';
 import { collection, siteMap, specFor } from '../../lib/site.ts';
+import { overridesFor } from '../../data/scene-overrides.ts';
 
+// After hours (design/screens/03-live.jpg; phone: right view of 13-mobilea).
+// Each print and its souvenir stub form one link to the memory.
 const spec = specFor('/live');
-const events = Object.fromEntries(collection.events.map((e) => [e.path, e]));
-const titleFor = (action: string | undefined) => (action && events[action]?.title) || null;
-const [first, second] = spec.groupsBackToFront.map((g) => titleFor(g.action));
+const byPath = Object.fromEntries(collection.events.map((e) => [e.path, e]));
+const tickets = spec.groupsBackToFront.map((g) => (g.action ? byPath[g.action] : undefined));
 ---
 
-<Base title="After hours" description="Two live memories: Camp Flog Gnaw and Daniel Caesar.">
-  <Scene spec={spec}>
-    <h1 slot="before" class="stage-extra page-title" style="left:4%;top:9%;width:40%;height:10%">After hours</h1>
-    <Fragment slot="g0"><span class="kicker">{first ?? 'Coming soon'}</span></Fragment>
-    <Fragment slot="g1"><span class="kicker">{second ?? 'Coming soon'}</span></Fragment>
+<Base title="After hours" description="Live memories: Camp Flog Gnaw and Daniel Caesar." mobileSurface="paper">
+  <Scene spec={spec} overrides={overridesFor(spec.drawing)}>
+    <h1 slot="before" class="stage-extra title-tag" style="left:2.6%;top:9.5%;width:23.5%;height:13%">After hours</h1>
+    {
+      tickets.map((event, i) => (
+        <Fragment slot={`g${i}`}>
+          <span class="title">{event?.title ?? 'Coming soon'}</span>
+          {event?.approved.category && <span class="category">{event.approved.category}</span>}
+          <span class="stub" aria-hidden="true">
+            <span class="barcode" />
+          </span>
+        </Fragment>
+      ))
+    }
   </Scene>
   {
     collection.events.length === 0 && (
@@ -22,9 +33,4 @@ const [first, second] = spec.groupsBackToFront.map((g) => titleFor(g.action));
       </section>
     )
   }
-  <nav class="reading crumbs" aria-label="Shows">
-    <ul>
-      {siteMap.children('/live').map((d) => <li><a href={d.path}>{d.label}</a></li>)}
-    </ul>
-  </nav>
 </Base>

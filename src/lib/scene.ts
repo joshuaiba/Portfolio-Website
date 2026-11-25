@@ -435,7 +435,7 @@ export function layoutGroup(group: RouteGroup, index: number, ctx: LayoutContext
       case 'print': {
         const ticket = find((l) => l.key.startsWith('ticket-'));
         const frame = frameTargets[0];
-        if (ticket) label = { box: inside(ticket, 0.06, 0.12, 0.72, 0.76), style: 'ticket' };
+        if (ticket) label = { box: inside(ticket, 0.06, 0.12, 0.66, 0.76), style: 'ticket' };
         else if (frame) label = { box: inside(frame, 0.5, 0.83, 0.46, 0.14), style: 'script' };
         break;
       }

@@ -61,6 +61,7 @@
     {
       "slug": "camp-flog-gnaw",
       "title": "Camp Flog Gnaw",
+      "category": "Festival",
       "date": null,
       "venue": null,
       "favoriteMoment": null,
@@ -72,6 +73,7 @@
     {
       "slug": "daniel-caesar",
       "title": "Daniel Caesar",
+      "category": "Concert",
       "date": null,
       "venue": null,
       "favoriteMoment": null,

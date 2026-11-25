@@ -257,3 +257,105 @@ button.layer[data-tab] .hit {
     order: 4;
   }
 }
+
+/* ---- Torn paper title and caption tags (live, workshop) ---- */
+.title-tag {
+  display: grid;
+  place-items: center;
+  margin: 0;
+  color: var(--ink);
+  font: italic 500 clamp(1.8rem, calc(var(--frame-w) * 0.036), 3.8rem) / 1 var(--serif);
+  background: url('/assets/props/liner-note.webp') center / 100% 100% no-repeat;
+  filter: drop-shadow(2px 5px 3px #140c0566);
+  transform: rotate(-6deg);
+}
+
+.caption-tape {
+  display: grid;
+  place-items: center;
+  margin: 0;
+  z-index: 41;
+  color: var(--ink);
+  font: 500 clamp(1rem, calc(var(--frame-w) * 0.02), 2rem) / 1 var(--script);
+  background: url('/assets/props/tape.webp') center / 100% 100% no-repeat;
+  transform: rotate(-4deg);
+}
+
+.obj[data-recipe='print'] .label--ticket .title {
+  font-size: clamp(1.2rem, 7.4cqi, 3.6rem);
+  white-space: nowrap;
+}
+
+.label--ticket .category {
+  font: 500 clamp(0.6rem, 2.6cqi, 1rem) / 1.2 var(--serif);
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  text-align: center;
+  margin-top: 0.3em;
+}
+
+.back-link {
+  margin: 0 0 0.2em;
+  font: italic 400 clamp(1rem, 1.8cqi, 1.5rem) / 1.2 var(--serif);
+}
+
+.back-link a {
+  text-decoration: none;
+}
+
+.back-link a:hover,
+.back-link a:focus-visible {
+  text-decoration: underline;
+}
+
+.lightbox-archive {
+  margin-right: auto;
+  align-self: center;
+  font: italic 400 1rem / 1.2 var(--serif);
+}
+
+/* ---- Clips ---- */
+.clip {
+  margin: 0 0 1.5em;
+}
+
+.clip video {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 70vh;
+  background: #111;
+}
+
+.clip figcaption {
+  margin-top: 0.5em;
+  font-style: italic;
+}
+
+.clip details {
+  margin-top: 0.5em;
+  font-style: normal;
+}
+
+@media (max-width: 767.98px) {
+  body[data-mobile-surface='paper'] {
+    background: var(--cream) url('/assets/surfaces/paper.webp') center / 700px;
+  }
+
+  body[data-mobile-surface='paper'] .title-tag {
+    width: auto !important;
+    height: auto !important;
+    padding: 0;
+    font-size: 3rem;
+    background: none;
+    filter: none;
+    transform: none;
+  }
+
+  .caption-tape {
+    width: min(60%, 220px) !important;
+    height: 46px !important;
+    align-self: center;
+    font-size: 1.3rem;
+  }
+}
