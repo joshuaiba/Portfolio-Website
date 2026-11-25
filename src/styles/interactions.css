@@ -154,8 +154,7 @@ button.layer[data-mirror='true'] .hit {
   color: var(--ink);
   font: italic 400 clamp(1.05rem, calc(var(--frame-w) * 0.017), 1.7rem) / 1 var(--serif);
   text-decoration: none;
-  background: url('/assets/props/liner-note.webp') center / 100% 100% no-repeat;
-  filter: drop-shadow(2px 5px 3px #140c0566);
+  --paper: url('/assets/props/liner-note.webp');
   transition: transform var(--lift-time, 180ms) var(--paper-ease, ease-out);
 }
 
@@ -294,8 +293,7 @@ button.layer[data-mirror='true'] .hit {
   margin: 0;
   color: var(--ink);
   font: italic 500 clamp(1.8rem, calc(var(--frame-w) * 0.036), 3.8rem) / 1 var(--serif);
-  background: url('/assets/props/liner-note.webp') center / 100% 100% no-repeat;
-  filter: drop-shadow(2px 5px 3px #140c0566);
+  --paper: url('/assets/props/liner-note.webp');
   transform: rotate(-6deg);
 }
 
@@ -306,7 +304,7 @@ button.layer[data-mirror='true'] .hit {
   z-index: 41;
   color: var(--ink);
   font: 500 clamp(1rem, calc(var(--frame-w) * 0.02), 2rem) / 1 var(--script);
-  background: url('/assets/props/tape.webp') center / 100% 100% no-repeat;
+  --paper: url('/assets/props/tape.webp');
   transform: rotate(-4deg);
 }
 
@@ -376,8 +374,7 @@ button.layer[data-mirror='true'] .hit {
     height: auto !important;
     padding: 0;
     font-size: 3rem;
-    background: none;
-    filter: none;
+    --paper: none;
     transform: none;
   }
 
@@ -439,4 +436,27 @@ button.layer[data-tab]:focus-visible .tab-label {
   outline: 2px solid var(--focus);
   outline-offset: 3px;
   border-radius: 4px;
+}
+
+/* Torn paper tags and tape labels: the paper and its shadow are drawn on a
+   layer behind the text. Live text never sits inside a filtered box, which
+   some browsers fail to paint. Set --paper to the artwork to use. */
+.title-tag,
+.paper-tag,
+.caption-tape,
+.live-next {
+  isolation: isolate;
+}
+
+.title-tag::after,
+.paper-tag::after,
+.caption-tape::after,
+.live-next::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--paper, none) center / 100% 100% no-repeat;
+  filter: drop-shadow(2px 5px 3px #140c0566);
 }
