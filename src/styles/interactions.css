@@ -326,6 +326,13 @@
 }
 
 /* ---- Project case files ---- */
+/* The way back sits clear of the folder's tab, not on its edge. */
+@media (min-width: 768px) {
+  .obj[data-recipe='case'] .back-link {
+    margin-top: 2.4cqi;
+  }
+}
+
 .case-title {
   font-size: clamp(2.2rem, 6cqi, 5rem) !important;
   font-style: italic;
