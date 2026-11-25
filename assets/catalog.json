@@ -330,8 +330,8 @@
   "board": {
     "file": "assets/surfaces/board.webp",
     "size": [
-      1234,
-      1234
+      2048,
+      2048
     ],
     "alpha": false
   },
@@ -509,5 +509,147 @@
     ],
     "alpha": false,
     "usage": "Illustrative development media; replace with an approved personal photo or product capture."
+  },
+  "folder-tab-left-manila": {
+    "file": "assets/props/folder-tab-left-manila.webp",
+    "size": [
+      1600,
+      1150
+    ],
+    "alpha": true,
+    "labelPx": [
+      146,
+      66,
+      366,
+      59
+    ]
+  },
+  "folder-tab-left-manila-peek": {
+    "file": "assets/props/folder-tab-left-manila-peek.webp",
+    "size": [
+      1600,
+      1150
+    ],
+    "alpha": true,
+    "labelPx": [
+      146,
+      66,
+      366,
+      59
+    ]
+  },
+  "folder-tab-left-kraft": {
+    "file": "assets/props/folder-tab-left-kraft.webp",
+    "size": [
+      1600,
+      1150
+    ],
+    "alpha": true,
+    "labelPx": [
+      146,
+      66,
+      366,
+      59
+    ]
+  },
+  "folder-tab-center-manila": {
+    "file": "assets/props/folder-tab-center-manila.webp",
+    "size": [
+      1600,
+      1150
+    ],
+    "alpha": true,
+    "labelPx": [
+      616,
+      66,
+      366,
+      59
+    ]
+  },
+  "folder-tab-center-manila-peek": {
+    "file": "assets/props/folder-tab-center-manila-peek.webp",
+    "size": [
+      1600,
+      1150
+    ],
+    "alpha": true,
+    "labelPx": [
+      616,
+      66,
+      366,
+      59
+    ]
+  },
+  "folder-tab-center-kraft": {
+    "file": "assets/props/folder-tab-center-kraft.webp",
+    "size": [
+      1600,
+      1150
+    ],
+    "alpha": true,
+    "labelPx": [
+      616,
+      66,
+      366,
+      59
+    ]
+  },
+  "folder-tab-right-manila": {
+    "file": "assets/props/folder-tab-right-manila.webp",
+    "size": [
+      1600,
+      1150
+    ],
+    "alpha": true,
+    "labelPx": [
+      1086,
+      66,
+      366,
+      59
+    ]
+  },
+  "folder-tab-right-manila-peek": {
+    "file": "assets/props/folder-tab-right-manila-peek.webp",
+    "size": [
+      1600,
+      1150
+    ],
+    "alpha": true,
+    "labelPx": [
+      1086,
+      66,
+      366,
+      59
+    ]
+  },
+  "folder-tab-right-kraft": {
+    "file": "assets/props/folder-tab-right-kraft.webp",
+    "size": [
+      1600,
+      1150
+    ],
+    "alpha": true,
+    "labelPx": [
+      1086,
+      66,
+      366,
+      59
+    ]
+  },
+  "header-paper": {
+    "file": "assets/surfaces/header-paper.webp",
+    "size": [
+      2048,
+      160
+    ],
+    "alpha": false
+  },
+  "footer-torn": {
+    "file": "assets/surfaces/footer-torn.webp",
+    "size": [
+      2048,
+      240
+    ],
+    "alpha": true
   }
 }
