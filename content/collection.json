@@ -86,11 +86,16 @@
       "detailMediaIds": [],
       "demoId": null,
       "liveUrl": null,
-      "repoUrl": null,
+      "repoUrl": "https://github.com/kevinjylin/spyglass",
       "role": null,
       "visibility": "draft",
       "stack": [],
-      "evidence": []
+      "evidence": [
+        {
+          "label": "Devpost",
+          "url": "https://devpost.com/software/spyglass"
+        }
+      ]
     },
     {
       "slug": "yardsale",
@@ -100,21 +105,26 @@
       "detailMediaIds": [],
       "demoId": null,
       "liveUrl": null,
-      "repoUrl": null,
+      "repoUrl": "https://github.com/kevinjylin/Yardsale",
       "role": null,
       "visibility": "draft",
       "stack": [],
-      "evidence": []
+      "evidence": [
+        {
+          "label": "Cal Hacks 13 on Devpost",
+          "url": "https://devpost.com/software/yardsale"
+        }
+      ]
     },
     {
       "slug": "flock",
       "title": "Flock",
-      "summary": null,
+      "summary": "Following the money on the frontier of autonomy, from solicitation to production contract.",
       "overviewMediaId": null,
       "detailMediaIds": [],
       "demoId": null,
-      "liveUrl": null,
-      "repoUrl": null,
+      "liveUrl": "https://flock-lemon-ten.vercel.app",
+      "repoUrl": "https://github.com/joshuaiba/flock",
       "role": null,
       "visibility": "draft",
       "stack": [],
@@ -128,7 +138,7 @@
       "detailMediaIds": [],
       "demoId": null,
       "liveUrl": null,
-      "repoUrl": null,
+      "repoUrl": "https://github.com/joshuaiba/Second-Grader",
       "role": null,
       "visibility": "draft",
       "stack": [],
@@ -141,8 +151,8 @@
       "overviewMediaId": null,
       "detailMediaIds": [],
       "demoId": null,
-      "liveUrl": null,
-      "repoUrl": null,
+      "liveUrl": "https://highlanderhub.app",
+      "repoUrl": "https://github.com/Highlander-Builders-Initiative/HighlanderHub",
       "role": null,
       "visibility": "draft",
       "stack": [],
@@ -170,8 +180,8 @@
       "trip": "lake-tahoe"
     },
     {
-      "slug": "japan",
-      "name": "Japan",
+      "slug": "tokyo",
+      "name": "Tokyo",
       "country": "Japan",
       "lat": 35.6762,
       "lng": 139.6503,
@@ -195,6 +205,189 @@
       "lng": -122.4194,
       "featured": true,
       "trip": "san-francisco"
+    },
+    {
+      "slug": "kyoto",
+      "name": "Kyoto",
+      "country": "Japan",
+      "lat": 35.0116,
+      "lng": 135.7681,
+      "featured": false,
+      "trip": "japan"
+    },
+    {
+      "slug": "osaka",
+      "name": "Osaka",
+      "country": "Japan",
+      "lat": 34.6937,
+      "lng": 135.5023,
+      "featured": false,
+      "trip": "japan"
+    },
+    {
+      "slug": "amalfi-coast",
+      "name": "Amalfi Coast",
+      "country": "Italy",
+      "lat": 40.634,
+      "lng": 14.6027,
+      "featured": false,
+      "trip": null
+    },
+    {
+      "slug": "vatican-city",
+      "name": "Vatican City",
+      "country": "Vatican City",
+      "lat": 41.9029,
+      "lng": 12.4534,
+      "featured": false,
+      "trip": null
+    },
+    {
+      "slug": "san-marino",
+      "name": "San Marino",
+      "country": "San Marino",
+      "lat": 43.9424,
+      "lng": 12.4578,
+      "featured": false,
+      "trip": null
+    },
+    {
+      "slug": "paris",
+      "name": "Paris",
+      "country": "France",
+      "lat": 48.8566,
+      "lng": 2.3522,
+      "featured": false,
+      "trip": null
+    },
+    {
+      "slug": "greece",
+      "name": "Greece",
+      "country": "Greece",
+      "lat": 37.9838,
+      "lng": 23.7275,
+      "featured": false,
+      "trip": null,
+      "note": "Pinned at Athens"
+    },
+    {
+      "slug": "seoul",
+      "name": "Seoul",
+      "country": "South Korea",
+      "lat": 37.5665,
+      "lng": 126.978,
+      "featured": false,
+      "trip": null
+    },
+    {
+      "slug": "mexico-city",
+      "name": "Mexico City",
+      "country": "Mexico",
+      "lat": 19.4326,
+      "lng": -99.1332,
+      "featured": false,
+      "trip": null
+    },
+    {
+      "slug": "cozumel",
+      "name": "Cozumel",
+      "country": "Mexico",
+      "lat": 20.423,
+      "lng": -86.9223,
+      "featured": false,
+      "trip": null
+    },
+    {
+      "slug": "caribbean",
+      "name": "Caribbean islands",
+      "country": "Caribbean",
+      "lat": 18.0,
+      "lng": -66.0,
+      "featured": false,
+      "trip": null,
+      "note": "One pin for the islands"
+    },
+    {
+      "slug": "toronto",
+      "name": "Toronto",
+      "country": "Canada",
+      "lat": 43.6532,
+      "lng": -79.3832,
+      "featured": false,
+      "trip": null
+    },
+    {
+      "slug": "vancouver",
+      "name": "Vancouver",
+      "country": "Canada",
+      "lat": 49.2827,
+      "lng": -123.1207,
+      "featured": false,
+      "trip": null
+    },
+    {
+      "slug": "maui",
+      "name": "Maui",
+      "country": "United States",
+      "lat": 20.7984,
+      "lng": -156.3319,
+      "featured": false,
+      "trip": null
+    },
+    {
+      "slug": "oahu",
+      "name": "Oʻahu",
+      "country": "United States",
+      "lat": 21.4389,
+      "lng": -158.0001,
+      "featured": false,
+      "trip": null
+    },
+    {
+      "slug": "hawaii-island",
+      "name": "Hawaiʻi Island",
+      "country": "United States",
+      "lat": 19.5429,
+      "lng": -155.6659,
+      "featured": false,
+      "trip": null
+    },
+    {
+      "slug": "kauai",
+      "name": "Kauaʻi",
+      "country": "United States",
+      "lat": 22.0964,
+      "lng": -159.5261,
+      "featured": false,
+      "trip": null
+    },
+    {
+      "slug": "florida",
+      "name": "Florida",
+      "country": "United States",
+      "lat": 27.9944,
+      "lng": -81.7603,
+      "featured": false,
+      "trip": null,
+      "note": "All over"
+    },
+    {
+      "slug": "mammoth",
+      "name": "Mammoth",
+      "country": "United States",
+      "lat": 37.6485,
+      "lng": -118.9721,
+      "featured": false,
+      "trip": null
+    },
+    {
+      "slug": "northstar",
+      "name": "Northstar",
+      "country": "United States",
+      "lat": 39.2746,
+      "lng": -120.121,
+      "featured": false,
+      "trip": null
     }
   ]
 }
