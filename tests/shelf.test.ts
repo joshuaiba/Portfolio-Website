@@ -1,0 +1,58 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import {
+  EXAMPLE_TOTAL,
+  JACKETS,
+  RANGES,
+  appendPage,
+  describe,
+  examplePage,
+  isRange,
+  jacketFor,
+  type ShelfItem,
+} from '../src/lib/shelf.ts';
+
+test('jackets are chosen deterministically by item id', () => {
+  assert.equal(jacketFor('4uLU6hMCjMI75M1A2tKUQC'), jacketFor('4uLU6hMCjMI75M1A2tKUQC'));
+  const used = new Set(Array.from({ length: 200 }, (_, i) => jacketFor(`id-${i}`)));
+  assert.equal(used.size, JACKETS.length, 'every original jacket is reachable');
+  for (const j of JACKETS) {
+    const sleeve = JSON.parse(readFileSync(new URL('../assets/catalog.json', import.meta.url), 'utf8'))[`jacket-${j}`];
+    assert.ok(sleeve, `jacket-${j} exists in the catalog`);
+  }
+});
+
+test('example pages keep rank order, page with next offsets and end with null', () => {
+  for (const range of RANGES) {
+    let items: ShelfItem[] = [];
+    let next: number | null = 0;
+    let pages = 0;
+    while (next !== null) {
+      const page = examplePage('tracks', range, next);
+      assert.equal(page.source, 'example');
+      items = appendPage(items, page);
+      next = page.next;
+      pages++;
+    }
+    assert.equal(items.length, EXAMPLE_TOTAL);
+    assert.deepEqual(items.map((i) => i.rank), Array.from({ length: EXAMPLE_TOTAL }, (_, i) => i + 1));
+    assert.ok(pages > 1, 'more than one page, so continuation is exercised');
+    assert.ok(items.every((i) => i.url === null && i.imageURL === null), 'examples never pose as Spotify items');
+  }
+  assert.notEqual(examplePage('tracks', 'short_term').items[0].id, examplePage('tracks', 'long_term').items[0].id);
+  assert.notEqual(examplePage('tracks', 'medium_term').items[0].id, examplePage('artists', 'medium_term').items[0].id);
+});
+
+test('appending pages preserves provider order and drops repeats', () => {
+  const a = (id: string, rank: number): ShelfItem => ({ id, type: 'artists', name: id, artist: '', rank, imageURL: null, url: null });
+  const merged = appendPage([a('x', 1), a('y', 2)], { items: [a('y', 3), a('z', 4), a('z', 5)] });
+  assert.deepEqual(merged.map((i) => i.id), ['x', 'y', 'z']);
+});
+
+test('ranges and descriptions', () => {
+  assert.ok(isRange('medium_term') && !isRange('lifetime') && !isRange(null));
+  const t = examplePage('tracks', 'medium_term').items[2];
+  assert.match(describe(t), /^Track 3, .+ by Example artist \d\d$/);
+  assert.match(describe(examplePage('artists', 'medium_term').items[0]), /^Artist 1, Studio artist \d\d$/);
+});
