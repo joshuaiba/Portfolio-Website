@@ -7,9 +7,20 @@
   },
   "trips": [
     {
-      "slug": "newport",
-      "name": "Newport",
-      "region": "Coast",
+      "slug": "lake-tahoe",
+      "name": "Lake Tahoe",
+      "region": "California",
+      "date": "Winter and summer",
+      "note": null,
+      "coverMediaId": null,
+      "mediaIds": [],
+      "clipId": null,
+      "visibility": "draft"
+    },
+    {
+      "slug": "japan",
+      "name": "Japan",
+      "region": "Abroad",
       "date": null,
       "note": null,
       "coverMediaId": null,
@@ -18,9 +29,9 @@
       "visibility": "draft"
     },
     {
-      "slug": "huntington",
-      "name": "Huntington",
-      "region": "Coast",
+      "slug": "rome",
+      "name": "Rome",
+      "region": "Abroad",
       "date": null,
       "note": null,
       "coverMediaId": null,
@@ -29,31 +40,9 @@
       "visibility": "draft"
     },
     {
-      "slug": "seal-beach",
-      "name": "Seal Beach",
-      "region": "Coast",
-      "date": null,
-      "note": null,
-      "coverMediaId": null,
-      "mediaIds": [],
-      "clipId": null,
-      "visibility": "draft"
-    },
-    {
-      "slug": "big-bear",
-      "name": "Big Bear",
-      "region": "Mountains",
-      "date": null,
-      "note": null,
-      "coverMediaId": null,
-      "mediaIds": [],
-      "clipId": null,
-      "visibility": "draft"
-    },
-    {
-      "slug": "trip-five",
-      "name": null,
-      "region": null,
+      "slug": "san-francisco",
+      "name": "San Francisco",
+      "region": "California",
       "date": null,
       "note": null,
       "coverMediaId": null,

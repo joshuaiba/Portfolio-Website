@@ -229,10 +229,10 @@ test('content: drafts are versioned; a stale save is refused with the newer vers
   const store = tempStore();
   const d0 = await content.loadDraft(store, seed);
   assert.equal(d0.version, 1);
-  const d1 = await content.saveEntry(store, 'trips', 'newport', { note: 'Golden hour under the pier.' }, d0.version);
+  const d1 = await content.saveEntry(store, 'trips', 'lake-tahoe', { note: 'Golden hour under the pier.' }, d0.version);
   assert.equal(d1.version, 2);
   await assert.rejects(
-    () => content.saveEntry(store, 'trips', 'newport', { note: 'stale tab' }, d0.version),
+    () => content.saveEntry(store, 'trips', 'lake-tahoe', { note: 'stale tab' }, d0.version),
     (e: content.ConflictError) => e instanceof content.ConflictError && e.current.version === 2,
   );
   assert.equal((await content.loadDraft(store, seed)).value.trips[0].note, 'Golden hour under the pier.');
@@ -260,19 +260,19 @@ test('content: publishing needs an approved, described hero; the projection hide
   let d = await content.loadDraft(store, seed);
   d = await content.addMedia(store, { id: 'newport-cover', file: '/media/newport.webp', width: 1200, height: 900, alt: '', publicApproved: false });
   d = await content.addMedia(store, { id: 'secret', file: '/media/secret.webp', width: 10, height: 10, alt: 'x', publicApproved: false });
-  d = await content.saveEntry(store, 'trips', 'newport', { coverMediaId: 'newport-cover', mediaIds: ['secret'] }, d.version);
-  await assert.rejects(() => content.publishEntry(store, 'trips', 'newport', d.version), /OK to show publicly/);
+  d = await content.saveEntry(store, 'trips', 'lake-tahoe', { coverMediaId: 'newport-cover', mediaIds: ['secret'] }, d.version);
+  await assert.rejects(() => content.publishEntry(store, 'trips', 'lake-tahoe', d.version), /OK to show publicly/);
   d = await content.saveMedia(store, 'newport-cover', { publicApproved: true }, d.version);
-  await assert.rejects(() => content.publishEntry(store, 'trips', 'newport', d.version), /alt text/);
+  await assert.rejects(() => content.publishEntry(store, 'trips', 'lake-tahoe', d.version), /alt text/);
   d = await content.saveMedia(store, 'newport-cover', { alt: 'Under the Newport pier at sunset', originalKey: 'originals/x.enc' } as never, d.version);
-  d = await content.publishEntry(store, 'trips', 'newport', d.version);
+  d = await content.publishEntry(store, 'trips', 'lake-tahoe', d.version);
   const pub = (await content.loadPublished(store))!;
-  assert.deepEqual(pub.trips.map((t) => t.slug), ['newport']);
+  assert.deepEqual(pub.trips.map((t) => t.slug), ['lake-tahoe']);
   assert.deepEqual(pub.trips[0].mediaIds, [], 'unapproved photos are not public');
   assert.deepEqual(pub.media.map((m) => m.id), ['newport-cover']);
   assert.ok(!JSON.stringify(pub).includes('originals/'), 'private originals never reach the projection');
   assert.equal(pub.events.length + pub.projects.length, 0);
-  d = await content.unpublishEntry(store, 'trips', 'newport', d.version);
+  d = await content.unpublishEntry(store, 'trips', 'lake-tahoe', d.version);
   assert.equal((await content.loadPublished(store))!.trips.length, 0);
 });
 

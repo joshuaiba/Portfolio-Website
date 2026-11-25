@@ -1,19 +1,18 @@
 /**
  * The photo roll: every photograph on the site, once, in reading order
- * (live memories, then trips), tagged for the All / Live / Coast / Trips
- * filters. Each item keeps the single media ID it has everywhere else.
+ * (live memories, then trips), tagged for the filters: All, Live, Trips and
+ * one per trip region (e.g. California, Abroad). Each item keeps the single
+ * media ID it has everywhere else.
  */
 
 import type { Collection, Entry, EventApproved, TripApproved } from './content.ts';
 import type { Media } from './media.ts';
 
-export type Filter = 'all' | 'live' | 'coast' | 'trips';
-export const FILTERS: { id: Filter; label: string }[] = [
-  { id: 'all', label: 'All' },
-  { id: 'live', label: 'Live' },
-  { id: 'coast', label: 'Coast' },
-  { id: 'trips', label: 'Trips' },
-];
+export type Filter = string;
+export interface FilterOption {
+  id: Filter;
+  label: string;
+}
 
 export interface RollItem {
   media: Media;
@@ -23,7 +22,23 @@ export interface RollItem {
   tags: Filter[];
 }
 
-export const isFilter = (v: unknown): v is Filter => FILTERS.some((f) => f.id === v);
+export const slugify = (s: string) =>
+  s
+    .toLowerCase()
+    .normalize('NFKD')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+
+/** All, Live, Trips, then each trip region in collection order. */
+export function filtersFor(collection: Pick<Collection, 'trips'>): FilterOption[] {
+  const regions = [...new Set(collection.trips.map((t) => t.approved.region).filter((r): r is string => Boolean(r)))];
+  return [
+    { id: 'all', label: 'All' },
+    { id: 'live', label: 'Live' },
+    { id: 'trips', label: 'Trips' },
+    ...regions.map((r) => ({ id: slugify(r), label: r })).filter((f) => !['all', 'live', 'trips'].includes(f.id)),
+  ];
+}
 
 function photosOf(entry: Entry<TripApproved | EventApproved>): Media[] {
   const a = entry.approved;
@@ -42,7 +57,7 @@ export function photoRoll(collection: Pick<Collection, 'events' | 'trips'>): Rol
     }
   };
   for (const e of collection.events) push(e, ['live']);
-  for (const t of collection.trips) push(t, t.approved.region?.toLowerCase() === 'coast' ? ['trips', 'coast'] : ['trips']);
+  for (const t of collection.trips) push(t, t.approved.region ? ['trips', slugify(t.approved.region)] : ['trips']);
   return out;
 }
 

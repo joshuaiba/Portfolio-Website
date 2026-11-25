@@ -1,21 +1,30 @@
 ---
 import Base from '../layouts/Base.astro';
 import Scene from '../components/Scene.astro';
-import { collection, siteMap, specFor } from '../lib/site.ts';
+import { collection, photoFor, specFor } from '../lib/site.ts';
 import { overridesFor } from '../data/scene-overrides.ts';
 
 // The board (design/screens/01-board.jpg). Each souvenir is one link:
-// Newport print → its field note, ticket → After hours, sleeve → Music,
+// lead print → the first trip's page, ticket → After hours, sleeve → Music,
 // passport → Field trips, floppy → Projects, photo strip → Photos.
 const spec = specFor('/');
-const lead = collection.trips.find((t) => t.slug === 'newport') ?? collection.trips[0];
+const lead = collection.trips[0];
 const flog = collection.events.find((e) => e.slug === 'camp-flog-gnaw');
-const leadHref = siteMap.resolve('/field-trips/newport');
-const leadLabel = leadHref === '/field-trips/newport' ? (lead?.title ?? 'Newport') : 'Field trips';
+const leadHref = lead?.path ?? '/field-trips';
+const leadLabel = lead?.title ?? 'Field trips';
+// The lead print shows the lead trip's own cover (an empty print until there
+// is one), never another place's sample photo.
+const boardPhotoFor = (key: string) => (key === 'newport-pier' ? (lead?.approved.cover ?? null) : photoFor(key));
 ---
 
 <Base title="The board" description="Joshua Bumatay’s board: records, field trips, live shows, photographs and projects.">
-  <Scene spec={spec} overrides={overridesFor(spec.drawing)} labels={{ 0: leadLabel, 2: 'The listening room', 5: 'Photo roll' }}>
+  <Scene
+    spec={spec}
+    photoFor={boardPhotoFor}
+    hrefs={{ 0: leadHref }}
+    overrides={overridesFor(spec.drawing)}
+    labels={{ 0: leadLabel, 2: 'The listening room', 5: 'Photo roll' }}
+  >
     <h1 slot="before" class="stage-extra title-tape" style="left:2.4%;top:8.2%;width:15%;height:11.6%">On my board</h1>
     <Fragment slot="g1">
       {flog && <span class="kicker" aria-hidden="true">{flog.title}</span>}

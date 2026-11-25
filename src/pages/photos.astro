@@ -2,15 +2,16 @@
 /**
  * Photo roll (design/screens/10-photos.jpg; phone: right view of 14-mobileb).
  * A contact sheet of every photograph in reading order. Filters and the open
- * frame live in the URL (?filter=coast&photo=<id>), so links, reloads and the
+ * frame live in the URL (?filter=abroad&photo=<id>), so links, reloads and the
  * Back button all work. Each exposure is a button with a meaningful name.
  */
 import Base from '../layouts/Base.astro';
 import '../styles/roll.css';
 import { collection } from '../lib/site.ts';
-import { FILTERS, photoRoll } from '../lib/photos.ts';
+import { filtersFor, photoRoll } from '../lib/photos.ts';
 
 const roll = photoRoll(collection);
+const FILTERS = filtersFor(collection);
 const items = roll.map((r) => ({
   id: r.media.id,
   src: r.media.src,
@@ -24,7 +25,7 @@ const items = roll.map((r) => ({
 const pad = (n: number) => String(n).padStart(2, '0');
 ---
 
-<Base title="Photo roll" description="A contact sheet of Joshua’s photographs: live shows, the coast and trips." mobileSurface="paper">
+<Base title="Photo roll" description="A contact sheet of Joshua’s photographs: live shows and trips." mobileSurface="paper">
   <section class="roll" aria-labelledby="roll-title" data-roll>
     <header class="roll-head">
       <h1 id="roll-title">Photo roll</h1>

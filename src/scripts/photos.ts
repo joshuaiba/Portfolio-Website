@@ -1,6 +1,6 @@
 /** Photo roll filters with URL persistence and native Back navigation. */
 
-import { isFilter, type Filter } from '../lib/photos.ts';
+type Filter = string;
 
 interface Item {
   id: string;
@@ -15,9 +15,10 @@ export function initPhotoRoll() {
   const empty = roll.querySelector<HTMLElement>('[data-roll-empty]')!;
   const all: Item[] = JSON.parse(rows[0]?.querySelector<HTMLElement>('[data-lightbox]')?.dataset.lightbox ?? '[]');
 
+  const known = new Set(links.map((a) => a.dataset.filter));
   const current = (): Filter => {
     const f = new URLSearchParams(location.search).get('filter');
-    return isFilter(f) ? f : 'all';
+    return f && known.has(f) ? f : 'all';
   };
 
   function apply(filter: Filter, announce: boolean) {
