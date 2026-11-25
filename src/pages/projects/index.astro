@@ -2,29 +2,67 @@
 import Base from '../../layouts/Base.astro';
 import Scene from '../../components/Scene.astro';
 import { collection, specFor } from '../../lib/site.ts';
+import { heroOf } from '../../lib/content.ts';
 
-// Foundation: static selection (first project). Prompt 08 wires the file
-// tabs to the monitor preview.
+// The workshop (design/screens/08-workshop.jpg). Each manila folder is a
+// toggle: selecting one pulls it 6 px, crossfades its product image onto the
+// monitor and points "Open project" at its case file. Prompt 08 finishes the
+// composition and the mobile order.
 const spec = specFor('/projects');
-const projects = collection.projects;
-const selected = projects[0];
+const files = collection.projects.map((p) => {
+  const preview = heroOf(p);
+  return {
+    id: p.slug,
+    label: p.title,
+    path: p.path,
+    preview: preview && {
+      src: preview.src,
+      width: preview.width,
+      height: preview.height,
+      alt: preview.alt,
+      illustrative: preview.illustrative,
+      contain: !preview.illustrative,
+    },
+  };
+});
+const selected = files[0];
+// Folders paint back to front; the first project sits in front.
+const backToFront = [...files].reverse().map(({ id, label }) => ({ id, label }));
 ---
 
 <Base title="The workshop" description="Project files: SeaState, Heliotap and CogniTrack.">
-  <Scene spec={spec} labels={{ 0: selected ? `${selected.title} preview` : 'Preview' }}>
-    <h1 slot="before" class="stage-extra page-title" style="left:6%;top:10%;width:40%;height:12%">The workshop</h1>
-    <Fragment slot="g1">
-      <ul class="toc">
-        {projects.map((p) => <li><a href={p.path}>{p.title}</a></li>)}
-      </ul>
-      {projects.length === 0 && <p class="muted">No projects are published yet.</p>}
-    </Fragment>
-  </Scene>
   {
-    selected && (
-      <p class="reading">
-        <a href={selected.path}>Open project: {selected.title} →</a>
-      </p>
+    selected ? (
+      <Scene
+        spec={spec}
+        tabs={{ group: 1, items: backToFront, selected: selected.id }}
+        hrefs={{ 2: selected.path }}
+        labels={{ 2: `Open ${selected.label}` }}
+        overrides={{ 0: { label: { left: 15, top: 22, width: 68, height: 16 }, labelStyle: 'screen' }, 2: { label: null } }}
+      >
+        <h1 slot="before" class="stage-extra page-title" style="left:7%;top:9%;width:30%;height:12%">The workshop</h1>
+        <a slot="before" class="stage-extra paper-tag" data-open-project href={selected.path} style="left:14.5%;top:83.5%;width:17%;height:9.5%">
+          <span>
+            Open <span data-project-title class="sr-only">{selected.label}</span> project <span aria-hidden="true">→</span>
+          </span>
+        </a>
+        <span slot="g0" data-screen-title aria-hidden="true">{selected.label}</span>
+      </Scene>
+    ) : (
+      <section class="reading">
+        <h1>The workshop</h1>
+        <p class="muted">No projects are published yet.</p>
+      </section>
     )
   }
+  <nav class="reading crumbs" aria-label="Project files">
+    <ul>
+      {files.map((f) => <li><a href={f.path}>{f.label}</a></li>)}
+    </ul>
+  </nav>
+  <script type="application/json" data-workshop set:html={JSON.stringify(files)} />
+  <script>
+    import { initWorkshop } from '../../scripts/workshop.ts';
+    initWorkshop();
+  </script>
 </Base>

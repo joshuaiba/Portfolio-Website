@@ -1,7 +1,9 @@
 ---
 import '../../build/motion.css';
 import '../styles/global.css';
+import '../styles/interactions.css';
 import Masthead from '../components/Masthead.astro';
+import Lightbox from '../components/Lightbox.astro';
 import { mode } from '../lib/site.ts';
 
 interface Props {
@@ -42,6 +44,7 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
     <main id="main" tabindex="-1">
       <slot />
     </main>
+    <Lightbox />
     <footer class="site-foot">
       <span>© {new Date().getFullYear()} Joshua Bumatay</span>
       <a href="/index">Index of everything on the board</a>

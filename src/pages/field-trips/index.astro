@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Scene from '../../components/Scene.astro';
+import '../../styles/journal.css';
 import { collection, specFor } from '../../lib/site.ts';
 
 // Contents come from the collection, so a fifth trip or replaced examples
@@ -10,7 +11,7 @@ const trips = collection.trips;
 ---
 
 <Base title="Field trips" description="Joshua’s field trips: places, dates and photographs.">
-  <Scene spec={spec} labels={{ 0: 'Passport', 3: '' }}>
+  <Scene spec={spec} labels={{ 0: 'Passport', 3: '' }} hrefs={{ 0: '#contents' }}>
     <Fragment slot="g0">
       <span class="kicker" aria-hidden="true">Passport</span>
       <span class="title">Field trips</span>

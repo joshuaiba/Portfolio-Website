@@ -1,0 +1,26 @@
+---
+/**
+ * Shared full-print viewer. Any button with data-lightbox='[items]' opens it.
+ * Native <dialog>: Escape closes, focus returns to the frame that opened it.
+ */
+---
+
+<dialog class="lightbox" aria-labelledby="lightbox-caption" data-lightbox-dialog>
+  <figure class="lightbox-print">
+    <img data-lightbox-img alt="" />
+    <figcaption id="lightbox-caption">
+      <span data-lightbox-text></span>
+      <span class="lightbox-count" data-lightbox-count></span>
+    </figcaption>
+  </figure>
+  <div class="lightbox-controls">
+    <button type="button" data-lightbox-prev aria-label="Previous photograph"><span aria-hidden="true">←</span></button>
+    <button type="button" data-lightbox-next aria-label="Next photograph"><span aria-hidden="true">→</span></button>
+    <form method="dialog"><button class="lightbox-close" autofocus>Close</button></form>
+  </div>
+</dialog>
+
+<script>
+  import { initLightbox } from '../scripts/lightbox.ts';
+  initLightbox();
+</script>

@@ -1,0 +1,91 @@
+/**
+ * Enlarged print viewer (ported from preview/motion.html).
+ * - Opens with a brief fade (build/motion.css dialog[open]).
+ * - ←/→ and the buttons step through a gallery; Escape closes.
+ * - Focus returns to the exact frame that opened it.
+ * - Interrupted swaps are cancelled; no transient styles are left behind.
+ */
+
+export interface LightboxItem {
+  src: string;
+  width: number;
+  height: number;
+  alt: string;
+  caption: string | null;
+  credit: string | null;
+  illustrative: boolean;
+}
+
+const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+export function initLightbox() {
+  const dialog = document.querySelector<HTMLDialogElement>('[data-lightbox-dialog]');
+  if (!dialog) return;
+  const img = dialog.querySelector<HTMLImageElement>('[data-lightbox-img]')!;
+  const text = dialog.querySelector<HTMLElement>('[data-lightbox-text]')!;
+  const count = dialog.querySelector<HTMLElement>('[data-lightbox-count]')!;
+  const prev = dialog.querySelector<HTMLButtonElement>('[data-lightbox-prev]')!;
+  const next = dialog.querySelector<HTMLButtonElement>('[data-lightbox-next]')!;
+
+  let items: LightboxItem[] = [];
+  let index = 0;
+  let opener: HTMLElement | null = null;
+  let fade: Animation | null = null;
+
+  function show(i: number, animate: boolean) {
+    index = (i + items.length) % items.length;
+    const item = items[index];
+    fade?.cancel();
+    fade = null;
+    img.src = item.src;
+    img.width = item.width;
+    img.height = item.height;
+    img.alt = item.alt;
+    const parts = [item.caption ?? item.alt, item.credit ? `Photo: ${item.credit}` : null, item.illustrative ? 'Illustrative artwork' : null];
+    text.textContent = parts.filter(Boolean).join(' · ');
+    count.textContent = items.length > 1 ? `${index + 1} of ${items.length}` : '';
+    prev.hidden = next.hidden = items.length < 2;
+    if (animate && !reduced()) {
+      fade = img.animate([{ opacity: 0.35 }, { opacity: 1 }], { duration: 180, easing: 'ease-out' });
+      fade.onfinish = () => {
+        fade = null;
+      };
+    }
+  }
+
+  document.addEventListener('click', (e) => {
+    const trigger = (e.target as Element).closest<HTMLElement>('[data-lightbox]');
+    if (!trigger) return;
+    e.preventDefault();
+    try {
+      items = JSON.parse(trigger.dataset.lightbox ?? '[]') as LightboxItem[];
+    } catch {
+      items = [];
+    }
+    if (!items.length) return;
+    opener = trigger;
+    show(Number(trigger.dataset.lightboxStart ?? 0), false);
+    dialog.showModal();
+  });
+
+  prev.addEventListener('click', () => show(index - 1, true));
+  next.addEventListener('click', () => show(index + 1, true));
+  dialog.addEventListener('keydown', (e) => {
+    if (items.length < 2) return;
+    if (e.key === 'ArrowLeft') show(index - 1, true);
+    else if (e.key === 'ArrowRight') show(index + 1, true);
+    else return;
+    e.preventDefault();
+  });
+  // A click on the backdrop (outside the print and controls) closes.
+  dialog.addEventListener('click', (e) => {
+    if (e.target === dialog) dialog.close();
+  });
+  dialog.addEventListener('close', () => {
+    fade?.cancel();
+    fade = null;
+    img.removeAttribute('src');
+    opener?.focus({ preventScroll: true });
+    opener = null;
+  });
+}

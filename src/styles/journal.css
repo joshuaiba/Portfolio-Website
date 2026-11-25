@@ -1,0 +1,11 @@
+/* Imported only by the field-trip pages: navigating between them is a
+   same-document-style page turn. Other pages keep plain navigation. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+
+.layer[data-key='journal-leaf'] {
+  view-transition-name: journal-leaf;
+}
