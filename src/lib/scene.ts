@@ -347,7 +347,8 @@ export function layoutGroup(group: RouteGroup, index: number, ctx: LayoutContext
         add(key, 'body', fit(ctx.media.prop(key), area(key, leafArea), aspect), { motion: 'hinge', origin: '0% 50%' });
       } else if (key === 'coast-map' && recipe === 'journal') {
         const spread = placed.find((l) => l.key === 'journal-spread')?.box ?? FULL;
-        add(key, 'body', attach(ctx.media.prop(key), spread, 0.24, 0.72, 0.36, aspect));
+        const m = ctx.media.prop(key);
+        add(key, 'body', override.areas?.[key] ? fit(m, override.areas[key], aspect) : attach(m, spread, 0.24, 0.72, 0.36, aspect));
       } else {
         add(key, 'body', box);
       }

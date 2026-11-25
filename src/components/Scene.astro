@@ -80,6 +80,7 @@ const layerStyle = (l: PlacedLayer) =>
 const motionClass: Record<string, string> = { slip: 'slip', hinge: 'hinge', 'file-tab': 'file-tab', disc: 'disc', 'free-edge': 'free-edge' };
 
 const lightboxItem = (m: Media) => ({
+  id: m.id,
   src: m.src,
   width: m.width,
   height: m.height,

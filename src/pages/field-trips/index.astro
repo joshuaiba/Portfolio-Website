@@ -3,31 +3,44 @@ import Base from '../../layouts/Base.astro';
 import Scene from '../../components/Scene.astro';
 import '../../styles/journal.css';
 import { collection, specFor } from '../../lib/site.ts';
+import { overridesFor } from '../../data/scene-overrides.ts';
 
-// Contents come from the collection, so a fifth trip or replaced examples
-// update this list. Regions (Coast / Mountains) arrive with prompt 07.
+// Field trips (design/screens/06-trips.jpg; phone: left view of 14-mobileb).
+// The right leaf is the table of contents, grouped by region and built from
+// the collection, so a fifth trip or replaced examples update it.
 const spec = specFor('/field-trips');
-const trips = collection.trips;
+const regions = [...new Set(collection.trips.map((t) => t.approved.region ?? 'Trips'))].map((region) => ({
+  region,
+  trips: collection.trips.filter((t) => (t.approved.region ?? 'Trips') === region),
+}));
 ---
 
 <Base title="Field trips" description="Joshua’s field trips: places, dates and photographs.">
-  <Scene spec={spec} labels={{ 0: 'Passport', 3: '' }} hrefs={{ 0: '#contents' }}>
+  <Scene spec={spec} labels={{ 0: 'Passport', 3: '' }} hrefs={{ 0: '#contents' }} overrides={overridesFor(spec.drawing)} archive="/photos?filter=trips">
     <Fragment slot="g0">
       <span class="kicker" aria-hidden="true">Passport</span>
+      <svg class="icon" viewBox="0 0 120 52" aria-hidden="true" focusable="false">
+        <path d="M2 50 L38 14 L52 28 L68 6 L118 50 M30 22 L38 28 L46 22 M60 16 L68 22 L76 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"></path>
+      </svg>
       <span class="title">Field trips</span>
     </Fragment>
     <Fragment slot="g1">
-      <h1>Field trips</h1>
+      <h1 class="sr-only">Field trips</h1>
       {
-        trips.length ? (
-          <ul class="toc">
-            {trips.map((t) => (
-              <li>
-                <a href={t.path}>{t.title}</a>
-                {t.approved.date && <span class="muted"> · {t.approved.date}</span>}
-              </li>
-            ))}
-          </ul>
+        regions.length ? (
+          regions.map((r) => (
+            <>
+              <h2 class="journal-region">{r.region}</h2>
+              <ul class="toc">
+                {r.trips.map((t) => (
+                  <li>
+                    <a href={t.path}>{t.title}</a>
+                    {t.approved.date && <span class="muted"> · {t.approved.date}</span>}
+                  </li>
+                ))}
+              </ul>
+            </>
+          ))
         ) : (
           <p class="muted">No trips are published yet.</p>
         )

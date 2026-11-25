@@ -119,3 +119,18 @@ test('board: six links, tacks on their own layer, lift pivots on the tack', asyn
   assert.equal(groups[2].discText, 'Side A');
   assert.equal(groups[3].layers.find((l) => l.key === 'passport-cover')?.motion, 'slip');
 });
+
+test('photo roll: every photo once, reading order, filters by region', async () => {
+  const { photoRoll, filterRoll } = await import('../src/lib/photos.ts');
+  const { collection } = setup('draft');
+  const roll = photoRoll(collection);
+  const ids = roll.map((r) => r.media.id);
+  assert.equal(new Set(ids).size, ids.length, 'no duplicates');
+  assert.equal(roll[0].path.startsWith('/live/'), true, 'live memories first');
+  assert.ok(filterRoll(roll, 'coast').every((r) => ['/field-trips/newport', '/field-trips/huntington', '/field-trips/seal-beach'].includes(r.path)));
+  assert.ok(filterRoll(roll, 'trips').some((r) => r.path === '/field-trips/big-bear'));
+  assert.ok(!filterRoll(roll, 'coast').some((r) => r.path === '/field-trips/big-bear'));
+  assert.equal(filterRoll(roll, 'all').length, roll.length);
+  // Public mode with nothing approved: an empty roll, never illustrations.
+  assert.equal(photoRoll(setup('public').collection).length, 0);
+});

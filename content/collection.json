@@ -9,6 +9,7 @@
     {
       "slug": "newport",
       "name": "Newport",
+      "region": "Coast",
       "date": null,
       "note": null,
       "coverMediaId": null,
@@ -19,6 +20,7 @@
     {
       "slug": "huntington",
       "name": "Huntington",
+      "region": "Coast",
       "date": null,
       "note": null,
       "coverMediaId": null,
@@ -29,6 +31,7 @@
     {
       "slug": "seal-beach",
       "name": "Seal Beach",
+      "region": "Coast",
       "date": null,
       "note": null,
       "coverMediaId": null,
@@ -39,6 +42,7 @@
     {
       "slug": "big-bear",
       "name": "Big Bear",
+      "region": "Mountains",
       "date": null,
       "note": null,
       "coverMediaId": null,
@@ -49,6 +53,7 @@
     {
       "slug": "trip-five",
       "name": null,
+      "region": null,
       "date": null,
       "note": null,
       "coverMediaId": null,

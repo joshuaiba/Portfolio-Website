@@ -1,9 +1,8 @@
 ---
 import Base from '../../layouts/Base.astro';
-import Scene from '../../components/Scene.astro';
+import TripDetail from '../../components/detail/TripDetail.astro';
 import '../../styles/journal.css';
-import { collection, detailPhotoResolver, hasOwnDrawing, siteMap } from '../../lib/site.ts';
-import { overridesFor } from '../../data/scene-overrides.ts';
+import { collection, hasOwnDrawing, siteMap } from '../../lib/site.ts';
 
 export function getStaticPaths() {
   return collection.trips.map((trip) => ({ params: { slug: trip.slug }, props: { trip } }));
@@ -11,34 +10,8 @@ export function getStaticPaths() {
 
 const { trip } = Astro.props;
 const spec = siteMap.get(trip.path)!.spec;
-const a = trip.approved;
-const photoFor = detailPhotoResolver(spec, [a.cover, ...a.media], hasOwnDrawing(trip.path));
-const others = collection.trips.filter((t) => t.slug !== trip.slug);
 ---
 
 <Base title={trip.title} description={`${trip.title} — a field trip on Joshua Bumatay’s board.`}>
-  <Scene spec={spec} photoFor={photoFor} overrides={overridesFor(spec.drawing)}>
-    <Fragment slot="g0">
-      <h1>{trip.title}</h1>
-      {a.date && <p>{a.date}</p>}
-      {trip.isDraft && <p><span class="badge">Draft</span></p>}
-      <p><a href="/field-trips">← Field trips</a></p>
-      {
-        others.length > 0 && (
-          <ul class="toc">
-            {others.map((t) => (
-              <li>
-                <a href={t.path}>{t.title}</a>
-              </li>
-            ))}
-          </ul>
-        )
-      }
-    </Fragment>
-  </Scene>
-  <article class="reading">
-    <nav class="crumbs" aria-label="Breadcrumb"><a href="/field-trips">Field trips</a> / {trip.title}</nav>
-    <h2>Field note</h2>
-    {a.note ? <p>{a.note}</p> : <p class="muted">A short note in Joshua’s own words goes here once supplied.</p>}
-  </article>
+  <TripDetail trip={trip} spec={spec} ownDrawing={hasOwnDrawing(trip.path)} />
 </Base>

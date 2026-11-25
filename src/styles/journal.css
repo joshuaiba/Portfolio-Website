@@ -1,11 +1,62 @@
-/* Imported only by the field-trip pages: navigating between them is a
-   same-document-style page turn. Other pages keep plain navigation. */
+/* Imported only by the field-trip pages: moving between them turns the
+   journal page about its spine. Other pages keep plain navigation. */
 @media (prefers-reduced-motion: no-preference) {
   @view-transition {
     navigation: auto;
   }
 }
 
-.layer[data-key='journal-leaf'] {
+/* The turning page: the contents leaf on /field-trips, the hero print on a trip. */
+.frame[data-route='/field-trips'] .layer[data-key='journal-leaf'],
+.frame[data-route^='/field-trips/'] .obj[data-action='open hero'] {
   view-transition-name: journal-leaf;
+}
+
+.journal-region {
+  margin: 0.4em 0 0.1em;
+  padding-bottom: 0.15em;
+  font: italic 500 1.65em / 1.1 var(--serif);
+  border-bottom: 1.5px solid currentColor;
+}
+
+.journal-nav .journal-region {
+  font-size: 1.15em;
+  border-bottom-width: 1px;
+}
+
+.toc a[aria-current='page'] {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.mobile-note {
+  display: none;
+}
+
+@media (max-width: 767.98px) {
+  /* Phones: title, hero, note, then the secondary photograph. */
+  .frame[data-route^='/field-trips/'] .obj[data-recipe='journal'] {
+    order: 1;
+  }
+
+  .frame[data-route^='/field-trips/'] .obj[data-action='open hero'] {
+    order: 2;
+  }
+
+  .frame[data-route^='/field-trips/'] .mobile-note {
+    display: block;
+    order: 3;
+    padding: 14px 18px;
+    background: var(--cream) url('/assets/surfaces/paper.webp') center / 500px;
+    box-shadow: 2px 5px 8px #0a07044d;
+  }
+
+  .frame[data-route^='/field-trips/'] .obj[data-action='open detail'] {
+    order: 4;
+  }
+
+  .frame[data-route^='/field-trips/'] ~ .reading h2,
+  .frame[data-route^='/field-trips/'] ~ .reading h2 + p {
+    display: none;
+  }
 }

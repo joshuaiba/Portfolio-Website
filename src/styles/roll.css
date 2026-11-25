@@ -1,0 +1,189 @@
+/* Photo roll: a taped paper sheet holding a film contact sheet
+   (design/screens/10-photos.jpg); prints in two columns on phones. */
+
+.roll {
+  position: relative;
+  width: min(100% - 32px, 1240px);
+  margin: calc(var(--mast-h) + clamp(28px, 6vw, 80px)) auto 0;
+  padding: clamp(24px, 4vw, 56px) clamp(20px, 3.4vw, 52px) clamp(28px, 4vw, 56px);
+  color: var(--ink);
+  background: #efe5cf url('/assets/surfaces/paper.webp') center / 700px;
+  box-shadow: 4px 10px 18px #0a070466, inset 0 0 40px #b59a6a40;
+}
+
+.roll::before,
+.roll::after {
+  content: '';
+  position: absolute;
+  top: -22px;
+  width: clamp(80px, 9vw, 130px);
+  aspect-ratio: 760 / 219;
+  background: url('/assets/props/tape.webp') center / 100% 100% no-repeat;
+}
+
+.roll::before {
+  left: 10%;
+  transform: rotate(-3deg);
+}
+
+.roll::after {
+  right: 10%;
+  transform: rotate(4deg);
+}
+
+.roll-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px 32px;
+  margin: 0 0 clamp(16px, 2.4vw, 32px);
+}
+
+.roll-head h1 {
+  margin: 0;
+  font: italic 400 clamp(2.6rem, 6vw, 5.6rem) / 1 var(--serif);
+}
+
+.roll-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px clamp(16px, 3vw, 44px);
+}
+
+.roll-filters a {
+  padding: 6px 2px;
+  font: italic 400 clamp(1.2rem, 1.9vw, 1.8rem) / 1.2 var(--serif);
+  text-decoration: none;
+  border-bottom: 2px solid transparent;
+}
+
+.roll-filters a[aria-current='true'] {
+  border-bottom-color: currentColor;
+}
+
+.roll-filters a:hover,
+.roll-filters a:focus-visible {
+  border-bottom-color: #2b241c66;
+}
+
+.contact-sheet {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 clamp(10px, 1.6vw, 22px);
+  margin: 0;
+  padding: clamp(10px, 1.4vw, 18px) clamp(10px, 1.4vw, 18px) 0;
+  list-style: none;
+  background: #171310;
+  box-shadow: inset 0 0 0 2px #0b0907;
+}
+
+.contact-sheet > li {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.exposure {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  background: none;
+  border: 0;
+  cursor: zoom-in;
+}
+
+.exposure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+.exposure .illus-tag {
+  bottom: auto;
+  top: 4px;
+}
+
+.frame-no {
+  display: block;
+  padding: 6px 0 4px 14%;
+  color: #f0a24b;
+  font: 600 clamp(0.65rem, 0.9vw, 0.85rem) / 1 var(--mono);
+  letter-spacing: 0.08em;
+  text-align: left;
+}
+
+.exposure:focus-visible {
+  outline-offset: 3px;
+}
+
+.exposure-from {
+  margin: 0 0 clamp(8px, 1.2vw, 14px);
+  padding-left: 14%;
+  color: #e9dcc5;
+  font: italic 400 clamp(0.8rem, 1vw, 0.95rem) / 1.3 var(--serif);
+  text-decoration: none;
+}
+
+.exposure-from:hover,
+.exposure-from:focus-visible {
+  text-decoration: underline;
+}
+
+@media (max-width: 767.98px) {
+  .roll {
+    margin-top: 24px;
+    padding: 0 4px;
+    background: none;
+    box-shadow: none;
+  }
+
+  .roll::before,
+  .roll::after {
+    display: none;
+  }
+
+  .roll-head {
+    display: block;
+    padding-bottom: 14px;
+  }
+
+  .roll-head h1 {
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--ink);
+    margin-bottom: 14px;
+  }
+
+  .contact-sheet {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    padding: 0;
+    background: none;
+    box-shadow: none;
+  }
+
+  /* Prints with white borders instead of film. */
+  .exposure {
+    padding: 6px 6px 0;
+    background: #fbf7ef;
+    box-shadow: 1px 3px 5px #2b241c40;
+  }
+
+  .exposure img {
+    aspect-ratio: 1;
+  }
+
+  .frame-no {
+    padding: 4px 0;
+    color: var(--ink-soft);
+  }
+
+  .exposure-from {
+    margin: 4px 0 0;
+    padding: 0;
+    color: var(--ink);
+  }
+}
