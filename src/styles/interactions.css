@@ -369,6 +369,17 @@ button.layer[data-mirror='true'] .hit {
     background: var(--cream) url('/assets/surfaces/paper.webp') center / 700px;
   }
 
+  /* A torn tag keeps its paper shape; stretched to the full width it
+     thins into a strip and its tape lands on the words. */
+  .stage-extra.title-tag {
+    align-self: flex-start;
+    width: min(74%, 280px) !important;
+    height: 70px !important;
+    margin-bottom: -8px;
+    font-size: 2rem;
+    transform: rotate(-3deg);
+  }
+
   body[data-mobile-surface='paper'] .title-tag {
     width: auto !important;
     height: auto !important;
