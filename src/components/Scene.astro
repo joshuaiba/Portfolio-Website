@@ -109,12 +109,15 @@ const lightboxItem = (m: Media) => ({
       const frame = g.layers.find((x) => x.mounts.length) ?? g.layers.find((x) => x.role === 'photo');
       const enlarge = !href && g.action && ENLARGE.test(g.action) && photos.length && frame ? { gallery: photos.length > 1 } : null;
 
-      // The journal's label rides inside the leaf so it turns with the page.
-      const leaf = g.label?.style === 'leaf' ? g.layers.find((x) => x.key === 'journal-leaf') : undefined;
+      // Text printed on a moving part rides inside that part: the journal's
+      // contents turn with the leaf, the passport title slides with the cover.
+      const hostKey = g.label?.style === 'leaf' ? 'journal-leaf' : g.label?.style === 'cover' ? 'passport-cover' : null;
+      const host = hostKey ? g.layers.find((x) => x.key === hostKey) : undefined;
+      const leaf = host?.key === 'journal-leaf' ? host : undefined;
       const labelEl = g.label && (html || text) && (
         <div
           class={`label label--${g.label.style}`}
-          style={boxVars(leaf ? within(g.label.box, leaf.box) : g.label.box)}
+          style={boxVars(host ? within(g.label.box, host.box) : g.label.box)}
           id={leaf ? 'contents' : undefined}
           tabindex={leaf ? -1 : undefined}
         >
@@ -176,7 +179,7 @@ const lightboxItem = (m: Media) => ({
             )}
             {tab && <span class="hit" aria-hidden="true" />}
             {tab && <span class="tab-label">{tab.label}</span>}
-            {leaf === layer && labelEl}
+            {host === layer && labelEl}
             {enlarge && frame === layer && (
               <button
                 type="button"
@@ -211,7 +214,7 @@ const lightboxItem = (m: Media) => ({
             data-origin={g.bodyOrigin ?? undefined}
           >
             {g.layers.filter((x) => x.inBody).map(renderLayer)}
-            {!leaf && labelEl}
+            {!host && labelEl}
             {!labelEl && text && <span class="sr-only">{text}</span>}
           </div>
           {g.layers.filter((x) => !x.inBody).map(renderLayer)}

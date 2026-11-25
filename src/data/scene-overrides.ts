@@ -14,7 +14,8 @@ export const SCENE_OVERRIDES: Record<string, SceneOverrides> = {
     // Cover rides high in the pocket; the pocket runs off the bottom edge.
     3: {
       areas: {
-        'passport-cover': { x: 0.06, y: 0, w: 0.86, h: 1.1, ay: 0 },
+        // Centred on the pocket's notch so the cover sits squarely in its sleeve.
+        'passport-cover': { x: 0.105, y: 0, w: 0.86, h: 1.1, ay: 0 },
         'pocket-front': { x: 0.08, y: 0.5, w: 0.91, h: 1.07, ay: 0 },
       },
       mobile: { width: 60, tilt: -3, align: 'center' },
