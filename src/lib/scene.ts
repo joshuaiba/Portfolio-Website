@@ -451,7 +451,8 @@ export function layoutGroup(group: RouteGroup, index: number, ctx: LayoutContext
       }
       case 'passport': {
         const c = find((l) => l.key === 'passport-cover') ?? FULL;
-        label = { box: inside(c, 0.08, 0.1, 0.84, 0.44), style: 'cover' };
+        // Upper cover only: the pocket hides the lower half at rest.
+        label = { box: inside(c, 0.08, 0.06, 0.84, 0.34), style: 'cover' };
         break;
       }
       case 'floppy': {
