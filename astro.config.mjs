@@ -75,6 +75,9 @@ export default defineConfig({
   adapter: vercel(),
   integrations: [kitAssets()],
   build: { format: 'directory' },
+  // Loopback only: Spotify's local redirect must be http://127.0.0.1:4321/…,
+  // and the studio should never be reachable from the local network.
+  server: { host: '127.0.0.1', port: 4321 },
   trailingSlash: 'ignore',
   devToolbar: { enabled: false },
 });
