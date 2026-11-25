@@ -681,8 +681,8 @@ body[data-surface='walnut'] .site-foot {
     gap: 6px;
   }
 
-  /* The pocket hangs below the passport's box; keep room for it. */
-  .obj[data-recipe='passport'] {
+  /* On the board the pocket hangs below the passport's box; keep room for it. */
+  .frame[data-route='/'] .obj[data-recipe='passport'] {
     margin-bottom: calc(var(--mw) / var(--aspect) * 0.6);
   }
 
