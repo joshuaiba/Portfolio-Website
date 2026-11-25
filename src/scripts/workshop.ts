@@ -1,8 +1,9 @@
 /**
- * Workshop file stack (ported from preview/motion.html "Workshop files").
- * Selecting a folder pulls it 6 px (build/motion.css .file-tab), crossfades
- * its product image onto the monitor in ~180 ms and repoints the explicit
- * "Open project" link and the floppy. Selection updates in one frame.
+ * Workshop file stack (src/components/FileStack.astro).
+ * Selecting a folder pulls it 6 px and swaps in its "peek" artwork
+ * (src/styles/workshop.css), crossfades its product image onto the monitor
+ * in ~180 ms and repoints the explicit "Open project" link and the floppy.
+ * Selection updates in one frame.
  */
 
 interface Preview {
@@ -23,6 +24,13 @@ interface WorkshopFile {
 
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+/** Fetch and decode an image so a later `src` swap paints without a flash. */
+async function warm(src: string) {
+  const img = new Image();
+  img.src = src;
+  await img.decode().catch(() => undefined);
+}
+
 export function initWorkshop() {
   const data = document.querySelector<HTMLScriptElement>('script[data-workshop]');
   const tabs = [...document.querySelectorAll<HTMLButtonElement>('button[data-tab]')];
@@ -34,6 +42,11 @@ export function initWorkshop() {
   const openTitle = document.querySelector<HTMLElement>('[data-project-title]');
   const screenTitle = document.querySelector<HTMLElement>('[data-screen-title]');
   const floppy = document.querySelector<HTMLAnchorElement>('a.obj[data-recipe="floppy"]');
+  // Each folder's artwork: `rest` always, `peek` (papers showing) when it has one.
+  const art = tabs.map((tab) => {
+    const img = tab.querySelector<HTMLImageElement>('img[data-rest]');
+    return { id: tab.dataset.tab, img, rest: img?.dataset.rest, peek: img?.dataset.peek };
+  });
   let fade: Animation | null = null;
   let cleanup: (() => void) | null = null;
   let token = 0;
@@ -43,19 +56,26 @@ export function initWorkshop() {
     if (!file) return;
     const mine = ++token;
 
-    // Prepare the incoming image before anything changes.
+    // Prepare the incoming images before anything changes.
     let incoming: HTMLImageElement | null = null;
+    const peek = art.find((a) => a.id === id)?.peek;
+    const ready = [peek ? warm(peek) : undefined];
     if (file.preview) {
       incoming = new Image(file.preview.width, file.preview.height);
       incoming.src = file.preview.src;
       incoming.alt = '';
       incoming.decoding = 'async';
-      await incoming.decode().catch(() => undefined);
-      if (mine !== token) return; // a newer selection won
+      ready.push(incoming.decode().catch(() => undefined));
     }
+    await Promise.all(ready);
+    if (mine !== token) return; // a newer selection won
 
-    // One frame: tabs, labels, links and the monitor all change together.
+    // One frame: tabs, folder art, labels, links and the monitor change together.
     tabs.forEach((t) => t.setAttribute('aria-pressed', String(t.dataset.tab === id)));
+    art.forEach((a) => {
+      const src = a.id === id && a.peek ? a.peek : a.rest;
+      if (a.img && src && a.img.getAttribute('src') !== src) a.img.src = src;
+    });
     if (open) open.href = file.path;
     if (openTitle) openTitle.textContent = file.label;
     if (screenTitle) screenTitle.textContent = file.label;
@@ -101,11 +121,18 @@ export function initWorkshop() {
   tabs.forEach((tab, i) => {
     tab.addEventListener('click', () => void select(tab.dataset.tab!));
     // Arrow keys move between folders; Enter/Space select (native buttons).
+    // Folders are listed front to back and the stack climbs towards the back,
+    // so Up (like Right) goes to the next folder and Down (like Left) returns.
     tab.addEventListener('keydown', (e) => {
-      const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+      const step = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key];
       if (!step) return;
       e.preventDefault();
       tabs[(i + step + tabs.length) % tabs.length].focus();
     });
   });
+
+  // Fetch the other folders' peek art while idle so the first pull is instant.
+  const preload = () => art.forEach((a) => a.peek && a.img?.getAttribute('src') !== a.peek && void warm(a.peek));
+  if ('requestIdleCallback' in window) requestIdleCallback(preload, { timeout: 3000 });
+  else setTimeout(preload, 1200);
 }

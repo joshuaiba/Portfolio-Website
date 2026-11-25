@@ -1,0 +1,116 @@
+---
+/**
+ * The workshop's stack of project folders (src/pages/projects/index.astro).
+ *
+ * One toggle button per project, front folder first. Every folder is the same
+ * 1600 × 1150 canvas (assets/props/folder-tab-*.webp) drawn at the same size
+ * in every state; the stack steps each folder up by a little more than one tab
+ * height and cycles the tab through left, centre and right, so every label
+ * sticker stays in view. The project name is live text in the sticker's safe
+ * box (catalog `labelPx`). The selected folder swaps to its "peek" artwork
+ * (src/scripts/workshop.ts) and is pulled 6 px.
+ *
+ * Folders are overlapping rectangles with transparent corners, so the button
+ * itself ignores the pointer and a child clipped to the folder's silhouette
+ * takes it: a click always lands on the folder you see.
+ *
+ * Geometry lives in src/styles/workshop.css and is driven by custom
+ * properties set here: --n (count) on the stack, --i (0 = front) and --slot
+ * (0 left, 1 centre, 2 right) on each folder.
+ */
+import { catalog, media } from '../lib/site.ts';
+import '../styles/workshop.css';
+
+type Stock = 'manila' | 'kraft';
+
+interface Props {
+  /** Front folder first. */
+  files: { id: string; label: string; stock?: Stock }[];
+  /** Id of the folder that starts selected. */
+  selected: string;
+  /** Desktop box in stage percentages [left, top, width, height]. */
+  box: [number, number, number, number];
+}
+
+const { files, selected, box } = Astro.props;
+const n = files.length;
+
+const CANVAS = { width: 1600, height: 1150 };
+const SLOTS = ['left', 'center', 'right'] as const;
+/** Tab artwork repeats every 470 px across the canvas (left → centre → right). */
+const SLOT_SHIFT = (470 / CANVAS.width) * 100;
+const round = (v: number) => Math.round(v * 100) / 100;
+
+/** The folder's opaque silhouette (tab + body) as percentages of the canvas. */
+const silhouette = (slot: number) => {
+  const s = slot * SLOT_SHIFT;
+  const points: [number, number][] = [
+    [2, 11.7],
+    [6 + s, 11.7],
+    [7.3 + s, 2],
+    [33.9 + s, 2],
+    [35.2 + s, 11.7],
+    [98, 11.7],
+    [98, 98],
+    [2, 98],
+  ];
+  return `polygon(${points.map(([x, y]) => `${round(x)}% ${round(y)}%`).join(',')})`;
+};
+
+// Fewer folders can afford a deeper step; a full drawer packs to one tab height.
+const dy = n <= 3 ? 0.135 : n <= 5 ? 0.11 : 0.1;
+const dx = n <= 5 ? 0.06 : 0.045;
+
+const folders = files.map((file, i) => {
+  const slot = i % SLOTS.length;
+  const stock: Stock = file.stock ?? 'manila';
+  const key = `folder-tab-${SLOTS[slot]}-${stock}`;
+  const rest = media.prop(key);
+  const peek = media.has(`${key}-peek`) ? media.prop(`${key}-peek`) : null;
+  const [lx, ly, lw, lh] = (catalog[key] as unknown as { labelPx: [number, number, number, number] }).labelPx;
+  const pressed = file.id === selected;
+  return {
+    ...file,
+    slot,
+    stock,
+    rest,
+    peek,
+    pressed,
+    hit: silhouette(slot),
+    // Names longer than the sticker's measure (about 14 letters, counting
+    // the selected state's bold face and dot) shrink to fit.
+    fit: round(Math.min(1, 7.72 / (0.5 * file.label.length + 0.72))),
+    label: file.label,
+    labelBox: `left:${round((lx / CANVAS.width) * 100)}%;top:${round((ly / CANVAS.height) * 100)}%;width:${round((lw / CANVAS.width) * 100)}%;height:${round((lh / CANVAS.height) * 100)}%`,
+  };
+});
+---
+
+<div
+  class="file-stack"
+  role="group"
+  aria-label="Project files"
+  style={`--n:${n};--dx:${dx};--dy:${dy};--l:${box[0]};--t:${box[1]};--w:${box[2]};--h:${box[3]}`}
+>
+  <div class="file-pile">
+    {
+      folders.map((f, i) => (
+        <button type="button" class="file" data-tab={f.id} data-stock={f.stock} aria-pressed={f.pressed ? 'true' : 'false'} style={`--i:${i};--slot:${f.slot}`}>
+          <img
+            class="file-art"
+            src={(f.pressed && f.peek ? f.peek : f.rest).src}
+            width={CANVAS.width}
+            height={CANVAS.height}
+            alt=""
+            data-rest={f.rest.src}
+            data-peek={f.peek?.src}
+          />
+          <span class="file-hit" style={`clip-path:${f.hit}`} aria-hidden="true" />
+          <span class="file-label" style={`${f.labelBox};--fit:${f.fit}`}>
+            <span class="file-name">{f.label}</span>
+          </span>
+        </button>
+      ))
+    }
+  </div>
+</div>

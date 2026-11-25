@@ -1,0 +1,193 @@
+/* The workshop's folder stack (src/components/FileStack.astro).
+
+   Units: one folder canvas is 1600 × 1150. Each folder behind the front one
+   steps up by --dy of a canvas height and right by --dx of a canvas width, so
+   the pile is (1 + (n - 1) · dx) wide and (1 + (n - 1) · dy) tall, and it is
+   fitted whole inside the stack's box. Every movement is a transform. */
+
+.file-stack {
+  --n: 1;
+  --dx: 0.06;
+  --dy: 0.11;
+  --units-w: calc(1 + (var(--n) - 1) * var(--dx));
+  --units-h: calc(1 + (var(--n) - 1) * var(--dy));
+  --ratio: calc(var(--units-w) / var(--units-h) * 1600 / 1150);
+  position: absolute;
+  left: calc(var(--l) * 1%);
+  top: calc(var(--t) * 1%);
+  width: calc(var(--w) * 1%);
+  height: calc(var(--h) * 1%);
+  /* Above the board, below the floppy that rests on the front folder. */
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  container-type: size;
+}
+
+.file-pile {
+  position: relative;
+  width: min(100cqw, calc(100cqh * var(--ratio)));
+  aspect-ratio: var(--ratio);
+}
+
+/* One folder: the button ignores the pointer; .file-hit takes it. */
+.file {
+  position: absolute;
+  left: calc(var(--i) * var(--dx) / var(--units-w) * 100%);
+  top: calc((var(--n) - 1 - var(--i)) * var(--dy) / var(--units-h) * 100%);
+  width: calc(100% / var(--units-w));
+  aspect-ratio: 1600 / 1150;
+  z-index: calc(var(--n) - var(--i));
+  padding: 0;
+  margin: 0;
+  font: inherit;
+  color: var(--ink);
+  background: none;
+  border: 0;
+  outline: none;
+  pointer-events: none;
+  /* The label is sized from its own folder, so it scales with the artwork. */
+  container-type: inline-size;
+  transition: transform var(--lift-time, 180ms) var(--paper-ease, ease-out);
+}
+
+.file-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  /* Shadows follow the silhouette; folders further back sit a shade darker. */
+  filter: brightness(max(0.9, 1 - var(--i) * 0.018)) drop-shadow(0 -1px 3px #140c0559) drop-shadow(2px 4px 3px #140c0566);
+  transition: filter var(--lift-time, 180ms);
+}
+
+.file-hit {
+  position: absolute;
+  inset: 0;
+  pointer-events: auto;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* The name sits in the sticker's safe box (inline style from the catalog). */
+.file-label {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink-soft, #5a4c3b);
+  /* Sized so a 14-letter name fits the sticker even in its selected (bold,
+     dotted) state; --fit shrinks longer names. The floor keeps small tablets
+     legible (the sticker has a margin to spare around the safe box). */
+  font: italic 500 max(0.7rem, calc(2.95cqi * var(--fit, 1))) / 1.15 var(--serif);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.file-name {
+  flex: none;
+  max-width: 110%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* A nudge on hover says the folder can be pulled. */
+@media (hover: hover) {
+  .file:hover {
+    transform: translateY(-2px);
+  }
+
+  .file:hover .file-label {
+    color: var(--ink);
+  }
+}
+
+/* Selected: pulled 6 px, a deeper shadow, and the name inked in with a red
+   file dot beside it (the peek artwork is swapped in by workshop.ts). */
+.file[aria-pressed='true'] {
+  transform: translateY(-6px);
+}
+
+.file[aria-pressed='true'] .file-art {
+  filter: brightness(1.03) drop-shadow(0 -2px 4px #140c0566) drop-shadow(4px 8px 6px #140c0580);
+}
+
+.file[aria-pressed='true'] .file-label {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.file[aria-pressed='true'] .file-name::before {
+  content: '';
+  display: inline-block;
+  width: 0.36em;
+  height: 0.36em;
+  margin-right: 0.36em;
+  vertical-align: 0.14em;
+  background: #b0432b;
+  border-radius: 50%;
+}
+
+/* Small folders (narrow tablets) have no room for the dot: rule the name. */
+@container (max-width: 420px) {
+  .file[aria-pressed='true'] .file-name::before {
+    content: none;
+  }
+
+  .file[aria-pressed='true'] .file-name {
+    text-decoration: underline #b0432b 1px;
+    text-underline-offset: 0.16em;
+  }
+}
+
+/* Focus rings the label sticker only (the sticker is a little larger than its
+   safe text box): ink against the paper, amber against the board. */
+.file:focus-visible .file-label::after {
+  content: '';
+  position: absolute;
+  inset: -58% -5% -30%;
+  border-radius: 0.5cqi;
+  outline: 2px solid var(--ink);
+  box-shadow: 0 0 0 5px var(--focus);
+}
+
+@media (max-width: 767.98px) {
+  /* Phones: the files follow the preview and its link (order rules for the
+     other pieces are in interactions.css). The folders are drawn half again
+     as wide as the screen so the stickers stay readable; each is slid so its
+     own tab lands on screen and the rest of it runs off the edge. */
+  .file-stack {
+    --mscale: 1.5;
+    --mdy: 0.118;
+    --units-h: calc(1 + (var(--n) - 1) * var(--mdy));
+    --folder-h: calc(var(--mscale) * 100cqw * 1150 / 1600);
+    position: relative;
+    left: auto;
+    top: auto;
+    order: 3;
+    width: auto;
+    height: auto;
+    margin-inline: -16px;
+    display: block;
+    container-type: inline-size;
+    overflow-x: clip;
+  }
+
+  .file-pile {
+    width: 100%;
+    height: calc(var(--folder-h) * var(--units-h));
+    aspect-ratio: auto;
+  }
+
+  .file {
+    left: calc(var(--slot) * (1 - var(--mscale)) / 2 * 100%);
+    top: calc((var(--n) - 1 - var(--i)) * var(--mdy) * var(--folder-h));
+    width: calc(var(--mscale) * 100%);
+  }
+
+  /* As on the board, the floppy rests on the front folder's lower corner. */
+  .frame[data-route='/projects'] .obj[data-recipe='floppy'] {
+    margin-top: -34%;
+  }
+}
