@@ -56,10 +56,10 @@ Newport, workshop, case files, photo roll). Phone layouts follow
 
 | Collection | Needed |
 | --- | --- |
-| Newport, Huntington, Seal Beach, Big Bear | Cover, two details, optional clip, a note in your words, date |
-| Fifth trip | Name, region, photos (slot exists, hidden until named) |
-| Camp Flog Gnaw, Daniel Caesar | 4–6 photos, favorite moment, date/venue if wanted, optional clip |
-| SeaState, Heliotap, CogniTrack | Overview, main interaction and result screens; one-line summary, role, stack, links, evidence |
+| Lake Tahoe, Japan, Rome, San Francisco | Cover, two details, optional clip, a note in your words, dates |
+| Places map | Artwork from `prompts/12-places-map-art.md`; every other place you've been abroad in `content/collection.json → places` |
+| Camp Flog Gnaw, Daniel Caesar | 4–6 photos each, optional clip (moments, venue and date are in) |
+| Spyglass, Yardsale, Flock, Second Grader, Highlander Hub | Overview, main interaction and result screens; one-line summary, role, stack, links, evidence |
 | About | Bio line (design wording is used until then), optional portrait |
 
 Use the studio (Photos tab) or `npm run import-media` (see
