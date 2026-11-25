@@ -140,6 +140,7 @@ const FRAMES = new Set(['print-frame', 'monitor', 'photo-strip', 'film-strip']);
 const FASTENERS = new Set(['pin-nickel', 'pin-brass', 'tape', 'clip-wire', 'clip-bulldog', 'corner-mount', 'pencil']);
 const SHEETS = new Set(['liner-note', 'index-card']);
 const SEAM = 0.25; // percent of frame size added on each side of an aperture
+const SLEEVE_PEEK = 0.26; // share of a record's width showing outside its sleeve
 
 export function recipeOf(layers: string[]): Recipe {
   const has = (k: string) => layers.includes(k);
@@ -363,6 +364,23 @@ export function layoutGroup(group: RouteGroup, index: number, ctx: LayoutContext
       if (!m) continue;
       const box = fit(m, area(key, { x: 0.05, y: 0.05, w: 0.9, h: 0.9 }), aspect);
       placed.push({ key, media: m, role: 'photo', box: roundBox(box), z: placed.length, motion: null, origin: null, mounts: [], glint: null, inBody: true });
+    }
+  }
+
+  // --- A record sits in its sleeve: same height, centered, a quarter out ----
+  if (recipe === 'sleeve' && !override.areas?.vinyl) {
+    const jacket = placed.find((l) => l.key.startsWith('jacket-'));
+    const disc = placed.find((l) => l.key === 'vinyl');
+    if (jacket && disc) {
+      const r = disc.media.width / disc.media.height;
+      const h = jacket.box.height * 0.94;
+      const w = (r * h) / aspect;
+      disc.box = roundBox({
+        left: jacket.box.left + jacket.box.width - w * (1 - SLEEVE_PEEK),
+        top: jacket.box.top + (jacket.box.height - h) / 2,
+        width: w,
+        height: h,
+      });
     }
   }
 

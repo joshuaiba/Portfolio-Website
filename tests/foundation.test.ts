@@ -182,3 +182,16 @@ test('a project can be public on its repository link alone', () => {
   assert.equal(raw.places?.length, 24);
   assert.ok(raw.places!.every((pl) => Math.abs(pl.lat) <= 90 && Math.abs(pl.lng) <= 180));
 });
+
+test('board: the record sits in its sleeve, centered, about a quarter out', () => {
+  const { media } = setup('draft');
+  const board = routes.find((r) => r.route === '/')!;
+  const [, , sleeve] = layoutScene(board.groupsBackToFront, { media, photoFor: (k) => media.photo(null, k) });
+  const jacket = sleeve.layers.find((l) => l.key.startsWith('jacket-'))!.box;
+  const disc = sleeve.layers.find((l) => l.key === 'vinyl')!.box;
+  const centre = (b: { top: number; height: number }) => b.top + b.height / 2;
+  assert.ok(Math.abs(centre(disc) - centre(jacket)) < 0.1, 'vertically centered on the sleeve');
+  assert.ok(disc.height < jacket.height, 'no taller than the sleeve');
+  const out = (disc.left + disc.width - (jacket.left + jacket.width)) / disc.width;
+  assert.ok(out > 0.2 && out < 0.3, `about a quarter showing (${out.toFixed(2)})`);
+});
