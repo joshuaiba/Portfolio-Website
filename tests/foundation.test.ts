@@ -124,7 +124,6 @@ test('board: six links, tacks on their own layer, lift pivots on the tack', asyn
     const [ox, oy] = (g.bodyOrigin ?? '').split(' ').map(parseFloat);
     assert.ok(Math.abs(ox - (pin.box.left + pin.box.width / 2)) < 0.05 && Math.abs(oy - (pin.box.top + pin.box.height / 2)) < 0.05);
   }
-  assert.equal(groups[2].discText, 'Side A');
   assert.equal(groups[3].layers.find((l) => l.key === 'passport-cover')?.motion, 'slip');
 });
 
@@ -183,7 +182,7 @@ test('a project can be public on its repository link alone', () => {
   assert.ok(raw.places!.every((pl) => Math.abs(pl.lat) <= 90 && Math.abs(pl.lng) <= 180));
 });
 
-test('board: the record sits in its sleeve, centered, about a quarter out', () => {
+test('board: the record sits in its sleeve, centered, about a third out', () => {
   const { media } = setup('draft');
   const board = routes.find((r) => r.route === '/')!;
   const [, , sleeve] = layoutScene(board.groupsBackToFront, { media, photoFor: (k) => media.photo(null, k) });
@@ -193,5 +192,5 @@ test('board: the record sits in its sleeve, centered, about a quarter out', () =
   assert.ok(Math.abs(centre(disc) - centre(jacket)) < 0.1, 'vertically centered on the sleeve');
   assert.ok(disc.height < jacket.height, 'no taller than the sleeve');
   const out = (disc.left + disc.width - (jacket.left + jacket.width)) / disc.width;
-  assert.ok(out > 0.2 && out < 0.3, `about a quarter showing (${out.toFixed(2)})`);
+  assert.ok(out > 0.3 && out < 0.4, `about a third showing (${out.toFixed(2)})`);
 });

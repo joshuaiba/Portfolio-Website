@@ -140,7 +140,7 @@ const FRAMES = new Set(['print-frame', 'monitor', 'photo-strip', 'film-strip']);
 const FASTENERS = new Set(['pin-nickel', 'pin-brass', 'tape', 'clip-wire', 'clip-bulldog', 'corner-mount', 'pencil']);
 const SHEETS = new Set(['liner-note', 'index-card']);
 const SEAM = 0.25; // percent of frame size added on each side of an aperture
-const SLEEVE_PEEK = 0.26; // share of a record's width showing outside its sleeve
+const SLEEVE_PEEK = 0.36; // share of a record's width showing outside its sleeve
 
 export function recipeOf(layers: string[]): Recipe {
   const has = (k: string) => layers.includes(k);
