@@ -134,3 +134,23 @@ test('photo roll: every photo once, reading order, filters by region', async () 
   // Public mode with nothing approved: an empty roll, never illustrations.
   assert.equal(photoRoll(setup('public').collection).length, 0);
 });
+
+test('intake: CSV round-trips and imports attach media to their entries in sheet order', async () => {
+  const { parseCsv, readIntake, writeIntake, applyImport } = await import('../src/lib/intake.ts');
+  assert.deepEqual(parseCsv('a,b\n"x, ""y""",z\n'), [['a', 'b'], ['x, "y"', 'z']]);
+  const sheet = readFileSync(new URL('../content/import-assets.csv', import.meta.url), 'utf8');
+  const rows = readIntake(sheet);
+  assert.equal(rows.length, 37);
+  assert.equal(readIntake(writeIntake(rows)).length, rows.length);
+  const cover = { ...rows.find((r) => r.mediaId === 'newport-cover')!, originalFilename: 'IMG_1.jpg', alt: 'Under the pier', publicApproved: true };
+  const detail = { ...rows.find((r) => r.mediaId === 'newport-detail')!, originalFilename: 'IMG_2.jpg', publicApproved: true };
+  const next = applyImport(raw, [
+    { row: cover, file: 'assets/photos/newport-cover.webp', width: 2400, height: 1600, type: 'image' },
+    { row: detail, file: 'assets/photos/newport-detail.webp', width: 1600, height: 1600, type: 'image' },
+  ]);
+  const t = next.trips.find((x) => x.slug === 'newport')!;
+  assert.equal(t.coverMediaId, 'newport-cover');
+  assert.deepEqual(t.mediaIds, ['newport-detail']);
+  assert.equal(next.media.find((m) => m.id === 'newport-detail')!.publicApproved, false, 'no alt text → stays private');
+  assert.equal(raw.trips.find((x) => x.slug === 'newport')!.coverMediaId, null, 'input untouched');
+});

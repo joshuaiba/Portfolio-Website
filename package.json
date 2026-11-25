@@ -10,7 +10,8 @@
     "check": "astro check",
     "test": "node --test tests/*.test.ts spotify/test.mjs",
     "verify": "npm run check && npm test && npm run build",
-    "owner:setup": "node scripts/owner-setup.ts"
+    "owner:setup": "node scripts/owner-setup.ts",
+    "import-media": "node scripts/import-media.ts"
   },
   "dependencies": {
     "@astrojs/vercel": "^11.0.22",
