@@ -418,8 +418,9 @@ export function layoutGroup(group: RouteGroup, index: number, ctx: LayoutContext
         break;
       }
       case 'tape':
+        // Passport: centred on the cover's top edge where it rests (the slip sits 6% low); passport.css moves the two together.
         box = recipe === 'passport'
-          ? attach(m, placed.find((l) => l.key === 'passport-cover')?.box ?? target, 0.5, 0.01, 0.38, aspect)
+          ? attach(m, placed.find((l) => l.key === 'passport-cover')?.box ?? target, 0.5, 0.06, 0.38, aspect)
           : attach(m, target, 0.5, 0.0, recipe === 'strip' ? 0.5 : 0.32, aspect);
         anchor ??= center(box);
         break;

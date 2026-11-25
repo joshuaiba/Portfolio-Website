@@ -1,0 +1,52 @@
+/* Passport pocket motion (board and field trips).
+   The cover draws a short way out of its pocket on hover or keyboard focus.
+   The kit (build/motion.css) rests it 6% low and snapped it 11% of its height
+   in 180 ms on a curve that covers most of the distance in the first frames;
+   here the rise is shorter, slower and eased at both ends. The tape is stuck
+   to the cover's top edge, so it travels the same distance. The pocket never
+   moves, and neither does the link's hit target. */
+
+.obj[data-recipe='passport'] {
+  /* One length for every moving part: a share of the object's own width. */
+  --passport-rise: 9cqi;
+  --passport-out: 380ms cubic-bezier(0.3, 0, 0.15, 1);
+  --passport-back: 300ms cubic-bezier(0.4, 0, 0.25, 1);
+}
+
+.obj[data-recipe='passport'] :is(.slip, [data-key='tape']) {
+  /* Only the transform animates; the shadow slides along unchanged. */
+  transition: transform var(--passport-back);
+  /* Kept on their own layers so the printed title looks the same at rest as
+     it does mid-slide (no re-raster pop when the motion starts or ends). */
+  will-change: transform;
+  /* Moving parts are not hit targets: the link's own box and the pocket are,
+     so the hover area is the same before, during and after the slide. */
+  pointer-events: none;
+}
+
+.obj[data-recipe='passport'] .slip {
+  transform: translateY(6%);
+}
+
+.obj[data-recipe='passport']:is(:hover, :focus-visible) :is(.slip, [data-key='tape']) {
+  transition: transform var(--passport-out);
+}
+
+.obj[data-recipe='passport']:is(:hover, :focus-visible) .slip {
+  transform: translateY(calc(6% - var(--passport-rise)));
+}
+
+.obj[data-recipe='passport']:is(:hover, :focus-visible) [data-key='tape'] {
+  transform: translateY(calc(0px - var(--passport-rise)));
+}
+
+/* Reduced motion: the cover stays where it rests; focus keeps its outline. */
+@media (prefers-reduced-motion: reduce) {
+  .obj[data-recipe='passport']:is(:hover, :focus-visible) .slip {
+    transform: translateY(6%);
+  }
+
+  .obj[data-recipe='passport']:is(:hover, :focus-visible) [data-key='tape'] {
+    transform: none;
+  }
+}

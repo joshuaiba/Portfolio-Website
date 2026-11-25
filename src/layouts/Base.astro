@@ -2,6 +2,7 @@
 import '../../build/motion.css';
 import '../styles/global.css';
 import '../styles/interactions.css';
+import '../styles/passport.css';
 import Masthead from '../components/Masthead.astro';
 import Lightbox from '../components/Lightbox.astro';
 import { mode } from '../lib/site.ts';
@@ -37,7 +38,7 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
     {(noindex || mode === 'draft') && <meta name="robots" content="noindex, nofollow" />}
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
-    <meta name="theme-color" content="#22344a" />
+    <meta name="theme-color" content="#374859" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
