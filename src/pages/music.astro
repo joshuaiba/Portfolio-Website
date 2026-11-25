@@ -1,22 +1,12 @@
 ---
 import Base from '../layouts/Base.astro';
 import Cabinet from '../components/Cabinet.astro';
-import { collection } from '../lib/site.ts';
 
-// The listening room. Until Spotify is connected (prompt 05) the shelves show
-// the labeled example collection.
-const visible = collection.music.publicVisible;
+// The listening room. The cabinet loads the owner's published Spotify
+// snapshot when one is shared (prompt 05), the owner's private live preview
+// with ?preview=1, and otherwise the labeled example collection.
 ---
 
 <Base title="The listening room" surface="walnut" description="Joshua’s top tracks and artists, shelved as records.">
-  {
-    visible ? (
-      <Cabinet source="example" />
-    ) : (
-      <section class="reading">
-        <h1>The listening room</h1>
-        <p class="muted">The listening room isn’t public yet.</p>
-      </section>
-    )
-  }
+  <Cabinet source="auto" />
 </Base>

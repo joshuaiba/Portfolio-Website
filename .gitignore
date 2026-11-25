@@ -8,3 +8,4 @@ dist
 .env.*
 design/On-My-Board.pdf
 .data
+!.env.example
