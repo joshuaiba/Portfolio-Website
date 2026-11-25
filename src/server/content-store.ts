@@ -245,7 +245,9 @@ export function publishProblems(draft: RawCollection, kind: Kind, slug: string):
   if (!title) problems.push('Add a title first.');
   const heroId = kind === 'projects' ? (row as RawProject).overviewMediaId : (row as RawTrip | RawEvent).coverMediaId;
   const hero = draft.media.find((m) => m.id === heroId);
-  if (!hero) problems.push(kind === 'projects' ? 'Choose an overview screenshot first.' : 'Choose a cover photo first.');
+  // A project can be published on its repository link alone.
+  if (kind === 'projects' && !hero && safeUrl((row as RawProject).repoUrl)) return problems;
+  if (!hero) problems.push(kind === 'projects' ? 'Add a repository link or choose an overview screenshot first.' : 'Choose a cover photo first.');
   else if (!hero.publicApproved) problems.push('Mark the cover photo “OK to show publicly” in Photos first.');
   else if (!hero.alt?.trim()) problems.push('Describe the cover photo (alt text) in Photos first.');
   return problems;
