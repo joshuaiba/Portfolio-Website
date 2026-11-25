@@ -1,30 +1,42 @@
 ---
 /**
- * Curator's desk (private). Owner sign-in, then one panel per collection.
- * Music: connect Spotify, preview privately, publish or unpublish the
- * listening room. Content panels are added with prompt 09.
+ * Curator's desk (private; design/screens/12-studio.jpg).
+ * Owner sign-in, then one panel per collection: draft / preview / publish for
+ * trips, shows and projects; photo uploads with alt text, captions, credits,
+ * crop focus and public approval; the About details; and Music sharing.
+ * Every save is versioned: a stale form is refused with an explanation and
+ * the typed values are kept.
  */
 import Base from '../../layouts/Base.astro';
+import EntryEditor from '../../components/studio/EntryEditor.astro';
+import PhotosPanel from '../../components/studio/PhotosPanel.astro';
+import AboutPanel from '../../components/studio/AboutPanel.astro';
 import '../../styles/studio.css';
 import { ConfigError, serverEnv } from '../../server/env.ts';
 import { spotifyDeps } from '../../server/context.ts';
+import { getStore, type Versioned } from '../../server/store.ts';
 import { status as spotifyStatus } from '../../server/spotify.ts';
+import * as content from '../../server/content-store.ts';
+import { fileCollection } from '../../lib/site.ts';
+import type { RawCollection } from '../../lib/content.ts';
 
 export const prerender = false;
 
 const TABS = [
-  { id: 'trips', label: 'Trips' },
-  { id: 'shows', label: 'Shows' },
-  { id: 'projects', label: 'Projects' },
+  { id: 'trips', label: 'Trips', kind: 'trips' },
+  { id: 'shows', label: 'Shows', kind: 'events' },
+  { id: 'projects', label: 'Projects', kind: 'projects' },
   { id: 'photos', label: 'Photos' },
+  { id: 'about', label: 'About' },
   { id: 'music', label: 'Music' },
 ] as const;
-type Tab = (typeof TABS)[number]['id'];
+type TabId = (typeof TABS)[number]['id'];
 
 const env = serverEnv();
 const owner = Astro.locals.owner;
 const q = Astro.url.searchParams;
-const tab: Tab = (TABS.find((t) => t.id === q.get('tab'))?.id ?? 'trips') as Tab;
+let tab: TabId = (TABS.find((t) => t.id === q.get('tab'))?.id ?? 'trips') as TabId;
+let entrySlug = q.get('entry');
 const signInReady = Boolean(env.ownerPasswordHash && env.sessionSecret);
 
 const NOTICES: Record<string, string> = {
@@ -34,6 +46,16 @@ const NOTICES: Record<string, string> = {
   published: 'The listening room is public. Visitors see the snapshot you just took.',
   refreshed: 'The shared snapshot was refreshed from Spotify.',
   unpublished: 'The listening room is private again. The shared snapshot was deleted.',
+  saved: 'Draft saved. Nothing public changed.',
+  'entry-published': 'Published. The public pages rebuild in about a minute.',
+  'entry-published-local': 'Published. On this machine, restart the dev server or rebuild to see it on the public pages.',
+  'entry-published-hook-failed': 'Published, but the rebuild couldn’t be started. Redeploy from Vercel, or check DEPLOY_HOOK_URL.',
+  'entry-unpublished': 'Unpublished. It disappears from the public pages after the rebuild.',
+  'trip-added': 'Trip added as a private draft. Give it photos and a cover, then publish.',
+  uploaded: 'Photo added. Check the crop focus, then mark it OK to show publicly.',
+  'media-saved': 'Photo details saved.',
+  'about-saved': 'About details saved as a draft.',
+  'about-published': 'About details published.',
 };
 const ERRORS: Record<string, string> = {
   login: 'That password didn’t match.',
@@ -46,21 +68,149 @@ const ERRORS: Record<string, string> = {
   rate: 'Spotify is rate limiting requests. Wait a minute, then try again.',
   reconnect: 'Spotify access expired or was revoked. Connect again.',
   forbidden: 'Spotify refused the request. Check that your account is on the app’s user allowlist in the Spotify dashboard.',
+  'upload-missing': 'Choose a photo to upload.',
+  'upload-entry': 'Choose which trip, show or project the photo belongs to.',
+  'upload-alt': 'Describe the photo (alt text) before uploading.',
+  'upload-type': 'That file isn’t a photo the studio can read. Use JPEG, PNG, WebP, HEIC or AVIF.',
+  'upload-size': 'That photo is over 25 MB. Export a smaller copy and try again.',
+  'upload-failed': 'The upload couldn’t be stored. Check the storage settings, then try again.',
 };
-const notice = NOTICES[q.get('notice') ?? ''];
+let notice: string | undefined = NOTICES[q.get('notice') ?? ''];
 const error = ERRORS[q.get('error') ?? ''];
 
-let music: Awaited<ReturnType<typeof spotifyStatus>> | null = null;
+// ---- content ---------------------------------------------------------
+let draft: Versioned<RawCollection> | null = null;
 let storageProblem: string | null = null;
-if (owner && tab === 'music') {
+let formErrors: content.FieldErrors = {};
+let formValues: Record<string, string | string[]> | null = null;
+let actionError: string | null = null;
+let problems: string[] = [];
+
+const tabFor = (kind: content.Kind) => (kind === 'events' ? 'shows' : kind) as TabId;
+const values = (form: FormData) => {
+  const out: Record<string, string | string[]> = {};
+  for (const key of new Set(form.keys())) {
+    const all = form.getAll(key).map(String);
+    out[key] = key === 'mediaIds' || key === 'detailMediaIds' ? all : all[0];
+  }
+  return out;
+};
+const when = (iso: string | null | undefined) =>
+  iso ? new Date(iso).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'America/Los_Angeles' }) : '—';
+
+if (owner) {
+  try {
+    const store = getStore();
+    if (Astro.request.method === 'POST') {
+      const form = await Astro.request.formData();
+      const intent = String(form.get('intent') ?? '');
+      const version = Number(form.get('version'));
+      const kind = String(form.get('kind') ?? '') as content.Kind;
+      const slug = String(form.get('slug') ?? '');
+      try {
+        const current = await content.loadDraft(store, fileCollection);
+        const mediaIds = new Set(current.value.media.map((m) => m.id));
+        if (['save', 'preview', 'publish'].includes(intent)) {
+          tab = tabFor(kind);
+          entrySlug = slug;
+          const fields = content.parseEntryForm(kind, form, mediaIds);
+          const saved = await content.saveEntry(store, kind, slug, fields, version);
+          if (intent === 'preview') return Astro.redirect(`/studio/preview/${kind}/${slug}`, 303);
+          if (intent === 'publish') {
+            await content.publishEntry(store, kind, slug, saved.version);
+            const rebuild = await content.requestRebuild(env.deployHookUrl);
+            const code = rebuild === 'queued' ? 'entry-published' : rebuild === 'skipped' ? 'entry-published-local' : 'entry-published-hook-failed';
+            return Astro.redirect(`/studio?tab=${tab}&entry=${slug}&notice=${code}`, 303);
+          }
+          return Astro.redirect(`/studio?tab=${tab}&entry=${slug}&notice=saved`, 303);
+        }
+        if (intent === 'unpublish') {
+          tab = tabFor(kind);
+          entrySlug = slug;
+          await content.unpublishEntry(store, kind, slug, version);
+          await content.requestRebuild(env.deployHookUrl);
+          return Astro.redirect(`/studio?tab=${tab}&entry=${slug}&notice=entry-unpublished`, 303);
+        }
+        if (intent === 'add-trip') {
+          tab = 'trips';
+          const name = String(form.get('name') ?? '').trim().slice(0, 80);
+          const newSlug = String(form.get('newSlug') ?? '').trim();
+          if (!name) throw new content.ValidationError({ name: 'Give the trip a name.' });
+          await content.addTrip(store, newSlug, name, version);
+          return Astro.redirect(`/studio?tab=trips&entry=${newSlug}&notice=trip-added`, 303);
+        }
+        if (intent === 'save-media') {
+          tab = 'photos';
+          const id = String(form.get('mediaId') ?? '');
+          const alt = String(form.get('alt') ?? '').trim().slice(0, 300);
+          if (!alt) throw new content.ValidationError({ alt: 'Alt text can’t be empty.' });
+          const clamp = (v: FormDataEntryValue | null) => Math.min(1, Math.max(0, Number(v) || 0.5));
+          await content.saveMedia(
+            store,
+            id,
+            {
+              alt,
+              caption: String(form.get('caption') ?? '').trim().slice(0, 200) || null,
+              credit: String(form.get('credit') ?? '').trim().slice(0, 120) || null,
+              focalX: clamp(form.get('focalX')),
+              focalY: clamp(form.get('focalY')),
+              publicApproved: form.get('publicApproved') === 'yes',
+            },
+            version,
+          );
+          return Astro.redirect(`/studio?tab=photos&notice=media-saved#media-${id}`, 303);
+        }
+        if (intent === 'save-about' || intent === 'publish-about') {
+          tab = 'about';
+          const about = content.parseAboutForm(form, current.value.about.name);
+          const saved = await content.saveAbout(store, about, version);
+          if (intent === 'publish-about') {
+            await content.publishAbout(store, saved.version);
+            await content.requestRebuild(env.deployHookUrl);
+            return Astro.redirect('/studio?tab=about&notice=about-published', 303);
+          }
+          return Astro.redirect('/studio?tab=about&notice=about-saved', 303);
+        }
+        actionError = 'That action isn’t recognized. Reload the page and try again.';
+      } catch (e) {
+        Astro.response.status = 422;
+        formValues = values(form);
+        if (e instanceof content.ValidationError) {
+          formErrors = e.fields;
+          actionError = 'Some fields need attention. Nothing was saved.';
+        } else if (e instanceof content.ConflictError) {
+          actionError = `This was saved somewhere else at ${when(e.current.updatedAt)} after you opened it. Your edits are still below: compare them with the latest version (reload in another tab), then save again to keep yours.`;
+          formValues.version = String(e.current.version);
+        } else if (e instanceof content.PublishError) {
+          problems = [e.message];
+          actionError = 'Your draft was saved, but it isn’t published yet.';
+          formValues = null;
+        } else {
+          actionError = e instanceof Error ? e.message : 'Saving failed. Try again.';
+        }
+      }
+    }
+    draft = await content.loadDraft(store, fileCollection);
+  } catch (e) {
+    storageProblem = e instanceof ConfigError ? e.message : 'Storage couldn’t be reached.';
+  }
+}
+
+const activeTab = TABS.find((t) => t.id === tab)!;
+const kind = 'kind' in activeTab ? (activeTab.kind as content.Kind) : null;
+const rows = draft && kind ? (draft.value[kind] as unknown as (Record<string, unknown> & { slug: string; visibility: string })[]) : [];
+const entry = rows.find((r) => r.slug === entrySlug) ?? null;
+const titleOf = (r: Record<string, unknown>) => String(r.name ?? r.title ?? r.slug);
+
+let music: Awaited<ReturnType<typeof spotifyStatus>> | null = null;
+if (owner && tab === 'music' && !storageProblem) {
   try {
     music = await spotifyStatus(spotifyDeps());
   } catch (e) {
     storageProblem = e instanceof ConfigError ? e.message : 'Storage couldn’t be reached.';
   }
 }
-const when = (iso: string | null | undefined) =>
-  iso ? new Date(iso).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'America/Los_Angeles' }) : '—';
+if (actionError) notice = undefined;
 ---
 
 <Base title="Curator’s desk" noindex description="Private editing desk.">
@@ -96,14 +246,16 @@ const when = (iso: string | null | undefined) =>
 
       {notice && <p class="notice" role="status">{notice}</p>}
       {error && <p class="alert" role="alert">{error}</p>}
+      {actionError && <p class="alert" role="alert">{actionError}</p>}
+      {storageProblem && <p class="alert">{storageProblem}</p>}
 
       {
         !owner && !signInReady && (
           <>
             <p>Owner sign-in isn’t set up on this server yet.</p>
             <p>
-              Set <code>OWNER_PASSWORD_HASH</code> and <code>SESSION_SECRET</code> in the environment (see <code>docs/OWNER-SETUP.md</code>), then
-              reload this page.
+              Set <code>OWNER_PASSWORD_HASH</code> and <code>SESSION_SECRET</code> (run <code>npm run owner:setup</code>; see{' '}
+              <code>docs/OWNER-SETUP.md</code>), then reload this page.
             </p>
           </>
         )
@@ -124,74 +276,133 @@ const when = (iso: string | null | undefined) =>
       }
 
       {
-        owner && tab === 'music' && (
+        owner && draft && kind && (
           <>
-            <h2>The listening room</h2>
-            {storageProblem && <p class="alert">{storageProblem}</p>}
-            {music && (
+            <h2>{activeTab.label}</h2>
+            <ul class="entry-list">
+              {rows.map((r) => (
+                <li>
+                  <a href={`/studio?tab=${tab}&entry=${r.slug}`} aria-current={r.slug === entrySlug ? 'page' : undefined}>
+                    {titleOf(r)}
+                  </a>{' '}
+                  <span class="badge">{r.visibility === 'public' ? 'Public' : 'Draft'}</span>
+                </li>
+              ))}
+            </ul>
+            {entry ? (
               <>
-                <dl class="status-list">
-                  <dt>Spotify</dt>
-                  <dd>{!music.configured ? 'Not configured on the server' : music.connected ? `Connected ${when(music.connectedAt)}` : 'Not connected'}</dd>
-                  <dt>Public room</dt>
-                  <dd>{music.published ? `Shared · snapshot ${when(music.publishedAt)}` : 'Private · visitors see the example shelves'}</dd>
-                </dl>
-                <p>
-                  Connecting asks Spotify for read access to your top tracks and artists (<span class="mono">user-top-read</span>). Your
-                  tokens are encrypted and stay on the server; visitors never connect to your account.
-                </p>
-                <div class="actions">
-                  {music.connected ? (
-                    <form method="post" action="/studio/spotify/disconnect" class="inline-form">
-                      <button class="btn">Disconnect Spotify</button>
-                    </form>
-                  ) : (
-                    <form method="post" action="/studio/spotify/connect" class="inline-form">
-                      <button class="btn btn-primary" disabled={!music.configured}>
-                        Connect Spotify
-                      </button>
-                    </form>
-                  )}
-                  {music.connected && (
-                    <a class="btn" href="/music?preview=1">
-                      Preview
-                    </a>
-                  )}
-                </div>
-
-                <h2>Sharing</h2>
-                <p>
-                  Publishing takes a snapshot of your top tracks and artists for all three windows — titles, artists, artwork and Spotify
-                  links, in Spotify’s order — and shows it in the public listening room. It refreshes once a day while shared.
-                  Unpublishing deletes the snapshot immediately; disconnecting does too.
-                </p>
-                <div class="actions">
-                  {music.published ? (
-                    <>
-                      <form method="post" action="/studio/music/refresh" class="inline-form">
-                        <button class="btn" disabled={!music.connected}>Refresh snapshot</button>
-                      </form>
-                      <form method="post" action="/studio/music/unpublish" class="inline-form">
-                        <button class="btn">Unpublish</button>
-                      </form>
-                    </>
-                  ) : (
-                    <form method="post" action="/studio/music/publish" class="inline-form">
-                      <button class="btn btn-primary" disabled={!music.connected}>
-                        Publish
-                      </button>
-                    </form>
-                  )}
-                </div>
+                <h2>{titleOf(entry)}</h2>
+                <EntryEditor
+                  kind={kind}
+                  row={entry}
+                  media={draft.value.media}
+                  version={formValues?.version ? Number(formValues.version) : draft.version}
+                  errors={formErrors}
+                  values={formValues}
+                  problems={problems}
+                />
               </>
+            ) : (
+              <p class="muted">Choose an entry to edit.</p>
+            )}
+            {kind === 'trips' && (
+              <details class="add-trip" open={Boolean(formErrors.slug || formErrors.name) || undefined}>
+                <summary>Add a trip</summary>
+                <form method="post" action="/studio" class="entry-form" novalidate>
+                  <input type="hidden" name="intent" value="add-trip" />
+                  <input type="hidden" name="version" value={draft.version} />
+                  <div class="field">
+                    <label for="t-name">Place</label>
+                    <input id="t-name" name="name" type="text" required aria-invalid={formErrors.name ? 'true' : undefined} />
+                    {formErrors.name && <p class="error-text">{formErrors.name}</p>}
+                  </div>
+                  <div class="field">
+                    <label for="t-slug">Address</label>
+                    <input id="t-slug" name="newSlug" type="text" required pattern="[a-z0-9]+(-[a-z0-9]+)*" aria-invalid={formErrors.slug ? 'true' : undefined} />
+                    <p class="hint">Lowercase with hyphens; the page will be /field-trips/&lt;address&gt;.</p>
+                    {formErrors.slug && <p class="error-text">{formErrors.slug}</p>}
+                  </div>
+                  <div class="actions">
+                    <button class="btn">Add trip</button>
+                  </div>
+                </form>
+              </details>
             )}
           </>
         )
       }
 
+      {owner && draft && tab === 'photos' && <PhotosPanel draft={draft.value} version={draft.version} />}
+
       {
-        owner && tab !== 'music' && (
-          <p class="muted">Editing for {TABS.find((t) => t.id === tab)?.label.toLowerCase()} arrives with the content editor.</p>
+        owner && draft && tab === 'about' && (
+          <>
+            <h2>About & contact</h2>
+            <AboutPanel about={draft.value.about} version={draft.version} errors={formErrors} values={formValues} />
+          </>
+        )
+      }
+
+      {
+        owner && tab === 'music' && music && (
+          <>
+            <h2>The listening room</h2>
+            <dl class="status-list">
+              <dt>Spotify</dt>
+              <dd>{!music.configured ? 'Not configured on the server' : music.connected ? `Connected ${when(music.connectedAt)}` : 'Not connected'}</dd>
+              <dt>Public room</dt>
+              <dd>{music.published ? `Shared · snapshot ${when(music.publishedAt)}` : 'Private · visitors see the example shelves'}</dd>
+            </dl>
+            <p>
+              Connecting asks Spotify for read access to your top tracks and artists (<span class="mono">user-top-read</span>). Your tokens are
+              encrypted and stay on the server; visitors never connect to your account.
+            </p>
+            <div class="actions">
+              {music.connected ? (
+                <form method="post" action="/studio/spotify/disconnect" class="inline-form">
+                  <button class="btn">Disconnect Spotify</button>
+                </form>
+              ) : (
+                <form method="post" action="/studio/spotify/connect" class="inline-form">
+                  <button class="btn btn-primary" disabled={!music.configured}>
+                    Connect Spotify
+                  </button>
+                </form>
+              )}
+              {music.connected && (
+                <a class="btn" href="/music?preview=1">
+                  Preview
+                </a>
+              )}
+            </div>
+
+            <h2>Sharing</h2>
+            <p>
+              Publishing takes a snapshot of your top tracks and artists for all three windows — titles, artists, artwork and Spotify links, in
+              Spotify’s order — and shows it in the public listening room. It refreshes once a day while shared. Unpublishing deletes the
+              snapshot immediately; disconnecting does too.
+            </p>
+            <div class="actions">
+              {music.published ? (
+                <>
+                  <form method="post" action="/studio/music/refresh" class="inline-form">
+                    <button class="btn" disabled={!music.connected}>
+                      Refresh snapshot
+                    </button>
+                  </form>
+                  <form method="post" action="/studio/music/unpublish" class="inline-form">
+                    <button class="btn">Unpublish</button>
+                  </form>
+                </>
+              ) : (
+                <form method="post" action="/studio/music/publish" class="inline-form">
+                  <button class="btn btn-primary" disabled={!music.connected}>
+                    Publish
+                  </button>
+                </form>
+              )}
+            </div>
+          </>
         )
       }
     </section>

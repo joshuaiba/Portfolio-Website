@@ -252,3 +252,146 @@
     grid-column: 1;
   }
 }
+
+/* ---- Content editor ---- */
+.entry-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+  font: italic 400 1.2rem / 1.4 var(--serif);
+}
+
+.entry-list a[aria-current='page'] {
+  text-decoration-thickness: 2px;
+}
+
+.checks {
+  display: grid;
+  gap: 6px;
+  font-size: 0.98rem;
+}
+
+.cover-proof {
+  display: block;
+  width: min(260px, 100%);
+  height: auto;
+  margin-top: 12px;
+  padding: 8px 8px 22px;
+  background: #fbf7ef;
+  box-shadow: 2px 5px 8px #2b241c55;
+  transform: rotate(-1.5deg);
+}
+
+.add-trip {
+  margin-top: 28px;
+}
+
+.add-trip summary {
+  cursor: pointer;
+  font: italic 400 1.2rem / 1.4 var(--serif);
+}
+
+.media-card {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: 22px;
+  padding: 22px 0;
+  border-top: 1px solid #2b241c33;
+}
+
+.media-crop {
+  --fx: 50%;
+  --fy: 50%;
+}
+
+.focal-pick {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  background: none;
+  border: 0;
+  cursor: crosshair;
+}
+
+.focal-pick img {
+  width: 100%;
+  height: auto;
+}
+
+.focal-mark {
+  position: absolute;
+  left: var(--fx);
+  top: var(--fy);
+  width: 22px;
+  height: 22px;
+  margin: -11px 0 0 -11px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px #000a;
+  pointer-events: none;
+}
+
+.crop-previews {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 0.8fr;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.crop-previews figure {
+  margin: 0;
+}
+
+.crop-previews img {
+  width: 100%;
+  height: auto;
+  object-fit: cover;
+  object-position: var(--fx) var(--fy);
+  background: #ddd;
+}
+
+.crop-previews figcaption {
+  font: 400 0.75rem / 1.4 var(--mono);
+}
+
+.media-form .field {
+  grid-template-columns: minmax(90px, 30%) minmax(0, 1fr);
+  margin-bottom: 10px;
+}
+
+.approve {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font: italic 400 1.1rem / 1.3 var(--serif);
+}
+
+.preview-banner {
+  position: relative;
+  z-index: 60;
+  margin: calc(var(--mast-h) + 8px) auto 0;
+  width: fit-content;
+  padding: 6px 14px;
+  font: 400 0.85rem / 1.5 var(--mono);
+  color: #fffaf0;
+  background: #7a2e1cdd;
+  border-radius: 3px;
+}
+
+.preview-banner a {
+  color: inherit;
+}
+
+@media (max-width: 767.98px) {
+  .media-card {
+    grid-template-columns: 1fr;
+  }
+
+  .preview-banner {
+    margin-top: 8px;
+  }
+}

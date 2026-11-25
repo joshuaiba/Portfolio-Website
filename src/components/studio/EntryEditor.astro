@@ -1,0 +1,155 @@
+---
+/**
+ * The proof sheet for one entry (design/screens/12-studio.jpg). Ordinary
+ * labeled inputs; Save draft, Preview and Publish all submit this same form,
+ * so they act on the same version.
+ */
+import type { ApprovedMediaRecord } from '../../lib/media.ts';
+import type { Kind, FieldErrors } from '../../server/content-store.ts';
+
+interface Props {
+  kind: Kind;
+  row: Record<string, unknown> & { slug: string; visibility: string };
+  media: ApprovedMediaRecord[];
+  version: number;
+  errors?: FieldErrors;
+  values?: Record<string, string | string[]> | null;
+  problems?: string[];
+}
+const { kind, row, media, version, errors = {}, values = null, problems = [] } = Astro.props;
+
+const images = media.filter((m) => m.type !== 'video');
+const videos = media.filter((m) => m.type === 'video');
+const mine = (m: ApprovedMediaRecord) => m.entrySlug === row.slug && m.collection === kind;
+const sorted = [...images].sort((a, b) => Number(mine(b)) - Number(mine(a)));
+
+const raw = (name: string): unknown => (values ? values[name] : row[name]);
+const val = (name: string): string => {
+  const v = raw(name);
+  if (Array.isArray(v)) {
+    if (name === 'stack') return v.join(', ');
+    if (name === 'evidence') return (v as { label: string; url: string }[]).map((e) => (typeof e === 'string' ? e : `${e.label} | ${e.url}`)).join('\n');
+    return v.join(',');
+  }
+  return v == null ? '' : String(v);
+};
+const list = (name: string): string[] => {
+  const v = raw(name);
+  return Array.isArray(v) ? v.map(String) : [];
+};
+const err = (name: string) => errors[name];
+const id = (name: string) => `f-${name}`;
+
+type Field = { name: string; label: string; type?: 'text' | 'textarea' | 'url'; hint?: string; list?: string };
+const FIELDS: Record<Kind, Field[]> = {
+  trips: [
+    { name: 'name', label: 'Place' },
+    { name: 'region', label: 'Section', hint: 'Journal heading, e.g. Coast or Mountains.', list: 'regions' },
+    { name: 'date', label: 'When', hint: 'As you’d like it shown, e.g. “Summer 2025”.' },
+    { name: 'note', label: 'Note', type: 'textarea', hint: 'What happened that you still think about. Shown in your own words.' },
+  ],
+  events: [
+    { name: 'title', label: 'Title' },
+    { name: 'category', label: 'Kind', hint: 'Printed on the ticket, e.g. Festival or Concert.' },
+    { name: 'date', label: 'Date' },
+    { name: 'venue', label: 'Venue' },
+    { name: 'favoriteMoment', label: 'Moment', type: 'textarea', hint: 'The set, song or moment that made it.' },
+  ],
+  projects: [
+    { name: 'title', label: 'Title' },
+    { name: 'summary', label: 'In a line', hint: 'What it is, in your words.' },
+    { name: 'role', label: 'Role', hint: 'What you built or owned.' },
+    { name: 'stack', label: 'Stack', hint: 'Comma separated.' },
+    { name: 'liveUrl', label: 'Live link', type: 'url' },
+    { name: 'repoUrl', label: 'Source', type: 'url' },
+    { name: 'evidence', label: 'Evidence', type: 'textarea', hint: 'One per line: Label | https://…' },
+  ],
+};
+const hero = kind === 'projects' ? 'overviewMediaId' : 'coverMediaId';
+const supporting = kind === 'projects' ? 'detailMediaIds' : 'mediaIds';
+const clip = kind === 'projects' ? 'demoId' : 'clipId';
+const heroMedia = media.find((m) => m.id === val(hero));
+const isPublic = row.visibility === 'public';
+const label = (m: ApprovedMediaRecord) => `${m.id}${m.caption ? ` — ${m.caption}` : ''}${m.publicApproved ? '' : ' (private)'}`;
+---
+
+<form method="post" action="/studio" class="entry-form" novalidate>
+  <input type="hidden" name="kind" value={kind} />
+  <input type="hidden" name="slug" value={row.slug} />
+  <input type="hidden" name="version" value={version} />
+  <p class="mono">{isPublic ? 'Public · publishing again replaces what visitors see' : 'Private draft · visitors can’t see this entry'}</p>
+
+  {
+    FIELDS[kind].map((f) => (
+      <div class="field">
+        <label for={id(f.name)}>{f.label}</label>
+        {f.type === 'textarea' ? (
+          <textarea id={id(f.name)} name={f.name} aria-invalid={err(f.name) ? 'true' : undefined} aria-describedby={`${id(f.name)}-hint ${id(f.name)}-err`}>{val(f.name)}</textarea>
+        ) : (
+          <input
+            id={id(f.name)}
+            name={f.name}
+            type={f.type === 'url' ? 'url' : 'text'}
+            value={val(f.name)}
+            list={f.list}
+            inputmode={f.type === 'url' ? 'url' : undefined}
+            aria-invalid={err(f.name) ? 'true' : undefined}
+            aria-describedby={`${id(f.name)}-hint ${id(f.name)}-err`}
+          />
+        )}
+        {f.hint && <p class="hint" id={`${id(f.name)}-hint`}>{f.hint}</p>}
+        {err(f.name) && <p class="error-text" id={`${id(f.name)}-err`}>{err(f.name)}</p>}
+      </div>
+    ))
+  }
+  <datalist id="regions"><option value="Coast"></option><option value="Mountains"></option><option value="Desert"></option><option value="City"></option></datalist>
+
+  <div class="field">
+    <label for={id(hero)}>{kind === 'projects' ? 'Overview' : 'Cover'}</label>
+    <div>
+      <select id={id(hero)} name={hero} aria-invalid={err(hero) ? 'true' : undefined}>
+        <option value="">— none yet —</option>
+        {sorted.map((m) => <option value={m.id} selected={m.id === val(hero)}>{label(m)}</option>)}
+      </select>
+      {heroMedia && <img class="cover-proof" src={heroMedia.file} alt={heroMedia.alt} width={heroMedia.width} height={heroMedia.height} />}
+    </div>
+    {err(hero) && <p class="error-text">{err(hero)}</p>}
+    {!images.length && <p class="hint">Upload photos in the Photos tab first.</p>}
+  </div>
+
+  {
+    images.length > 0 && (
+      <fieldset class="field">
+        <legend class="label-text">{kind === 'projects' ? 'Screens' : 'Photos'}</legend>
+        <div class="checks">
+          {sorted.map((m) => (
+            <label>
+              <input type="checkbox" name={supporting} value={m.id} checked={list(supporting).includes(m.id)} /> {label(m)}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+    )
+  }
+
+  {
+    videos.length > 0 && (
+      <div class="field">
+        <label for={id(clip)}>{kind === 'projects' ? 'Demo' : 'Clip'}</label>
+        <select id={id(clip)} name={clip}>
+          <option value="">— no clip —</option>
+          {videos.map((m) => <option value={m.id} selected={m.id === val(clip)}>{label(m)}</option>)}
+        </select>
+      </div>
+    )
+  }
+
+  {problems.length > 0 && <p class="alert" role="alert">Not published yet: {problems.join(' ')}</p>}
+
+  <div class="actions">
+    <button class="btn" name="intent" value="save">Save draft</button>
+    <button class="btn" name="intent" value="preview">Preview</button>
+    <button class="btn btn-primary" name="intent" value="publish">{isPublic ? 'Publish changes' : 'Publish'}</button>
+    {isPublic && <button class="btn btn-quiet" name="intent" value="unpublish">Unpublish</button>}
+  </div>
+</form>

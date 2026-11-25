@@ -1,0 +1,36 @@
+---
+/**
+ * Owner-only preview of a saved draft entry, rendered by the same components
+ * as the public page. Not cached, not indexed, never public.
+ */
+import Base from '../../../../layouts/Base.astro';
+import EventDetail from '../../../../components/detail/EventDetail.astro';
+import TripDetail from '../../../../components/detail/TripDetail.astro';
+import ProjectDetail from '../../../../components/detail/ProjectDetail.astro';
+import { fileCollection, hasOwnDrawing, makeSite } from '../../../../lib/site.ts';
+import { getStore } from '../../../../server/store.ts';
+import { loadDraft } from '../../../../server/content-store.ts';
+
+export const prerender = false;
+
+if (!Astro.locals.owner) return Astro.redirect('/studio', 303);
+const { kind, slug } = Astro.params;
+const draft = await loadDraft(getStore(), fileCollection);
+const site = makeSite(draft.value, 'draft');
+const list = kind === 'trips' ? site.collection.trips : kind === 'events' ? site.collection.events : kind === 'projects' ? site.collection.projects : [];
+const entry = list.find((e) => e.slug === slug);
+if (!entry) return new Response('That entry has no name yet, or doesn’t exist.', { status: 404 });
+const spec = site.siteMap.get(entry.path)!.spec;
+const own = hasOwnDrawing(entry.path);
+const tab = kind === 'events' ? 'shows' : kind;
+---
+
+<Base title={`Preview · ${entry.title}`} noindex>
+  <p class="preview-banner" role="note">
+    Preview of your saved draft (version {draft.version}) · not public ·
+    <a href={`/studio?tab=${tab}&entry=${slug}`}>Back to the desk</a>
+  </p>
+  {kind === 'events' && <EventDetail event={entry as never} spec={spec} ownDrawing={own} site={site} />}
+  {kind === 'trips' && <TripDetail trip={entry as never} spec={spec} ownDrawing={own} site={site} />}
+  {kind === 'projects' && <ProjectDetail project={entry as never} spec={spec} ownDrawing={own} site={site} />}
+</Base>

@@ -71,7 +71,7 @@ export interface RawCollection {
   trips: RawTrip[];
   events: RawEvent[];
   projects: RawProject[];
-  about: { name: string; publicContactLinks: { label: string; url: string }[] };
+  about: { name: string; bio?: string | null; publicContactLinks: { label: string; url: string }[] };
   media: ApprovedMediaRecord[];
 }
 
@@ -260,6 +260,7 @@ export function loadCollection(raw: RawCollection, options: LoadOptions): Collec
 
   const about = {
     name: raw.about.name,
+    bio: raw.about.bio ?? null,
     publicContactLinks: raw.about.publicContactLinks.filter((l) => /^(https:|mailto:)/.test(l.url)),
   };
 

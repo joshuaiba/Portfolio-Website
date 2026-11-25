@@ -1,0 +1,185 @@
+---
+/**
+ * Photos: upload with alt text, caption and credit; then set the crop focus
+ * (with live crop previews) and mark each photo OK to show publicly.
+ */
+import type { ApprovedMediaRecord } from '../../lib/media.ts';
+import type { RawCollection } from '../../lib/content.ts';
+
+interface Props {
+  draft: RawCollection;
+  version: number;
+}
+const { draft, version } = Astro.props;
+const entries = [
+  ...draft.trips.map((t) => ({ value: `trips:${t.slug}`, label: `Trip · ${t.name ?? t.slug}` })),
+  ...draft.events.map((e) => ({ value: `events:${e.slug}`, label: `Show · ${e.title ?? e.slug}` })),
+  ...draft.projects.map((p) => ({ value: `projects:${p.slug}`, label: `Project · ${p.title ?? p.slug}` })),
+];
+const ROLES = ['cover', 'detail', 'moment', 'stage', 'candid', 'overview', 'interaction', 'result'];
+const media: ApprovedMediaRecord[] = [...draft.media].reverse();
+const CROPS = [
+  { name: 'Print', ratio: '559 / 330' },
+  { name: 'Strip', ratio: '139 / 107' },
+  { name: 'Square', ratio: '1 / 1' },
+];
+---
+
+<section aria-labelledby="upload-title">
+  <h2 id="upload-title">Add a photo</h2>
+  <form method="post" action="/studio/media/upload" enctype="multipart/form-data" class="upload-form" data-upload>
+    <div class="field">
+      <label for="u-file">Photo</label>
+      <input id="u-file" name="file" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,image/avif" required />
+      <p class="hint">JPEG, PNG, WebP, HEIC or AVIF. Location and camera data are removed from the public copy; your original is stored encrypted.</p>
+    </div>
+    <div class="field">
+      <label for="u-entry">For</label>
+      <select id="u-entry" name="entry" required>
+        {entries.map((e) => <option value={e.value}>{e.label}</option>)}
+      </select>
+    </div>
+    <div class="field">
+      <label for="u-role">As</label>
+      <select id="u-role" name="role">
+        {ROLES.map((r) => <option value={r}>{r}</option>)}
+      </select>
+    </div>
+    <div class="field">
+      <label for="u-alt">Describe it</label>
+      <input id="u-alt" name="alt" type="text" required maxlength="300" />
+      <p class="hint">Alt text: what someone who can’t see the photo should know.</p>
+    </div>
+    <div class="field">
+      <label for="u-caption">Caption</label>
+      <input id="u-caption" name="caption" type="text" maxlength="200" />
+    </div>
+    <div class="field">
+      <label for="u-credit">Credit</label>
+      <input id="u-credit" name="credit" type="text" maxlength="120" />
+    </div>
+    <p class="hint" data-upload-note hidden></p>
+    <div class="actions"><button class="btn btn-primary">Upload</button></div>
+  </form>
+</section>
+
+<section aria-labelledby="library-title">
+  <h2 id="library-title">Photos ({media.length})</h2>
+  {media.length === 0 && <p class="muted">Nothing uploaded yet.</p>}
+  {
+    media.map((m) => (
+      <article class="media-card" id={`media-${m.id}`}>
+        <div class="media-crop" data-crop style={`--fx:${(m.focalX ?? 0.5) * 100}%;--fy:${(m.focalY ?? 0.5) * 100}%`}>
+          {m.type === 'video' ? (
+            <p class="mono">Clip · {m.id}</p>
+          ) : (
+            <>
+              <button type="button" class="focal-pick" data-focal-pick aria-label={`Set crop focus for ${m.id} by clicking the photo`}>
+                <img src={m.file} alt={m.alt} width={m.width} height={m.height} loading="lazy" />
+                <span class="focal-mark" aria-hidden="true" />
+              </button>
+              <div class="crop-previews" aria-label="Crop previews">
+                {CROPS.map((c) => (
+                  <figure>
+                    <img src={m.file} alt="" style={`aspect-ratio:${c.ratio}`} loading="lazy" />
+                    <figcaption>{c.name}</figcaption>
+                  </figure>
+                ))}
+              </div>
+            </>
+          )}
+        </div>
+        <form method="post" action="/studio" class="media-form">
+          <input type="hidden" name="intent" value="save-media" />
+          <input type="hidden" name="mediaId" value={m.id} />
+          <input type="hidden" name="version" value={version} />
+          <p class="mono">
+            {m.id} · {m.collection}/{m.entrySlug} · {m.width}×{m.height}
+          </p>
+          <div class="field">
+            <label for={`alt-${m.id}`}>Alt text</label>
+            <input id={`alt-${m.id}`} name="alt" type="text" value={m.alt} required maxlength="300" />
+          </div>
+          <div class="field">
+            <label for={`cap-${m.id}`}>Caption</label>
+            <input id={`cap-${m.id}`} name="caption" type="text" value={m.caption ?? ''} maxlength="200" />
+          </div>
+          <div class="field">
+            <label for={`cred-${m.id}`}>Credit</label>
+            <input id={`cred-${m.id}`} name="credit" type="text" value={m.credit ?? ''} maxlength="120" />
+          </div>
+          <div class="field">
+            <label for={`fx-${m.id}`}>Focus ←→</label>
+            <input id={`fx-${m.id}`} name="focalX" type="range" min="0" max="1" step="0.01" value={m.focalX ?? 0.5} data-focal="x" />
+          </div>
+          <div class="field">
+            <label for={`fy-${m.id}`}>Focus ↑↓</label>
+            <input id={`fy-${m.id}`} name="focalY" type="range" min="0" max="1" step="0.01" value={m.focalY ?? 0.5} data-focal="y" />
+          </div>
+          <label class="approve">
+            <input type="checkbox" name="publicApproved" value="yes" checked={m.publicApproved} /> OK to show publicly
+          </label>
+          <div class="actions">
+            <button class="btn btn-quiet">Save photo</button>
+          </div>
+        </form>
+      </article>
+    ))
+  }
+</section>
+
+<script>
+  // Live crop previews: sliders or a click on the photo move the focus.
+  document.querySelectorAll<HTMLElement>('.media-card').forEach((card) => {
+    const crop = card.querySelector<HTMLElement>('[data-crop]');
+    const x = card.querySelector<HTMLInputElement>('[data-focal="x"]');
+    const y = card.querySelector<HTMLInputElement>('[data-focal="y"]');
+    if (!crop || !x || !y) return;
+    const sync = () => {
+      crop.style.setProperty('--fx', `${Number(x.value) * 100}%`);
+      crop.style.setProperty('--fy', `${Number(y.value) * 100}%`);
+    };
+    x.addEventListener('input', sync);
+    y.addEventListener('input', sync);
+    card.querySelector<HTMLElement>('[data-focal-pick]')?.addEventListener('click', (e) => {
+      const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
+      const me = e as MouseEvent;
+      if (!me.clientX && !me.clientY) return; // keyboard activation: use the sliders
+      x.value = String(Math.round(((me.clientX - r.left) / r.width) * 100) / 100);
+      y.value = String(Math.round(((me.clientY - r.top) / r.height) * 100) / 100);
+      sync();
+    });
+  });
+
+  // Vercel functions accept requests up to ~4.5 MB. Larger photos are resized
+  // in the browser before upload (the canvas copy carries no metadata).
+  const form = document.querySelector<HTMLFormElement>('[data-upload]');
+  const note = document.querySelector<HTMLElement>('[data-upload-note]');
+  form?.addEventListener('submit', async (e) => {
+    const input = form.querySelector<HTMLInputElement>('input[type=file]');
+    const file = input?.files?.[0];
+    if (!file || file.size <= 4.2 * 1024 * 1024) return;
+    e.preventDefault();
+    try {
+      const bitmap = await createImageBitmap(file);
+      const scale = Math.min(1, 3600 / Math.max(bitmap.width, bitmap.height));
+      const canvas = new OffscreenCanvas(Math.round(bitmap.width * scale), Math.round(bitmap.height * scale));
+      canvas.getContext('2d')!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      let blob = await canvas.convertToBlob({ type: 'image/jpeg', quality: 0.9 });
+      if (blob.size > 4.2 * 1024 * 1024) blob = await canvas.convertToBlob({ type: 'image/jpeg', quality: 0.8 });
+      const data = new FormData(form);
+      data.set('file', new File([blob], file.name.replace(/\.\w+$/, '.jpg'), { type: 'image/jpeg' }));
+      if (note) {
+        note.hidden = false;
+        note.textContent = 'This photo is large, so it was resized in your browser before upload. Keep the full original on your device.';
+      }
+      const res = await fetch(form.action, { method: 'POST', body: data, redirect: 'follow' });
+      location.href = res.url;
+    } catch {
+      if (note) {
+        note.hidden = false;
+        note.textContent = 'This photo is over 4 MB and couldn’t be resized here. Export a smaller copy (under 4 MB) and try again.';
+      }
+    }
+  });
+</script>

@@ -1,0 +1,33 @@
+---
+import type { RawCollection } from '../../lib/content.ts';
+import type { FieldErrors } from '../../server/content-store.ts';
+
+interface Props {
+  about: RawCollection['about'];
+  version: number;
+  errors?: FieldErrors;
+  values?: Record<string, string | string[]> | null;
+}
+const { about, version, errors = {}, values = null } = Astro.props;
+const bio = values ? String(values.bio ?? '') : (about.bio ?? '');
+const links = values ? String(values.links ?? '') : about.publicContactLinks.map((l) => `${l.label} | ${l.url}`).join('\n');
+---
+
+<form method="post" action="/studio" class="entry-form" novalidate>
+  <input type="hidden" name="version" value={version} />
+  <div class="field">
+    <label for="a-bio">Bio</label>
+    <textarea id="a-bio" name="bio" maxlength="300">{bio}</textarea>
+    <p class="hint">One or two sentences that sound like you. Shown on the About & index page.</p>
+  </div>
+  <div class="field">
+    <label for="a-links">Contact</label>
+    <textarea id="a-links" name="links" aria-invalid={errors.links ? 'true' : undefined} aria-describedby="a-links-hint a-links-err">{links}</textarea>
+    <p class="hint" id="a-links-hint">One per line: Label | https://… (or Email | mailto:you@example.com). Only what you want public.</p>
+    {errors.links && <p class="error-text" id="a-links-err">{errors.links}</p>}
+  </div>
+  <div class="actions">
+    <button class="btn" name="intent" value="save-about">Save draft</button>
+    <button class="btn btn-primary" name="intent" value="publish-about">Publish</button>
+  </div>
+</form>
