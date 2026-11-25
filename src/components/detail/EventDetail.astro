@@ -2,11 +2,18 @@
 /**
  * A live memory (design/screens/04-flog.jpg, 05-daniel.jpg). Used by the
  * public page and by the studio preview, so both render the same version.
+ *
+ * The memory is part of the composition: title, category, date and venue head
+ * the liner note and are printed on the ticket; the favourite moment is
+ * handwritten on the white border of the largest print. Fields that are empty
+ * are left out. A note too long for the border moves to the reading sheet.
  */
+import '../../styles/live.css';
 import Scene from '../Scene.astro';
 import Clip from '../Clip.astro';
 import type { Entry, EventApproved } from '../../lib/content.ts';
 import type { RouteSpec } from '../../lib/routes.ts';
+import { layoutScene, type Box, type SceneOverrides } from '../../lib/scene.ts';
 import { site as defaultSite, type SiteContext } from '../../lib/site.ts';
 import { overridesFor } from '../../data/scene-overrides.ts';
 
@@ -22,29 +29,93 @@ const { detailPhotoResolver, media } = site;
 const a = event.approved;
 const photoFor = detailPhotoResolver(spec, [a.cover, ...a.media], ownDrawing);
 const groups = spec.groupsBackToFront;
+const baseOverrides = overridesFor(spec.drawing);
 const sheetIndex = groups.findIndex((g) => g.layers.includes('liner-note'));
-const ticketIndex = groups.findIndex((g) => g.layers.some((l) => l.startsWith('ticket-')) && !g.layers.includes('print-frame'));
-const meta = [a.date, a.venue].filter(Boolean).join(' · ');
+const ticketIndex = groups.findIndex((g) => g.layers.some((l) => l.startsWith('ticket-')));
+const facts = [a.category, a.date, a.venue].filter(Boolean);
+const ticketMeta = [a.date, a.venue].filter(Boolean);
 const clip = media.clip(a.clipId);
 const caption = a.cover?.caption ?? null;
-// Souvenir stubs pinned to a print read "Live".
-const stubLabels = Object.fromEntries(
-  groups.flatMap((g, i) => (g.layers.includes('print-frame') && g.layers.some((l) => l.startsWith('ticket-')) ? [[i, 'Live']] : [])),
-);
+
+// The favourite moment is handwritten on the bottom border of the largest
+// print. Its box comes from the frame's own aperture, so it follows the print
+// wherever a drawing puts it.
+const moment = a.favoriteMoment?.trim() || null;
+const NOTE_LIMIT = 110;
+const noteSize = !moment ? null : moment.length <= 46 ? 'l' : moment.length <= 80 ? 'm' : moment.length <= NOTE_LIMIT ? 's' : null;
+const placed = layoutScene(groups, { media, photoFor }, baseOverrides);
+const hero = placed
+  .flatMap((g) => g.layers.filter((l) => l.key === 'print-frame' && l.mounts.length).map((l) => ({ g, l, size: g.stage[2] * l.box.width * g.stage[3] * l.box.height })))
+  .sort((x, y) => y.size - x.size)[0];
+const borderOf = (frame: Box, [, y, , h]: number[]): Box => {
+  const top = y + h + 1.5;
+  return { left: frame.left + frame.width * 0.055, top: frame.top + (frame.height * top) / 100, width: frame.width * 0.89, height: (frame.height * (100 - top - 3.5)) / 100 };
+};
+const within = (b: Box, host: Box) => ({ x: ((b.left - host.left) / host.width) * 100, y: ((b.top - host.top) / host.height) * 100, w: (b.width / host.width) * 100, h: (b.height / host.height) * 100 });
+const round = (n: number) => Math.round(n * 100) / 100;
+const noteBox = hero && noteSize ? borderOf(hero.l.box, hero.l.mounts[0].rect) : null;
+const heroIsSheet = hero?.g.index === sheetIndex;
+const heroIsFree = hero && !heroIsSheet && hero.g.index !== ticketIndex;
+const sheetLabel = placed[sheetIndex]?.label?.box;
+// On the sheet the note rides in the sheet's label; on a print of its own it
+// is that print's label.
+const sheetNote = noteBox && heroIsSheet && sheetLabel ? within(noteBox, sheetLabel) : null;
+const printNote = noteBox && heroIsFree ? noteBox : null;
+const noteShown = Boolean(sheetNote || printNote);
+const printIndex = printNote && hero ? hero.g.index : -1;
+const overrides: SceneOverrides = printNote
+  ? { ...baseOverrides, [printIndex]: { ...baseOverrides[printIndex], label: printNote, labelStyle: 'script' } }
+  : baseOverrides;
+const longMoment = moment && !noteShown ? moment : null;
 ---
 
-<Scene spec={spec} photoFor={photoFor} overrides={overridesFor(spec.drawing)} labels={stubLabels} archive="/photos?filter=live">
+<Scene spec={spec} photoFor={photoFor} overrides={overrides} archive="/photos?filter=live">
+  <a slot="before" class="stage-extra paper-tag live-back" href="/live"><span><span aria-hidden="true">←</span> After hours</span></a>
   <Fragment slot={`g${sheetIndex}`}>
-    <p class="back-link"><a href="/live"><span aria-hidden="true">←</span> After hours</a></p>
-    <h1>{event.title}</h1>
-    {meta && <p class="mono">{meta}</p>}
-    {event.isDraft && <p><span class="badge">Draft</span></p>}
+    <div class="live-head">
+      <h1>{event.title}</h1>
+      {
+        (facts.length > 0 || event.isDraft) && (
+          <p class="live-facts">
+            {facts.map((fact) => (
+              <span>{fact}</span>
+            ))}
+            {event.isDraft && <span class="badge">Draft</span>}
+          </p>
+        )
+      }
+    </div>
+    {
+      sheetNote && (
+        <p class="live-note" data-size={noteSize} style={`--nx:${round(sheetNote.x)};--ny:${round(sheetNote.y)};--nw:${round(sheetNote.w)};--nh:${round(sheetNote.h)}`}>
+          <span>{moment}</span>
+        </p>
+      )
+    }
   </Fragment>
+  {
+    printNote && (
+      <Fragment slot={`g${printIndex}`}>
+        <p class="live-note" data-size={noteSize}>
+          <span>{moment}</span>
+        </p>
+      </Fragment>
+    )
+  }
   {
     ticketIndex >= 0 && (
       <Fragment slot={`g${ticketIndex}`}>
-        <span class="kicker">{event.title}</span>
-        {a.date && <span class="meta"><span>{a.date}</span></span>}
+        {a.category && <span class="kicker">{a.category}</span>}
+        <span class="title">{event.title}</span>
+        {
+          ticketMeta.length > 0 && (
+            <span class="meta">
+              {ticketMeta.map((fact) => (
+                <span>{fact}</span>
+              ))}
+            </span>
+          )
+        }
         <span class="stub" aria-hidden="true">
           <span>Admit<br />one</span>
           <span class="barcode" />
@@ -52,13 +123,20 @@ const stubLabels = Object.fromEntries(
       </Fragment>
     )
   }
-  {caption && <p slot="before" class="stage-extra caption-tape" style="left:47%;top:87%;width:21%;height:8%">{caption}</p>}
+  {caption && <p slot="before" class="stage-extra caption-tape live-caption">{caption}</p>}
+  <a slot="before" class="stage-extra live-next" href="/music"><span>Back to the listening room <span aria-hidden="true">→</span></span></a>
 </Scene>
 
-<article class="reading">
-  <nav class="crumbs" aria-label="Breadcrumb"><a href="/live">After hours</a> / {event.title}</nav>
-  {clip && <Clip clip={clip} />}
-  <h2>Favorite moment</h2>
-  {a.favoriteMoment ? <p>{a.favoriteMoment}</p> : <p class="muted">Joshua’s note about this show goes here once he writes it.</p>}
-  <p><a href="/music">Back to the listening room <span aria-hidden="true">→</span></a></p>
-</article>
+{
+  (clip || longMoment) && (
+    <article class="reading live-reading">
+      {clip && <Clip clip={clip} />}
+      {longMoment && (
+        <>
+          <h2>Favorite moment</h2>
+          <p>{longMoment}</p>
+        </>
+      )}
+    </article>
+  )
+}

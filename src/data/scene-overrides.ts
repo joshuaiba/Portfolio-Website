@@ -57,11 +57,29 @@ export const SCENE_OVERRIDES: Record<string, SceneOverrides> = {
     0: { areas: { 'ticket-coral': { x: 0.17, y: 0.73, w: 0.8, h: 0.36, ax: 0, ay: 0 } }, mobile: { width: 94, tilt: -2, align: 'center' } },
     1: { areas: { 'ticket-buff': { x: 0.22, y: 0.68, w: 0.76, h: 0.4, ax: 0, ay: 0 } }, mobile: { width: 94, tilt: 2, align: 'center' } },
   },
-  // The stage print takes most of the sheet; the title sits in the top band.
-  'design/screens/05-daniel.jpg': { 0: { label: { left: 4, top: 4, width: 60, height: 18 } } },
-  // The large print fills the liner note; the title sits beside the ticket.
+  // The stage print takes most of the sheet; title, small print and ticket
+  // stack in the left column.
+  'design/screens/05-daniel.jpg': {
+    0: { label: { left: 4.3, top: 4.5, width: 29, height: 20 } },
+    1: {
+      areas: {
+        'print-frame': { x: -0.08, y: 0.045, w: 1.16, h: 0.7, ay: 0 },
+        'ticket-buff': { x: -0.06, y: 0.645, w: 1.16, h: 0.4, ax: 0, ay: 0 },
+      },
+      mobile: { width: 78, tilt: -2, align: 'center' },
+    },
+    2: { areas: { 'print-frame': { x: -0.04, y: -0.02, w: 1.02, h: 1.1 } }, mobile: { width: 96, tilt: 1, align: 'center' } },
+  },
+  // The large print fills the liner note under a title band, pinned through
+  // its top edge; the strip is two frames long (the rest is cut off in live.css).
   'design/screens/04-flog.jpg': {
-    0: { areas: { 'print-frame': { x: 0.04, y: 0.2, w: 0.92, h: 0.78, ay: 1 } }, label: { left: 5, top: 3, width: 90, height: 16 } },
+    0: {
+      areas: { 'print-frame': { x: 0.06, y: 0.235, w: 0.88, h: 0.745, ay: 1 } },
+      label: { left: 5, top: 3.5, width: 90, height: 17 },
+      pin: { x: 0.5, y: 0.25, w: 0.05 },
+    },
+    1: { mobile: { width: 94, tilt: 2, align: 'center' } },
+    2: { areas: { 'photo-strip': { x: 0, y: 0, w: 1, h: 1.686, ay: 0 } }, mobile: { width: 50, tilt: -3, align: 'center' } },
   },
   // Bio on the upper sheet, cyanotype print lower left (11-index.jpg).
   'design/screens/11-index.jpg': {

@@ -1,0 +1,377 @@
+/* After hours: the live memories (design/screens/04-flog.jpg, 05-daniel.jpg).
+   Scoped to /live routes; group boxes come from build/routes.json and the
+   per-drawing areas from src/data/scene-overrides.ts. Type scales with the
+   object it is printed on (cqi), so the compositions hold at any board size. */
+
+.frame[data-route^='/live/'] {
+  /* Title size on the liner note, and one hundredth of a ticket's width. */
+  --live-title: 7.8cqi;
+  --live-facts: 1.9cqi;
+  --tu: 1cqi;
+}
+
+.frame[data-drawing$='05-daniel.jpg'] {
+  --live-title: 5.1cqi;
+  --live-facts: 1.2cqi;
+}
+
+/* ---- Liner note: title band ---- */
+
+.frame[data-route^='/live/'] .obj .label--sheet {
+  overflow: visible;
+  /* The sheet's text never blocks the print's enlarge button. */
+  pointer-events: none;
+}
+
+.frame[data-route^='/live/'] .obj .live-head {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45em;
+  padding-bottom: 0.5em;
+  border-bottom: 1.5px solid #2b241c99;
+}
+
+.frame[data-route^='/live/'] .obj .live-head h1 {
+  margin: 0;
+  font: italic 400 clamp(2.3rem, var(--live-title), 7.5rem) / 1.02 var(--serif);
+  letter-spacing: -0.012em;
+  white-space: nowrap;
+}
+
+.frame[data-route^='/live/'] .obj .live-facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 0;
+  font: 400 clamp(0.68rem, var(--live-facts), 1.5rem) / 1.5 var(--mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.live-facts span:not(.badge) + span:not(.badge)::before,
+.frame[data-route^='/live/'] .label--ticket .meta span + span::before {
+  content: '·';
+  margin: 0 0.55em;
+}
+
+.live-facts .badge {
+  margin-left: 1em;
+  font-size: 0.72em;
+  letter-spacing: 0.1em;
+}
+
+/* ---- The favourite moment, handwritten on a print's white border ---- */
+
+.frame[data-route^='/live/'] .obj .live-note {
+  display: grid;
+  place-items: center;
+  margin: 0;
+  container-type: inline-size;
+  color: #2b241ceb;
+  text-align: center;
+  rotate: -1.2deg;
+  pointer-events: none;
+}
+
+.live-note span {
+  font: 500 6.3cqi / 1 var(--script);
+  text-wrap: balance;
+}
+
+.live-note[data-size='m'] span {
+  font-size: 5.5cqi;
+}
+
+.live-note[data-size='s'] span {
+  font-size: 4.6cqi;
+}
+
+/* On a print of its own the note is that print's label. */
+.frame[data-route^='/live/'] .obj .label--script {
+  align-items: stretch;
+  justify-content: center;
+  transform: none;
+  pointer-events: none;
+}
+
+.frame[data-route^='/live/'] .obj .label--script .live-note {
+  height: 100%;
+}
+
+/* ---- Tickets: category, title, date and venue ---- */
+
+.frame[data-drawing$='05-daniel.jpg'] .obj[data-recipe='print'] {
+  --tu: 1.16cqi;
+}
+
+.frame[data-route^='/live/'] .obj .label--ticket {
+  gap: 0.1em;
+}
+
+.frame[data-route^='/live/'] .obj .label--ticket .kicker {
+  display: block;
+  font-size: clamp(0.62rem, calc(var(--tu) * 3.6), 1.5rem);
+  letter-spacing: 0.2em;
+}
+
+.frame[data-route^='/live/'] .obj .label--ticket .title {
+  margin: 0.04em 0 0.12em;
+  font-size: clamp(1.2rem, calc(var(--tu) * 9.1), 5rem);
+  white-space: nowrap;
+}
+
+.frame[data-route^='/live/'] .obj .label--ticket .meta {
+  justify-content: flex-start;
+  gap: 0;
+  font-size: clamp(0.62rem, calc(var(--tu) * 3.6), 1.5rem);
+  letter-spacing: 0.12em;
+}
+
+.frame[data-route^='/live/'] .obj .label--ticket .stub {
+  font-size: clamp(0.6rem, calc(var(--tu) * 3.6), 1.5rem);
+}
+
+/* A stub tucked under a print sits a little askew; its text turns with it
+   (the label box starts 6% in and is 66% of the ticket wide). */
+.frame[data-route^='/live/'] .obj[data-recipe='print'] .layer[data-key^='ticket-'],
+.frame[data-route^='/live/'] .obj[data-recipe='print'] .label--ticket {
+  rotate: 5deg;
+}
+
+.frame[data-route^='/live/'] .obj[data-recipe='print'] .label--ticket {
+  transform-origin: 66.67% 50%;
+}
+
+/* ---- Photo strip: two frames long, cut below the second ---- */
+
+.frame[data-drawing$='04-flog.jpg'] .layer[data-key='photo-strip'] {
+  pointer-events: none;
+}
+
+.frame[data-drawing$='04-flog.jpg'] .layer[data-key='photo-strip'] > .cutout {
+  clip-path: inset(0 0 50.8% 0);
+}
+
+.frame[data-drawing$='04-flog.jpg'] .layer[data-key='photo-strip'] .mount:nth-of-type(n + 3) {
+  display: none;
+}
+
+.frame[data-drawing$='04-flog.jpg'] .layer[data-key='photo-strip'] .enlarge {
+  bottom: 50.8%;
+  pointer-events: auto;
+}
+
+/* ---- Loose paper: back tag, caption tape, the way on ---- */
+
+.live-back {
+  z-index: 41;
+}
+
+.live-next {
+  color: var(--ink);
+  font: italic 400 clamp(1.1rem, calc(var(--frame-w) * 0.0175), 2rem) / 1.2 var(--serif);
+  text-decoration: none;
+}
+
+.live-next:hover span,
+.live-next:focus-visible span {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+/* A clip, or a note too long for a print's border, on the reading sheet. */
+.live-reading {
+  font-size: clamp(1.15rem, 1.5vw, 1.4rem);
+}
+
+.live-reading h2 {
+  font-size: 1.5em;
+}
+
+@media (min-width: 768px) {
+  /* Tucked under the masthead, whatever height that has. */
+  .live-back {
+    left: 2.2%;
+    top: calc(var(--mast-h) + 1px);
+    width: max(15.5%, 150px);
+    height: 6.6%;
+    rotate: -3deg;
+  }
+
+  /* Camp Flog Gnaw: ticket and strip hang beside the sheet; a tag below them. */
+  .frame[data-drawing$='04-flog.jpg'] .obj[data-recipe='ticket'] {
+    rotate: 2.5deg;
+  }
+
+  .frame[data-drawing$='04-flog.jpg'] .obj[data-recipe='strip'] {
+    rotate: -3deg;
+  }
+
+  .frame[data-drawing$='04-flog.jpg'] .live-next {
+    left: 70.5%;
+    top: 84.6%;
+    width: 25.5%;
+    height: 6.8%;
+    display: grid;
+    place-items: center;
+    --paper: url('/assets/props/liner-note.webp');
+    rotate: 2deg;
+  }
+
+  .frame[data-drawing$='04-flog.jpg'] .live-caption {
+    left: 47%;
+    top: 88.6%;
+    width: 21%;
+    height: 7.4%;
+  }
+
+  /* Daniel Caesar: everything lies on the sheet. */
+  .frame[data-drawing$='05-daniel.jpg'] .live-back {
+    left: 1.2%;
+  }
+
+  .frame[data-drawing$='05-daniel.jpg'] .obj[data-recipe='print']:has(.layer[data-key^='ticket-']) {
+    rotate: -3deg;
+  }
+
+  .frame[data-drawing$='05-daniel.jpg'] .obj[data-recipe='print']:not(:has(.layer[data-key^='ticket-'])) {
+    rotate: 1deg;
+  }
+
+  .frame[data-drawing$='05-daniel.jpg'] .live-next {
+    left: 7.2%;
+    top: 84.8%;
+  }
+
+  .frame[data-drawing$='05-daniel.jpg'] .live-caption {
+    left: 68%;
+    top: 86.6%;
+    width: 21%;
+    height: 7.4%;
+  }
+
+  /* The note sits over the sheet's own print. */
+  .frame[data-route^='/live/'] .obj .label--sheet .live-note {
+    position: absolute;
+    left: calc(var(--nx) * 1%);
+    top: calc(var(--ny) * 1%);
+    width: calc(var(--nw) * 1%);
+    height: calc(var(--nh) * 1%);
+  }
+}
+
+/* Small desktop windows: the tag stays clear of the title. */
+@media (min-width: 768px) and (max-width: 999.98px) {
+  .live-back {
+    left: 1%;
+    width: 132px;
+    height: 28px;
+    font-size: 0.95rem;
+  }
+}
+
+/* ---- Phones: tag, sheet, tape, souvenirs, the way on ---- */
+
+@media (max-width: 767.98px) {
+  .frame[data-route^='/live/'] {
+    gap: 30px;
+    --live-title: min(2.6rem, 10.5vw);
+    --live-facts: 0.85rem;
+  }
+
+  .frame[data-route^='/live/'] .live-back {
+    order: -1;
+    width: min(56%, 210px) !important;
+    height: 48px !important;
+    margin-bottom: -14px;
+    font-size: 1.2rem;
+    rotate: -2deg;
+  }
+
+  .frame[data-route^='/live/'] .live-caption {
+    order: 1;
+  }
+
+  .frame[data-route^='/live/'] .obj:not([data-recipe='sheet']) {
+    order: 2;
+  }
+
+  .frame[data-route^='/live/'] .live-next {
+    order: 3;
+    align-self: center;
+    display: grid;
+    place-items: center;
+    width: min(88%, 320px) !important;
+    height: 54px !important;
+    font-size: 1.2rem;
+    --paper: url('/assets/props/liner-note.webp');
+    rotate: 1.5deg;
+  }
+
+  /* The cut half of the strip takes no room. */
+  .frame[data-drawing$='04-flog.jpg'] .obj[data-recipe='strip'] {
+    margin-bottom: -14%;
+  }
+
+  /* A sheet that carries only the title needs no rule under it. */
+  .frame[data-route^='/live/'] .obj-body:not(:has(.layer[data-role='frame'])) .live-head {
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+
+  /* Handwriting on a print's border stays readable at phone width. */
+  .frame[data-route^='/live/'] .label--script .live-note span {
+    font-size: 7.4cqi;
+  }
+
+  .frame[data-route^='/live/'] .label--script .live-note[data-size='m'] span {
+    font-size: 6.4cqi;
+  }
+
+  .frame[data-route^='/live/'] .label--script .live-note[data-size='s'] span {
+    font-size: 4.9cqi;
+  }
+
+  /* The sheet's text sets its height: title first, the note under the print. */
+  .frame[data-route^='/live/'] .obj[data-recipe='sheet'] .label {
+    display: contents;
+  }
+
+  .frame[data-route^='/live/'] .obj[data-recipe='sheet'] .obj-body {
+    padding: 13% 8% 9%;
+  }
+
+  /* Out of its label box, the text still has to sit above the paper. */
+  .frame[data-route^='/live/'] .obj[data-recipe='sheet'] :is(.live-head, .live-note) {
+    position: relative;
+    z-index: 30;
+  }
+
+  .frame[data-route^='/live/'] .obj .live-head {
+    order: -1;
+  }
+
+  .frame[data-route^='/live/'] .obj .live-head h1 {
+    white-space: normal;
+  }
+
+  .frame[data-route^='/live/'] .obj[data-recipe='sheet'] .live-note {
+    order: 5;
+    margin-top: 14px;
+  }
+
+  .frame[data-route^='/live/'] .obj[data-recipe='sheet'] .live-note span {
+    font-size: 1.6rem;
+    line-height: 1.05;
+  }
+
+  /* The pin keeps its shape at the sheet's top edge. */
+  .frame[data-route^='/live/'] .obj[data-recipe='sheet'] .layer[data-role='fastener'] {
+    left: calc(50% - 20px);
+    top: -8px;
+    width: 40px;
+    height: auto;
+    aspect-ratio: var(--ar);
+  }
+}
