@@ -33,9 +33,11 @@ interface Props {
   /** In-page or alternate links for groups whose action is not a route. */
   hrefs?: Record<number, string>;
   tabs?: SceneTabs;
+  /** Where the lightbox's "all photographs" link goes. */
+  archive?: string;
 }
 
-const { spec, photoFor = defaultPhotoFor, labels = {}, overrides = {}, hrefs = {}, tabs } = Astro.props;
+const { spec, photoFor = defaultPhotoFor, labels = {}, overrides = {}, hrefs = {}, tabs, archive = '/photos' } = Astro.props;
 const groups = layoutScene(spec.groupsBackToFront, { media, photoFor }, overrides);
 
 const slotHtml: Record<number, string> = {};
@@ -176,6 +178,7 @@ const lightboxItem = (m: Media) => ({
                 type="button"
                 class="enlarge"
                 data-lightbox={JSON.stringify(photos.map(lightboxItem))}
+                data-lightbox-archive={archive}
                 aria-label={enlarge.gallery ? `Open ${photos.length} photographs` : `Enlarge photograph: ${photos[0].alt || 'print'}`}
                 aria-haspopup="dialog"
               />

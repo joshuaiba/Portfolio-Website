@@ -26,6 +26,11 @@ export const SCENE_OVERRIDES: Record<string, SceneOverrides> = {
     },
     5: { mobile: { width: 34, tilt: 4, align: 'end' } },
   },
+  // After hours: each souvenir stub overlaps the bottom of its print (03-live.jpg).
+  'design/screens/03-live.jpg': {
+    0: { areas: { 'ticket-coral': { x: 0.17, y: 0.73, w: 0.8, h: 0.36, ax: 0, ay: 0 } }, mobile: { width: 94, tilt: -2, align: 'center' } },
+    1: { areas: { 'ticket-buff': { x: 0.22, y: 0.68, w: 0.76, h: 0.4, ax: 0, ay: 0 } }, mobile: { width: 94, tilt: 2, align: 'center' } },
+  },
   // The stage print takes most of the sheet; the title sits in the top band.
   'design/screens/05-daniel.jpg': { 0: { label: { left: 4, top: 4, width: 60, height: 18 } } },
   // The large print fills the liner note; the title sits beside the ticket.

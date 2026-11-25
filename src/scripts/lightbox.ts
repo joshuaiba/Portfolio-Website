@@ -26,6 +26,7 @@ export function initLightbox() {
   const count = dialog.querySelector<HTMLElement>('[data-lightbox-count]')!;
   const prev = dialog.querySelector<HTMLButtonElement>('[data-lightbox-prev]')!;
   const next = dialog.querySelector<HTMLButtonElement>('[data-lightbox-next]')!;
+  const archive = dialog.querySelector<HTMLAnchorElement>('[data-lightbox-archive-link]');
 
   let items: LightboxItem[] = [];
   let index = 0;
@@ -64,6 +65,7 @@ export function initLightbox() {
     }
     if (!items.length) return;
     opener = trigger;
+    if (archive) archive.href = trigger.dataset.lightboxArchive ?? '/photos';
     show(Number(trigger.dataset.lightboxStart ?? 0), false);
     dialog.showModal();
   });

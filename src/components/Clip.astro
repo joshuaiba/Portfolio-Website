@@ -1,0 +1,33 @@
+---
+/**
+ * A short clip with native controls. Captions and a transcript appear only
+ * when supplied; with no clip this component isn't rendered at all, so no
+ * play affordance shows.
+ */
+import type { Clip } from '../lib/media.ts';
+
+interface Props {
+  clip: Clip;
+}
+const { clip } = Astro.props;
+const type = clip.src.endsWith('.webm') ? 'video/webm' : clip.src.endsWith('.mov') ? 'video/quicktime' : 'video/mp4';
+---
+
+<figure class="clip">
+  <video controls preload="none" playsinline width={clip.width} height={clip.height} poster={clip.poster ?? undefined}>
+    <source src={clip.src} type={type} />
+    {clip.captions && <track kind="captions" srclang="en" label="English" src={clip.captions} default />}
+    <a href={clip.src}>Download the clip</a>
+  </video>
+  <figcaption>
+    {clip.title}
+    {
+      clip.transcript && (
+        <details>
+          <summary>Transcript</summary>
+          <p>{clip.transcript}</p>
+        </details>
+      )
+    }
+  </figcaption>
+</figure>

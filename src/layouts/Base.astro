@@ -12,9 +12,17 @@ interface Props {
   surface?: string;
   /** Private or unfinished pages stay out of search engines. */
   noindex?: boolean;
+  /** Surface below 768 px when it differs from desktop (e.g. paper for After hours). */
+  mobileSurface?: string;
 }
 
-const { title, description = 'Joshua Bumatay’s physical archive of records, trips, shows, photographs and projects.', surface = 'board', noindex = false } = Astro.props;
+const {
+  title,
+  description = 'Joshua Bumatay’s physical archive of records, trips, shows, photographs and projects.',
+  surface = 'board',
+  noindex = false,
+  mobileSurface,
+} = Astro.props;
 const pageTitle = title === 'The board' ? 'Joshua Bumatay · On my board' : `${title} · Joshua Bumatay`;
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 ---
@@ -38,7 +46,7 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
     />
     <link rel="preload" as="image" href={`/assets/surfaces/${surface}.webp`} />
   </head>
-  <body data-surface={surface} data-mode={mode}>
+  <body data-surface={surface} data-mobile-surface={mobileSurface} data-mode={mode}>
     <a class="skip" href="#main">Skip to content</a>
     <Masthead path={path} />
     <main id="main" tabindex="-1">

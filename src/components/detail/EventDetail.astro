@@ -1,0 +1,61 @@
+---
+/**
+ * A live memory (design/screens/04-flog.jpg, 05-daniel.jpg). Used by the
+ * public page and by the studio preview, so both render the same version.
+ */
+import Scene from '../Scene.astro';
+import Clip from '../Clip.astro';
+import type { Entry, EventApproved } from '../../lib/content.ts';
+import type { RouteSpec } from '../../lib/routes.ts';
+import { detailPhotoResolver, media } from '../../lib/site.ts';
+import { overridesFor } from '../../data/scene-overrides.ts';
+
+interface Props {
+  event: Entry<EventApproved>;
+  spec: RouteSpec;
+  ownDrawing: boolean;
+}
+const { event, spec, ownDrawing } = Astro.props;
+const a = event.approved;
+const photoFor = detailPhotoResolver(spec, [a.cover, ...a.media], ownDrawing);
+const groups = spec.groupsBackToFront;
+const sheetIndex = groups.findIndex((g) => g.layers.includes('liner-note'));
+const ticketIndex = groups.findIndex((g) => g.layers.some((l) => l.startsWith('ticket-')) && !g.layers.includes('print-frame'));
+const meta = [a.date, a.venue].filter(Boolean).join(' · ');
+const clip = media.clip(a.clipId);
+const caption = a.cover?.caption ?? null;
+// Souvenir stubs pinned to a print read "Live".
+const stubLabels = Object.fromEntries(
+  groups.flatMap((g, i) => (g.layers.includes('print-frame') && g.layers.some((l) => l.startsWith('ticket-')) ? [[i, 'Live']] : [])),
+);
+---
+
+<Scene spec={spec} photoFor={photoFor} overrides={overridesFor(spec.drawing)} labels={stubLabels} archive="/photos?filter=live">
+  <Fragment slot={`g${sheetIndex}`}>
+    <p class="back-link"><a href="/live"><span aria-hidden="true">←</span> After hours</a></p>
+    <h1>{event.title}</h1>
+    {meta && <p class="mono">{meta}</p>}
+    {event.isDraft && <p><span class="badge">Draft</span></p>}
+  </Fragment>
+  {
+    ticketIndex >= 0 && (
+      <Fragment slot={`g${ticketIndex}`}>
+        <span class="kicker">{event.title}</span>
+        {a.date && <span class="meta"><span>{a.date}</span></span>}
+        <span class="stub" aria-hidden="true">
+          <span>Admit<br />one</span>
+          <span class="barcode" />
+        </span>
+      </Fragment>
+    )
+  }
+  {caption && <p slot="before" class="stage-extra caption-tape" style="left:47%;top:87%;width:21%;height:8%">{caption}</p>}
+</Scene>
+
+<article class="reading">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="/live">After hours</a> / {event.title}</nav>
+  {clip && <Clip clip={clip} />}
+  <h2>Favorite moment</h2>
+  {a.favoriteMoment ? <p>{a.favoriteMoment}</p> : <p class="muted">Joshua’s note about this show goes here once he writes it.</p>}
+  <p><a href="/music">Back to the listening room <span aria-hidden="true">→</span></a></p>
+</article>
