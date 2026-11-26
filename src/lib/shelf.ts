@@ -35,6 +35,8 @@ export interface ShelfPage {
 export const KINDS: Kind[] = ['tracks', 'artists'];
 export const RANGES: Range[] = ['short_term', 'medium_term', 'long_term'];
 export const DEFAULT_RANGE: Range = 'medium_term';
+/** The listening room always shows the last four weeks. */
+export const SHELF_RANGE: Range = 'short_term';
 export const RANGE_LABELS: Record<Range, string> = {
   short_term: '4 weeks',
   medium_term: '6 months',

@@ -5,20 +5,18 @@
  *   ordered list with one button per returned item, in provider order.
  * - A shelf scrolls by touch, trackpad, wheel or the arrow keys; the "More"
  *   record fetches the next page only when asked.
- * - Range switches discard stale responses by revision.
+ * - The shelves always show the last four weeks (SHELF_RANGE); a redraw
+ *   discards stale responses by revision.
  * - Selecting a record updates the featured jacket and the liner note in one
  *   frame. Disc motion is decorative and never tied to playback.
  */
 
 import {
-  DEFAULT_RANGE,
   KINDS,
-  RANGE_LABELS,
   SHELF_TITLES,
   appendPage,
   describe,
   examplePage,
-  isRange,
   jacketFor,
   jacketUrl,
   selectLabel,
@@ -28,6 +26,7 @@ import {
   type ShelfItem,
   type ShelfPage,
   type Source,
+  SHELF_RANGE,
 } from '../lib/shelf.ts';
 import { PARCHMENT, sampleTint } from './tint.ts';
 
@@ -129,11 +128,9 @@ interface ShelfState {
 
 interface ResolvedSource {
   source: ShelfSource;
+  /** Shown only in the owner's private preview. */
   note: string;
-  attribution: boolean;
 }
-
-const EXAMPLE_NOTE = 'Example collection · not real listening data';
 
 /**
  * Which shelves to show: the owner's private live preview (?preview=1, the
@@ -141,18 +138,15 @@ const EXAMPLE_NOTE = 'Example collection · not real listening data';
  * the labeled example collection.
  */
 export async function resolveSource(root: HTMLElement, params: URLSearchParams): Promise<ResolvedSource> {
-  const example = { source: exampleSource(params.get('simulate')), note: EXAMPLE_NOTE, attribution: false };
+  const example = { source: exampleSource(params.get('simulate')), note: '' };
   if (root.dataset.source === 'example') return example;
   if (params.get('preview') === '1') {
-    return { source: httpSource({ preview: '1' }), note: 'Private preview · live from your Spotify · not public', attribution: true };
+    return { source: httpSource({ preview: '1' }), note: 'Private preview · live from your Spotify · not public' };
   }
   try {
     const res = await fetch('/api/music', { headers: { Accept: 'application/json' } });
-    const body = res.ok ? ((await res.json()) as { published?: boolean; publishedAt?: string | null }) : null;
-    if (body?.published) {
-      const date = body.publishedAt ? new Date(body.publishedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '';
-      return { source: httpSource(), note: `From Joshua’s Spotify${date ? ` · updated ${date}` : ''}`, attribution: true };
-    }
+    const body = res.ok ? ((await res.json()) as { published?: boolean }) : null;
+    if (body?.published) return { source: httpSource(), note: '' };
   } catch {
     // No server (static preview) or offline: fall back to the examples.
   }
@@ -163,16 +157,12 @@ export async function initCabinet(root: HTMLElement, sourceOverride?: ShelfSourc
   const $ = <T extends Element = HTMLElement>(sel: string, scope: ParentNode = root) => scope.querySelector<T & Element>(sel) as T;
   const params = new URLSearchParams(location.search);
   const resolved: ResolvedSource = sourceOverride
-    ? { source: sourceOverride, note: '', attribution: sourceOverride.kind === 'spotify' }
+    ? { source: sourceOverride, note: '' }
     : await resolveSource(root, params);
   const source = resolved.source;
-  if (resolved.note) $('[data-mode]').textContent = resolved.note;
-  const attrib = root.querySelector<HTMLElement>('[data-attrib]');
-  if (attrib && resolved.attribution) {
-    const logo = attrib.querySelector<HTMLImageElement>('img');
-    if (logo && !logo.src) logo.src = logo.dataset.src ?? '';
-    attrib.hidden = false;
-  }
+  const note = $('[data-mode]');
+  note.textContent = resolved.note;
+  note.hidden = !resolved.note;
 
   const featured = $('[data-featured]');
   const jacket = $<HTMLImageElement>('[data-jacket]');
@@ -199,9 +189,7 @@ export async function initCabinet(root: HTMLElement, sourceOverride?: ShelfSourc
   const out = $<HTMLAnchorElement>('[data-out]');
   const live = $('[data-live]');
 
-  const configured = root.dataset.defaultRange;
-  const defaultRange: Range = isRange(configured) ? configured : DEFAULT_RANGE;
-  let range: Range = isRange(params.get('range')) ? (params.get('range') as Range) : defaultRange;
+  const range: Range = SHELF_RANGE;
   let revision = 0;
   let selection = 0;
   let selected: ShelfItem | null = null;
@@ -228,7 +216,7 @@ export async function initCabinet(root: HTMLElement, sourceOverride?: ShelfSourc
     });
     $('[data-title]').textContent = item.name;
     $('[data-artist]').textContent = item.artist;
-    $('[data-meta]').textContent = `${SHELF_TITLES[item.type]} · No. ${pad(item.rank)} · ${RANGE_LABELS[range]}`;
+    $('[data-meta]').textContent = `${SHELF_TITLES[item.type]} · No. ${pad(item.rank)}`;
     out.hidden = !item.url;
     if (item.url) out.href = item.url;
     else out.removeAttribute('href');
@@ -261,7 +249,7 @@ export async function initCabinet(root: HTMLElement, sourceOverride?: ShelfSourc
     setTint(PARCHMENT);
     $('[data-title]').textContent = 'Choose a record';
     $('[data-artist]').textContent = '';
-    $('[data-meta]').textContent = RANGE_LABELS[range];
+    $('[data-meta]').textContent = SHELF_TITLES.tracks;
     out.hidden = true;
   }
 
@@ -345,7 +333,7 @@ export async function initCabinet(root: HTMLElement, sourceOverride?: ShelfSourc
         li.append(more);
         rail.append(li);
       }
-      status(rack, state.items.length ? '' : `No ${kind} returned for ${RANGE_LABELS[range]}.`);
+      status(rack, state.items.length ? '' : `No ${kind} to show yet.`);
       if (offset && fresh.length) live.textContent = `${fresh.length} more ${kind} loaded`;
     } catch (e) {
       if (rev !== revision || (e instanceof DOMException && e.name === 'AbortError')) return;
@@ -366,8 +354,6 @@ export async function initCabinet(root: HTMLElement, sourceOverride?: ShelfSourc
     const rev = ++revision;
     for (const s of shelves.values()) s.controller?.abort();
     clearSelection();
-    root.dataset.range = range;
-    root.querySelectorAll<HTMLButtonElement>('[data-range]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.range === range)));
     for (const kind of KINDS) {
       shelves.set(kind, { items: [], next: null, busy: false, controller: null });
       const rack = $(`[data-rack="${kind}"]`);
@@ -378,22 +364,10 @@ export async function initCabinet(root: HTMLElement, sourceOverride?: ShelfSourc
     if (rev !== revision) return;
     const first = shelves.get('tracks')!.items[0] ?? shelves.get('artists')!.items[0];
     if (first) await choose(first, false);
-    else live.textContent = `Nothing on the shelves for ${RANGE_LABELS[range]}.`;
+    else live.textContent = 'Nothing on the shelves yet.';
   }
 
   // ---- wiring ----------------------------------------------------------
-  root.querySelector('[data-ranges]')!.addEventListener('click', (e) => {
-    const b = (e.target as Element).closest<HTMLButtonElement>('[data-range]');
-    const next = b?.dataset.range;
-    if (!isRange(next) || next === range) return;
-    range = next;
-    const url = new URL(location.href);
-    if (range === defaultRange) url.searchParams.delete('range');
-    else url.searchParams.set('range', range);
-    history.replaceState(null, '', url);
-    void draw();
-  });
-
   for (const rack of root.querySelectorAll<HTMLElement>('[data-rack]')) {
     const rail = $('[data-rail]', rack);
     rail.addEventListener('scroll', relightSoon, { passive: true });
@@ -415,5 +389,5 @@ export async function initCabinet(root: HTMLElement, sourceOverride?: ShelfSourc
   root.classList.add('is-live');
   void draw();
 
-  return { draw, get range() { return range; }, get selected() { return selected; } };
+  return { draw, get selected() { return selected; } };
 }

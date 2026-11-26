@@ -8,21 +8,18 @@
  * stay in step.
  */
 import '../styles/cabinet.css';
-import { collection, media } from '../lib/site.ts';
+import { media } from '../lib/site.ts';
 import {
-  DEFAULT_RANGE,
   KINDS,
-  RANGES,
-  RANGE_LABELS,
   SHELF_TITLES,
   examplePage,
-  isRange,
   selectLabel,
   sleeveStyle,
   jacketFor,
   jacketUrl,
   type ShelfItem,
   type Source,
+  SHELF_RANGE,
 } from '../lib/shelf.ts';
 
 interface Props {
@@ -31,19 +28,17 @@ interface Props {
 }
 const { source } = Astro.props;
 
-// The opening window is Joshua's choice (content/collection.json → music.defaultRange).
-const initialRange = isRange(collection.music.defaultRange) ? collection.music.defaultRange : DEFAULT_RANGE;
-const pages = Object.fromEntries(KINDS.map((k) => [k, examplePage(k, initialRange)]));
+// Always the last four weeks; there is no window to choose.
+const pages = Object.fromEntries(KINDS.map((k) => [k, examplePage(k, SHELF_RANGE)]));
 const selected: ShelfItem | undefined = pages.tracks.items[0] ?? pages.artists.items[0];
 const vinyl = media.prop('vinyl');
 const glint = media.prop('vinyl-glint');
 // One jacket everywhere: a rigid square face (masked to the sleeve's shape)
 // on a carrier that leans and lifts. The script's recordButton mirrors this.
 const pad = (n: number) => String(n).padStart(2, '0');
-const sourceNote = source === 'spotify' ? 'From Spotify' : 'Example collection · not real listening data';
 ---
 
-<div class="cabinet" data-cabinet data-source={source} data-range={initialRange} data-default-range={initialRange} data-drawing="design/screens/02-music.jpg">
+<div class="cabinet" data-cabinet data-source={source} data-drawing="design/screens/02-music.jpg">
   <section class="cab-hero" aria-labelledby="room-title">
     <div class="featured" data-featured aria-hidden="true">
       <div class="disc" data-disc data-motion="disc" data-origin="50% 50%">
@@ -67,25 +62,11 @@ const sourceNote = source === 'spotify' ? 'From Spotify' : 'Example collection �
       </p>
       <p class="liner-title" data-title>{selected?.name ?? 'Choose a record'}</p>
       <p class="liner-artist" data-artist>{selected?.artist ?? ''}</p>
-      <fieldset class="ranges" data-ranges>
-        <legend class="sr-only">Listening window</legend>
-        {
-          RANGES.map((r) => (
-            <button type="button" data-range={r} aria-pressed={r === initialRange ? 'true' : 'false'}>
-              {RANGE_LABELS[r]}
-            </button>
-          ))
-        }
-      </fieldset>
       <a class="liner-out" data-out target="_blank" rel="noopener" hidden={!selected?.url} href={selected?.url ?? undefined}>
         Open in Spotify <span aria-hidden="true">↗</span>
       </a>
-      <div class="liner-foot">
-        <p class="liner-source" data-mode>{sourceNote}</p>
-        <p class="liner-attrib" data-attrib hidden>
-          <img data-src="https://developer-assets.spotifycdn.com/images/guidelines/design/full-logo-framed.svg" alt="Spotify" width="84" height="25" />
-        </p>
-      </div>
+      {/* Only the owner's private preview is labelled; visitors see no source line. */}
+      <p class="liner-source" data-mode hidden></p>
     </article>
   </section>
 
