@@ -9,11 +9,17 @@ import { layoutScene } from '../src/lib/scene.ts';
 const read = <T>(p: string): T => JSON.parse(readFileSync(new URL(`../${p}`, import.meta.url), 'utf8')) as T;
 const catalog = read<Catalog>('assets/catalog.json');
 const routes = read<RouteSpec[]>('build/routes.json');
-// The tests start from an all-draft copy, so they hold whatever is published.
+// The tests start from an all-draft copy with no photos, so they hold
+// whatever is published or imported.
 function asDraft(data: RawCollection): RawCollection {
   const copy = structuredClone(data);
   copy.visibility = 'draft';
+  copy.media = [];
   for (const entry of [...copy.trips, ...copy.events, ...copy.projects]) entry.visibility = 'draft';
+  for (const entry of [...copy.trips, ...copy.events]) {
+    entry.coverMediaId = null;
+    entry.mediaIds = [];
+  }
   return copy;
 }
 const raw = asDraft(read<RawCollection>('content/collection.json'));
