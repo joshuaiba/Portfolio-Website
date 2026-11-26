@@ -18,6 +18,7 @@ import {
   examplePage,
   isRange,
   selectLabel,
+  sleeveStyle,
   jacketFor,
   jacketUrl,
   type ShelfItem,
@@ -36,6 +37,8 @@ const pages = Object.fromEntries(KINDS.map((k) => [k, examplePage(k, initialRang
 const selected: ShelfItem | undefined = pages.tracks.items[0] ?? pages.artists.items[0];
 const vinyl = media.prop('vinyl');
 const glint = media.prop('vinyl-glint');
+// One jacket everywhere: a rigid square face (masked to the sleeve's shape)
+// on a carrier that leans and lifts. The script's recordButton mirrors this.
 const pad = (n: number) => String(n).padStart(2, '0');
 const sourceNote = source === 'spotify' ? 'From Spotify' : 'Example collection ¬∑ not real listening data';
 ---
@@ -44,11 +47,16 @@ const sourceNote = source === 'spotify' ? 'From Spotify' : 'Example collection ¬
   <section class="cab-hero" aria-labelledby="room-title">
     <div class="featured" data-featured aria-hidden="true">
       <div class="disc" data-disc data-motion="disc" data-origin="50% 50%">
-        <img class="disc-spin" data-spin src={vinyl.src} width={vinyl.width} height={vinyl.height} alt="" data-motion="spin" data-origin="50% 50%" />
+        <div class="disc-spin" data-spin data-motion="spin" data-origin="50% 50%">
+          <img src={vinyl.src} width={vinyl.width} height={vinyl.height} alt="" />
+          <span class="centre-label" data-label />
+        </div>
         <img class="disc-glint" src={glint.src} width={glint.width} height={glint.height} alt="" data-motion="fixed" />
       </div>
       <div class="jacket-slot" data-slot>
-        <img data-jacket src={jacketUrl(selected ? jacketFor(selected.id) : 'moon')} width="455" height="443" alt="" />
+        <span class="face" data-kind={selected?.type ?? 'tracks'}>
+          <img data-jacket src={jacketUrl(selected ? jacketFor(selected.id) : 'moon')} width="640" height="640" alt="" />
+        </span>
       </div>
     </div>
 
@@ -72,22 +80,27 @@ const sourceNote = source === 'spotify' ? 'From Spotify' : 'Example collection ¬
       <a class="liner-out" data-out target="_blank" rel="noopener" hidden={!selected?.url} href={selected?.url ?? undefined}>
         Open in Spotify <span aria-hidden="true">‚Üó</span>
       </a>
-      <p class="liner-source" data-mode>{sourceNote}</p>
-      <p class="liner-attrib" data-attrib hidden>
-        <img data-src="https://developer-assets.spotifycdn.com/images/guidelines/design/full-logo-framed.svg" alt="Spotify" width="84" height="25" />
-      </p>
+      <div class="liner-foot">
+        <p class="liner-source" data-mode>{sourceNote}</p>
+        <p class="liner-attrib" data-attrib hidden>
+          <img data-src="https://developer-assets.spotifycdn.com/images/guidelines/design/full-logo-framed.svg" alt="Spotify" width="84" height="25" />
+        </p>
+      </div>
     </article>
   </section>
 
   {
     KINDS.map((kind) => (
       <section class="rack" data-rack={kind} aria-labelledby={`rack-${kind}`}>
-        <h2 id={`rack-${kind}`}>{SHELF_TITLES[kind]}</h2>
         <ol class="rail" data-rail aria-labelledby={`rack-${kind}`}>
-          {pages[kind].items.map((item) => (
-            <li>
+          {pages[kind].items.map((item, index) => (
+            <li style={sleeveStyle(item.id, index)}>
               <button type="button" class="record" data-id={item.id} data-type={item.type} aria-pressed={item.id === selected?.id ? 'true' : 'false'} aria-label={selectLabel(item)}>
-                <img class="sleeve" src={jacketUrl(jacketFor(item.id))} width="467" height="467" alt="" loading="lazy" decoding="async" />
+                <span class="carrier">
+                  <span class="face" data-kind={item.type}>
+                    <img src={jacketUrl(jacketFor(item.id))} width="640" height="640" alt="" loading="lazy" decoding="async" />
+                  </span>
+                </span>
               </button>
             </li>
           ))}
@@ -99,7 +112,9 @@ const sourceNote = source === 'spotify' ? 'From Spotify' : 'Example collection ¬
             </li>
           )}
         </ol>
-        <div class="rack-nav">
+        {/* The shelf's label is a paper slip on the front of its own ledge. */}
+        <h2 id={`rack-${kind}`}>{SHELF_TITLES[kind]}</h2>
+        <div class="rack-nav" data-nav>
           <button type="button" data-step="-1" aria-label={`Previous ${SHELF_TITLES[kind].toLowerCase()}`} disabled>
             <span aria-hidden="true">‚Üê</span>
           </button>

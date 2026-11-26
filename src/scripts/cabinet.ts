@@ -22,6 +22,7 @@ import {
   jacketFor,
   jacketUrl,
   selectLabel,
+  sleeveStyle,
   type Kind,
   type Range,
   type ShelfItem,
@@ -97,8 +98,16 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: 
   return n;
 }
 
+/**
+ * Puts an item's picture on a jacket face. Provider artwork is marked
+ * `official` and the face records the item's kind: album covers are shown
+ * whole, artist portraits fill the square. The kit's printed jacket stands in
+ * when there is no artwork or it fails to load.
+ */
 function setArt(img: HTMLImageElement, item: ShelfItem) {
   const fallback = jacketUrl(jacketFor(item.id));
+  const face = img.closest<HTMLElement>('.face');
+  if (face) face.dataset.kind = item.type;
   img.classList.toggle('official', Boolean(item.imageURL));
   img.onerror = item.imageURL
     ? () => {
@@ -125,6 +134,8 @@ export function stepRail(rail: HTMLElement, dir: number) {
   const start = rail.scrollLeft;
   const box = rail.getBoundingClientRect();
   const pad = parseFloat(getComputedStyle(rail).paddingLeft) || 0;
+  // List items never move: only the carrier inside one leans or lifts, so
+  // these are the true shelf positions, overlap included.
   const lefts = [...rail.children].map((li) => li.getBoundingClientRect().left - box.left + start - pad);
   const widths = [...rail.children].map((li) => li.getBoundingClientRect().width);
   const max = rail.scrollWidth - rail.clientWidth;
@@ -257,23 +268,29 @@ export async function initCabinet(root: HTMLElement, sourceOverride?: ShelfSourc
   }
 
   // ---- shelves ---------------------------------------------------------
-  function recordButton(item: ShelfItem) {
+  function recordButton(item: ShelfItem, index: number) {
     const li = el('li');
+    li.style.cssText = sleeveStyle(item.id, index);
     const b = el('button', 'record');
     b.type = 'button';
     b.dataset.id = item.id;
     b.dataset.type = item.type;
     b.setAttribute('aria-pressed', String(selected?.id === item.id && selected.type === item.type));
     b.setAttribute('aria-label', selectLabel(item));
-    // Artwork only: the name, artist and link live in the liner note.
-    const img = el('img', 'sleeve');
+    // Artwork only: the name, artist and link live in the liner note. Same
+    // structure as Cabinet.astro: carrier (leans, lifts) > face (mask) > image.
+    const carrier = el('span', 'carrier');
+    const face = el('span', 'face');
+    const img = el('img');
     img.alt = '';
-    img.width = 467;
-    img.height = 467;
+    img.width = 640;
+    img.height = 640;
     img.loading = 'lazy';
     img.decoding = 'async';
+    face.append(img);
+    carrier.append(face);
     setArt(img, item);
-    b.append(img);
+    b.append(carrier);
     b.addEventListener('click', () => void choose(item));
     li.append(b);
     return li;
@@ -302,6 +319,8 @@ export async function initCabinet(root: HTMLElement, sourceOverride?: ShelfSourc
     const [prev, next] = rack.querySelectorAll<HTMLButtonElement>('[data-step]');
     prev.disabled = rail.scrollLeft <= 2;
     next.disabled = rail.scrollLeft + rail.clientWidth >= rail.scrollWidth - 2;
+    // A shelf that fits needs no arrows.
+    $('[data-nav]', rack).hidden = rail.scrollWidth <= rail.clientWidth + 1;
   }
 
   async function load(kind: Kind, offset: number, rev: number) {
@@ -321,7 +340,7 @@ export async function initCabinet(root: HTMLElement, sourceOverride?: ShelfSourc
       state.items = appendPage(state.items, page);
       state.next = page.next;
       const fresh = state.items.slice(before);
-      rail.append(...fresh.map(recordButton));
+      rail.append(...fresh.map((item, i) => recordButton(item, before + i)));
       if (state.next !== null) {
         const li = el('li', 'more-slot');
         const more = el('button', 'more', `More ${kind}`);

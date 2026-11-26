@@ -11,6 +11,9 @@ import {
   isRange,
   jacketFor,
   selectLabel,
+  sleevePose,
+  sleeveStyle,
+  LEANS,
   type ShelfItem,
 } from '../src/lib/shelf.ts';
 
@@ -63,4 +66,15 @@ test('shelf records are named for selection, without ranks', () => {
   const artist = examplePage('artists', 'short_term').items[0];
   assert.equal(selectLabel(track), `Select ${track.name} by ${track.artist}`);
   assert.equal(selectLabel(artist), `Select ${artist.name}`);
+});
+
+test('sleeves lean the same way every time, and the first stands straight on top', () => {
+  assert.deepEqual(sleevePose('abc', 0), { z: 200, lean: 0, pivot: '100%' });
+  const poses = Array.from({ length: 40 }, (_, i) => sleevePose(`id-${i}`, i + 1));
+  assert.ok(poses.every((p) => (LEANS as readonly number[]).includes(p.lean) && Math.abs(p.lean) <= 1.1));
+  assert.ok(poses.every((p) => p.pivot === (p.lean >= 0 ? '100%' : '0%')), 'a sleeve turns on the corner it rests on');
+  assert.ok(poses.every((p, i) => i === 0 || p.z < poses[i - 1].z), 'earlier records lie on top');
+  assert.ok(new Set(poses.map((p) => p.lean)).size > 3, 'the row is not uniform');
+  assert.equal(sleeveStyle('id-7', 3), sleeveStyle('id-7', 3));
+  assert.match(sleeveStyle('id-7', 3), /^--z:197;--lean:-?[\d.]+deg;--pivot:(0|100)%$/);
 });

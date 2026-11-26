@@ -59,6 +59,34 @@ export function jacketFor(id: string): Jacket {
 
 export const jacketUrl = (jacket: Jacket) => `/assets/sleeves/jacket-${jacket}.webp`;
 
+/** The small angles a resting sleeve can lean at, in degrees. */
+export const LEANS = [-1.1, -0.65, -0.35, 0, 0.4, 0.7, 1] as const;
+
+export interface SleevePose {
+  /** Stacking order: the first record in a row lies on top of the next. */
+  z: number;
+  lean: number;
+  /** The lower corner the sleeve rests on: a clockwise lean turns on its right corner. */
+  pivot: '0%' | '100%';
+}
+
+/**
+ * How a record stands on its shelf: the same item leans the same way on every
+ * render and visit. The first record in a row stands straight.
+ */
+export function sleevePose(id: string, index: number): SleevePose {
+  // Scrambled so ids that differ by one (the examples) do not lean in sequence.
+  const mixed = Math.imul(hashId(id) ^ 0x9e3779b9, 0x85ebca6b) >>> 0;
+  const lean = index === 0 ? 0 : LEANS[(mixed >>> 13) % LEANS.length];
+  return { z: Math.max(1, 200 - index), lean, pivot: lean >= 0 ? '100%' : '0%' };
+}
+
+/** The pose as inline custom properties for the record's list item. */
+export function sleeveStyle(id: string, index: number): string {
+  const { z, lean, pivot } = sleevePose(id, index);
+  return `--z:${z};--lean:${lean}deg;--pivot:${pivot}`;
+}
+
 export function isRange(value: unknown): value is Range {
   return typeof value === 'string' && (RANGES as string[]).includes(value);
 }

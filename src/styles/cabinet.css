@@ -7,6 +7,12 @@
    master: featured sleeve 461 (46.47%), Top tracks 708 (71.37%), Top artists
    930 (93.75%). Shelves sit between the uprights, 4–96% of the width.
 
+   Every record is one rigid square jacket: an image in a face cut to the
+   sleeve's shape (sleeve-shape.webp) under its paper surface
+   (sleeve-overlay.webp), on a carrier that leans and lifts. List items never
+   move, so scroll steps and seating are measured on them. Sleeves overlap the
+   next by a tenth of their width, the first on top.
+
    Narrow screens: the same master is cut into three bays (scripts/backgrounds.ts,
    rows 0–490, 490–740 and 740–992). Each bay shows its crop at full height,
    trimmed from the centre, and seats its records at the same ledge. */
@@ -19,8 +25,10 @@ body[data-surface='walnut'] {
 .cabinet {
   --u: calc(var(--cab-w) / 100);
   --cream-ink: #f1e3c6;
-  /* The space below a resting cover: its contact shadow and the selection mark. */
+  /* Room under a resting cover for its contact shadow. */
   --seat: 8px;
+  /* How far a chosen sleeve rises off its ledge. */
+  --lift: clamp(3px, calc(0.42 * var(--u)), 6px);
   position: relative;
   width: var(--cab-w);
   aspect-ratio: 16 / 10;
@@ -77,6 +85,96 @@ body[data-surface='walnut'] .masthead :is(.wordmark, nav a) {
   color: #f1e3c6;
 }
 
+/* ---- the wall either side of the cabinet (wide screens) ----
+   Bright where it meets each upright, repeating downward only; the right
+   gutter is the same image mirrored. The uprights shade the wall. */
+@media (min-width: 900px) {
+  body[data-surface='walnut']::before,
+  body[data-surface='walnut']::after {
+    content: '';
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: -1;
+    width: calc((100vw - var(--cab-w)) / 2);
+    pointer-events: none;
+    background: url('/assets/surfaces/room-wall.webp') right top / max(100%, 360px) 800px repeat-y;
+  }
+
+  body[data-surface='walnut']::after {
+    left: auto;
+    right: 0;
+    transform: scaleX(-1);
+  }
+
+  body[data-surface='walnut'] {
+    isolation: isolate;
+  }
+
+  body[data-surface='walnut'] :is(.masthead, main, footer.site-foot) {
+    /* Sideways only, so one piece never shades the next. */
+    clip-path: inset(0 -40px);
+  }
+
+  body[data-surface='walnut'] :is(.masthead, .cabinet, footer.site-foot) {
+    box-shadow: 8px 0 22px #0b0606a6, -3px 0 12px #0b06064a;
+  }
+
+  body[data-surface='walnut'] main {
+    width: var(--cab-w);
+    margin-inline: auto;
+  }
+}
+
+/* ---- the jacket: one square face for every record ---- */
+.face {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  background: #261b14;
+  -webkit-mask: url('/assets/sleeves/sleeve-shape.webp') center / 100% 100% no-repeat;
+  mask: url('/assets/sleeves/sleeve-shape.webp') center / 100% 100% no-repeat;
+}
+
+.face img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Album covers are shown whole; artist portraits fill the square, held high
+   enough that a head is never cut. */
+.face[data-kind='tracks'] img.official {
+  object-fit: contain;
+}
+
+.face[data-kind='artists'] img.official {
+  object-position: 50% 22%;
+}
+
+.face::before,
+.face::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* The sleeve's own surface: highlight, fibre and scuffs. */
+.face::before {
+  background: url('/assets/sleeves/sleeve-overlay.webp') center / 100% 100% no-repeat;
+}
+
+/* The room's one lamp, upper left; --light falls from 0.08 by the left
+   upright to 0.03 by the right (set by the script from where a sleeve stands). */
+.face::after {
+  background: linear-gradient(132deg, rgb(253 219 167 / var(--light, 0.07)), transparent 50%, rgb(28 16 8 / 0.06));
+  box-shadow: inset 1px 1px 0 #fff0cc3d, inset -1px -1px 0 #2112095c;
+}
+
 /* ---- top bay: featured record + liner note ---- */
 .cab-hero {
   position: absolute;
@@ -87,11 +185,11 @@ body[data-surface='walnut'] .masthead :is(.wordmark, nav a) {
 /* The sleeve's bottom edge sits on the top ledge. */
 .featured {
   position: absolute;
-  left: calc(13 * var(--u));
+  left: calc(12 * var(--u));
   bottom: 0;
-  width: calc(37.8 * var(--u));
-  height: calc(24.73 * var(--u));
-  filter: drop-shadow(3px 6px 4px #0d0603b3);
+  width: calc(40 * var(--u));
+  height: calc(25 * var(--u));
+  filter: drop-shadow(3px 5px 3px #0d0603a6);
 }
 
 .jacket-slot {
@@ -99,42 +197,38 @@ body[data-surface='walnut'] .masthead :is(.wordmark, nav a) {
   left: 0;
   bottom: 0;
   z-index: 2;
-  width: calc(25.4 * var(--u));
-  aspect-ratio: 455 / 443;
+  width: 62.5%;
 }
 
-.jacket-slot img {
-  width: 100%;
-  height: 100%;
-}
-
-/* Provider artwork is shown whole. A portrait that is not square sits in a
-   quiet sleeve of the shelf's own tone instead of being cropped. */
-.jacket-slot img.official,
-.record .sleeve.official {
-  object-fit: contain;
-  background: #2a170c;
-}
-
-/* The wrapper translates (disc + glint together); only the disc rotates.
-   Its lower edge rests on the ledge beside the sleeve. */
+/* The wrapper translates (disc + glint together); only the disc rotates. */
 .featured .disc {
   position: absolute;
   z-index: 1;
-  left: calc(14.2 * var(--u));
-  bottom: 0;
-  width: calc(23.6 * var(--u));
+  left: 34%;
+  bottom: 1.2%;
+  width: 60.5%;
   aspect-ratio: 1;
   transform: translateX(-22%);
   transform-origin: 50% 50%;
   transition: transform var(--disc-time, 420ms) var(--paper-ease, ease-out);
 }
 
+.featured .disc-spin,
 .featured .disc img {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
+}
+
+/* Paper centre label: a neutral texture multiplied over the cover's colour. */
+.centre-label {
+  position: absolute;
+  inset: 32.2%;
+  border-radius: 50%;
+  background: var(--tint, #cdbf9f) url('/assets/props/vinyl-label.webp') center / cover no-repeat;
+  background-blend-mode: multiply;
+  transition: background-color 0.3s ease-out;
 }
 
 .cabinet:has(.record:focus-visible) .featured:not(.pulled) .disc {
@@ -145,44 +239,42 @@ body[data-surface='walnut'] .masthead :is(.wordmark, nav a) {
   transform: translateX(0);
 }
 
-/* The note has a fixed size inside the top bay: a long title is clipped to
-   two lines, never pushing a shelf down or covering the rack below. */
+/* The note is as tall as its text and centred in the bay. A long title is
+   held to two lines, so it can never reach the shelf below. */
 .liner {
   position: absolute;
-  left: calc(57 * var(--u));
-  top: calc(2.6 * var(--u));
-  width: calc(31.5 * var(--u));
-  height: calc(25.6 * var(--u));
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  padding: calc(2.2 * var(--u)) calc(3.2 * var(--u)) calc(1.6 * var(--u));
-  color: var(--ink);
+  left: calc(56 * var(--u));
+  top: 50%;
+  width: calc(32 * var(--u));
+  transform: translateY(-50%);
+  padding: calc(1.75 * var(--u)) calc(2.5 * var(--u)) calc(1.55 * var(--u));
+  color: #34261b;
   background: url('/assets/props/liner-note.webp') center / 100% 100% no-repeat;
-  filter: drop-shadow(3px 7px 5px #110b08aa);
+  filter: drop-shadow(2px 4px 2px #10080566);
 }
 
 .liner h1 {
-  margin: 0 0 0.3em;
-  font: italic 400 calc(2.8 * var(--u)) / 1.05 var(--serif);
+  margin: 0 0 0.24em;
+  font: italic 400 calc(2.72 * var(--u)) / 1 var(--serif);
+  letter-spacing: -0.02em;
 }
 
 .liner-meta,
 .liner-source,
 .ranges button {
-  font: 400 max(10px, calc(1.02 * var(--u))) / 1.4 var(--mono);
-  letter-spacing: 0.06em;
+  font: 400 max(10px, calc(0.79 * var(--u))) / 1.4 var(--mono);
+  letter-spacing: 0.04em;
 }
 
 .liner-meta {
-  margin: 0;
+  margin: 0 0 calc(0.75 * var(--u));
 }
 
 .liner-title {
   display: -webkit-box;
-  margin: 0.35em 0 0;
+  margin: 0;
   overflow: hidden;
-  font: 400 calc(1.55 * var(--u)) / 1.15 var(--serif);
+  font: 400 calc(1.42 * var(--u)) / 1.12 var(--serif);
   overflow-wrap: anywhere;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
@@ -190,10 +282,10 @@ body[data-surface='walnut'] .masthead :is(.wordmark, nav a) {
 }
 
 .liner-artist {
-  margin: 0;
+  margin: calc(0.2 * var(--u)) 0 0;
   min-height: 1.3em;
   overflow: hidden;
-  font: italic 400 calc(1.2 * var(--u)) / 1.3 var(--serif);
+  font: italic 400 calc(1.12 * var(--u)) / 1.3 var(--serif);
   color: var(--ink-soft);
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -202,31 +294,29 @@ body[data-surface='walnut'] .masthead :is(.wordmark, nav a) {
 .ranges {
   display: flex;
   flex-wrap: wrap;
-  gap: calc(0.4 * var(--u)) calc(2.2 * var(--u));
-  margin: calc(0.7 * var(--u)) 0 0;
-  padding: calc(0.5 * var(--u)) 0.4em;
+  gap: calc(0.3 * var(--u)) calc(2 * var(--u));
+  margin: calc(0.85 * var(--u)) 0 calc(0.65 * var(--u));
+  padding: calc(0.35 * var(--u)) 0;
   border: 0;
-  border-block: 1px solid #69543a80;
+  border-block: 1px solid #7c695b67;
 }
 
 .ranges button {
-  padding: 0.35em 0.15em;
+  padding: 0.3em 0;
   color: inherit;
   background: none;
   border: 0;
-  border-bottom: 2px solid transparent;
   cursor: pointer;
 }
 
 .ranges button[aria-pressed='true'] {
-  border-bottom-color: currentColor;
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
 }
 
 .liner-out {
   display: inline-block;
-  align-self: flex-start;
-  margin-top: calc(0.8 * var(--u));
-  font: italic 400 calc(1.4 * var(--u)) / 1.2 var(--serif);
+  font: italic 400 calc(1.17 * var(--u)) / 1.2 var(--serif);
   text-decoration: none;
 }
 
@@ -235,79 +325,73 @@ body[data-surface='walnut'] .masthead :is(.wordmark, nav a) {
   text-decoration: underline;
 }
 
-/* Source and attribution share the note's last line. */
-.liner-source,
-.liner-attrib {
-  margin: auto 0 0;
+/* Last line: where the list comes from, and Spotify's mark. It wraps when a
+   long source line and the mark do not fit side by side. */
+.liner-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 14px;
+  margin-top: calc(1.2 * var(--u));
 }
 
-.liner-attrib + .liner-source,
-.liner-source + .liner-attrib {
-  margin-top: calc(0.4 * var(--u));
+.liner-source,
+.liner-attrib {
+  margin: 0;
 }
 
 .liner-attrib img {
-  width: calc(6.2 * var(--u));
-  min-width: 70px;
+  width: max(70px, calc(4.9 * var(--u)));
   height: auto;
 }
 
 .liner-source {
   color: var(--ink-soft);
-  font-size: max(9px, calc(0.85 * var(--u)));
+  font-size: max(9px, calc(0.73 * var(--u)));
 }
 
 /* ---- racks: one bay each, records seated on its ledge ---- */
 .rack {
+  --cover: calc(12 * var(--u));
   position: absolute;
-  left: 4%;
-  right: 4%;
+  left: 3.6%;
+  right: 3.6%;
 }
 
+/* The upper rack paints over the lower, so its slip and arrows (on the front
+   of its ledge) stay clear of the lower shelf's scroll area. */
 .rack[data-rack='tracks'] {
+  z-index: 2;
   top: 49.4%;
   bottom: 28.63%;
 }
 
 .rack[data-rack='artists'] {
+  z-index: 1;
   top: 74.4%;
   bottom: 6.25%;
 }
 
-.rack {
-  --cover: calc(10.4 * var(--u));
-  --label-w: calc(11 * var(--u));
-  --nav-w: calc(4.4 * var(--u));
-}
-
-.rack h2 {
-  position: absolute;
-  left: calc(1.2 * var(--u));
-  top: calc(0.9 * var(--u));
-  width: calc(var(--label-w) - 1.6 * var(--u));
-  margin: 0;
-  font: italic 400 calc(1.85 * var(--u)) / 1.1 var(--serif);
-  color: var(--cream-ink);
-  text-shadow: 0 1px 2px #0a0502b3;
-}
-
 /* The rail's padding below the covers is the seat; its bottom edge sits that
-   far below the ledge so a resting cover's bottom is exactly on it. */
+   far below the ledge so a resting cover's bottom is exactly on it. The top
+   and side padding leave room for a lifted sleeve, its shadow and the focus
+   ring, and let the first and last selected covers be seen whole. */
 .rail {
   position: absolute;
-  left: var(--label-w);
-  right: var(--nav-w);
+  left: 0;
+  right: 0;
   bottom: calc(-1 * var(--seat));
   display: flex;
   align-items: end;
-  gap: calc(2.4 * var(--u));
+  isolation: isolate;
   margin: 0;
-  padding: calc(1.2 * var(--u)) 6px var(--seat);
+  padding: calc(1.5 * var(--u)) calc(0.8 * var(--u)) var(--seat);
   list-style: none;
   overflow-x: auto;
   overflow-y: hidden;
-  scroll-snap-type: x mandatory;
-  scroll-padding-inline: 6px;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: calc(0.8 * var(--u));
   scrollbar-width: none;
 }
 
@@ -315,17 +399,40 @@ body[data-surface='walnut'] .masthead :is(.wordmark, nav a) {
   display: none;
 }
 
+/* The measured item: a fixed square that never moves or turns. */
 .rail > li {
-  display: flex;
+  position: relative;
+  z-index: var(--z, 1);
+  display: block;
   flex: 0 0 var(--cover);
+  width: var(--cover);
+  height: var(--cover);
   scroll-snap-align: start;
 }
 
-/* A record is its artwork: no mat, card, caption or border. */
+.rail > li + li {
+  margin-inline-start: calc(-0.1 * var(--cover));
+}
+
+/* Chosen, hovered and focused sleeves come forward, in that order of rank. */
+.rail > li:has(.record[aria-pressed='true']) {
+  z-index: 300;
+}
+
+.rail > li:has(.record:focus-visible) {
+  z-index: 320;
+}
+
+@media (hover: hover) {
+  .rail > li:has(.record:hover) {
+    z-index: 310;
+  }
+}
+
 .record {
-  position: relative;
   display: block;
   width: 100%;
+  height: 100%;
   margin: 0;
   padding: 0;
   color: inherit;
@@ -334,50 +441,46 @@ body[data-surface='walnut'] .masthead :is(.wordmark, nav a) {
   cursor: pointer;
 }
 
-.record .sleeve {
+/* The carrier holds the face: it leans on the corner it rests on, and casts
+   the contact shadow onto the ledge and the sleeve behind. */
+.carrier {
   display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 1;
-  object-fit: cover;
-  /* A narrow contact shadow on the ledge. */
-  filter: drop-shadow(0 2px 1.5px #0a0402d9);
-  transition: transform 0.2s var(--paper-ease, ease-out);
+  transform: rotate(var(--lean, 0deg));
+  transform-origin: var(--pivot, 100%) 100%;
+  filter: drop-shadow(2px 2px 1.5px #150b078c);
+  transition: transform 150ms ease-out, filter 150ms ease-out;
 }
 
-.record:hover .sleeve,
-.record:focus-visible .sleeve {
-  transform: translateY(-4px);
+/* Straightened, lifted and forward: its whole cover shows. */
+.record[aria-pressed='true'] .carrier,
+.record:focus-visible .carrier {
+  transform: translateY(calc(-1 * var(--lift)));
+  filter: drop-shadow(3px 6px 3px #100802a8);
 }
 
-/* Selection: a small cream mark on the ledge under the record. */
-.record[aria-pressed='true']::after {
-  content: '';
-  position: absolute;
-  left: 32%;
-  right: 32%;
-  bottom: calc(-1 * var(--seat) + 3px);
-  height: 2px;
-  border-radius: 1px;
-  background: #f1e3c6e6;
+@media (hover: hover) {
+  .record:hover .carrier {
+    transform: translateY(calc(-1 * var(--lift)));
+    filter: drop-shadow(3px 6px 3px #100802a8);
+  }
 }
 
 .record:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 3px;
+  outline: 2px solid #f6ebd1;
+  outline-offset: 2px;
 }
 
-.more-slot {
-  align-self: end;
+/* "More" stands on the ledge after the last sleeve, clear of it. */
+.rail > li.more-slot {
+  z-index: 0;
+  margin-inline-start: calc(1 * var(--u));
 }
 
 .more,
 .rack-nav button,
 .retry {
-  min-width: 44px;
-  min-height: 44px;
   color: var(--cream-ink);
-  font: italic 400 calc(1.2 * var(--u)) / 1.2 var(--serif);
+  font: italic 400 max(13px, calc(1.1 * var(--u))) / 1.2 var(--serif);
   background: none;
   border: 1px solid #e9d8b766;
   border-radius: 2px;
@@ -387,42 +490,70 @@ body[data-surface='walnut'] .masthead :is(.wordmark, nav a) {
 .more {
   display: block;
   width: 100%;
-  aspect-ratio: 1;
-  background: #00000026;
+  height: 100%;
+  background: #0000003d;
 }
 
-/* Arrows in the gutter beside the right upright. */
+/* ---- on the front of each ledge: the shelf's paper slip and its arrows ---- */
+.rack h2 {
+  position: absolute;
+  z-index: 3;
+  left: calc(0.63 * var(--u));
+  /* One or two pixels below the bearing line. */
+  top: calc(100% + max(1.5px, 0.13 * var(--u)));
+  min-width: calc(6.6 * var(--u));
+  height: max(14px, calc(1.3 * var(--u)));
+  margin: 0;
+  padding-inline: calc(1.1 * var(--u));
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  font: italic 400 max(10px, calc(0.88 * var(--u))) / 1 var(--serif);
+  color: #332a20;
+  white-space: nowrap;
+  /* The slip is rows 79–221 of the plate's 300: drawn at 210% of the label's
+     height it fills the label, with the transparent margin outside. */
+  background: url('/assets/props/label-plate.webp') center / 100% 210% no-repeat;
+}
+
 .rack-nav {
   position: absolute;
-  right: 0;
-  bottom: 0;
-  width: var(--nav-w);
-  height: var(--cover);
+  z-index: 3;
+  right: calc(0.4 * var(--u));
+  top: calc(100% + max(1.5px, 0.13 * var(--u)));
+  height: max(14px, calc(1.3 * var(--u)));
   display: flex;
-  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 4px;
 }
 
+/* Small arrows with a hit area larger than the ledge's face. */
 .rack-nav button {
+  min-width: 44px;
+  height: 36px;
+  padding: 0;
   border-color: transparent;
-  font: 400 calc(2 * var(--u)) / 1 var(--serif);
-  text-shadow: 0 1px 2px #0a0502b3;
+  font: 400 max(16px, calc(1.25 * var(--u))) / 1 var(--serif);
+  text-shadow: 0 1px 2px #0a0502;
 }
 
 .rack-nav button:disabled {
-  opacity: 0.3;
+  opacity: 0.28;
   cursor: default;
 }
 
+/* Loading, empty and error messages: a dark plate in the bay, above the
+   sleeves, with its retry button within reach. */
 .rack-status {
   position: absolute;
-  left: calc(1.2 * var(--u));
-  top: calc(4.6 * var(--u));
-  width: calc(var(--label-w) - 1.6 * var(--u));
+  z-index: 4;
+  left: calc(1 * var(--u));
+  top: calc(1 * var(--u));
+  max-width: min(90%, 44ch);
   margin: 0;
-  font: 400 max(10px, calc(0.95 * var(--u))) / 1.4 var(--mono);
+  padding: 0.5em 0.8em;
+  border-radius: 3px;
+  background: #170c05e6;
+  font: 400 max(11px, calc(0.9 * var(--u))) / 1.45 var(--mono);
 }
 
 .rack-status:empty {
@@ -431,19 +562,16 @@ body[data-surface='walnut'] .masthead :is(.wordmark, nav a) {
 
 .retry {
   min-height: 32px;
-  padding: 0 0.6em;
+  margin-left: 0.4em;
+  padding: 0 0.7em;
   font-size: inherit;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .record .sleeve,
-  .featured .disc {
+  .carrier,
+  .featured .disc,
+  .centre-label {
     transition: none;
-  }
-
-  .record:hover .sleeve,
-  .record:focus-visible .sleeve {
-    transform: none;
   }
 }
 
@@ -451,11 +579,11 @@ body[data-surface='walnut'] .masthead :is(.wordmark, nav a) {
 @media (max-width: 899.98px) {
   body[data-surface='walnut'] {
     --cab-w: 100%;
-    --fw: min(86vw, 340px);
-    --jh: calc(var(--fw) * 0.654);
+    --fw: min(80vw, 340px);
+    --jh: calc(var(--fw) * 0.625);
     --bay: calc(var(--jh) / 0.9408 + 28px);
-    --cover: min(38vw, 150px);
-    --head: 52px;
+    --cover: min(36vw, 150px);
+    --head: 26px;
   }
 
   /* Match the horizontally centred, height-scaled crops on the mobile bays. */
@@ -471,6 +599,7 @@ body[data-surface='walnut'] .masthead :is(.wordmark, nav a) {
 
   .cabinet {
     --u: 3.75px;
+    --lift: 3px;
     aspect-ratio: auto;
     display: flex;
     flex-direction: column;
@@ -503,15 +632,6 @@ body[data-surface='walnut'] .masthead :is(.wordmark, nav a) {
     height: var(--jh);
   }
 
-  .jacket-slot {
-    width: 67%;
-  }
-
-  .featured .disc {
-    left: 37.6%;
-    width: 62.4%;
-  }
-
   body[data-surface='walnut'] .masthead :is(.wordmark, nav a) {
     font-style: normal;
   }
@@ -521,46 +641,46 @@ body[data-surface='walnut'] .masthead :is(.wordmark, nav a) {
     left: auto;
     top: auto;
     width: auto;
-    height: auto;
-    overflow: visible;
-    margin: 22px 16px 26px;
-    padding: 22px 22px 18px;
-    text-align: center;
+    transform: none;
+    margin: 20px 18px 24px;
+    padding: 20px 24px 18px;
   }
 
   .liner h1 {
+    margin-bottom: 6px;
     font-size: 1.9rem;
   }
 
   .liner-meta,
-  .liner-source,
   .ranges button {
-    font-size: 0.78rem;
+    font-size: 0.72rem;
+  }
+
+  .liner-source {
+    font-size: 0.68rem;
+  }
+
+  .liner-meta {
+    margin-bottom: 7px;
   }
 
   .liner-title {
-    font-size: 1.15rem;
+    font-size: 1.2rem;
   }
 
   .liner-artist,
   .liner-out {
-    font-size: 1rem;
-  }
-
-  .liner-out {
-    align-self: center;
-  }
-
-  .liner-source,
-  .liner-attrib {
-    margin-top: 10px;
+    font-size: 0.98rem;
   }
 
   .ranges {
-    justify-content: center;
-    gap: 6px 18px;
-    margin-top: 10px;
-    padding-block: 6px;
+    gap: 4px 18px;
+    margin: 9px 0;
+    padding-block: 5px;
+  }
+
+  .liner-foot {
+    margin-top: 12px;
   }
 
   /* Tracks (rows 490–740) rest at 218 / 250; artists (740–992) at 190 / 252. */
@@ -586,33 +706,34 @@ body[data-surface='walnut'] .masthead :is(.wordmark, nav a) {
     background-image: url('/assets/surfaces/listening-room-artists.webp');
   }
 
-  .rack h2 {
-    left: 16px;
-    top: 14px;
-    width: auto;
-    font-size: 1.35rem;
+  .rail {
+    bottom: calc((1 - var(--rest)) * 100% - var(--seat));
+    padding: 12px 12px var(--seat);
+    scroll-padding-inline: 12px;
   }
 
-  .rail {
-    left: 0;
-    right: 0;
-    bottom: calc((1 - var(--rest)) * 100% - var(--seat));
-    gap: 10px;
-    padding: 10px 16px var(--seat);
-    scroll-padding-inline: 16px;
+  .rail > li.more-slot {
+    margin-inline-start: 10px;
+  }
+
+  .rack h2 {
+    left: 12px;
+    top: calc(var(--rest) * 100% + 1.5px);
+    min-width: 76px;
+    height: 14px;
+    padding-inline: 12px;
+    font-size: 10.5px;
   }
 
   .rack-nav {
-    top: 6px;
-    right: 8px;
-    bottom: auto;
-    width: auto;
-    height: auto;
-    flex-direction: row;
+    right: 4px;
+    top: calc(var(--rest) * 100% + 1.5px);
+    height: 14px;
   }
 
   .rack-nav button {
-    font-size: 1.4rem;
+    height: 44px;
+    font-size: 1.15rem;
   }
 
   .more {
@@ -620,10 +741,8 @@ body[data-surface='walnut'] .masthead :is(.wordmark, nav a) {
   }
 
   .rack-status {
-    left: 16px;
-    top: 44px;
-    width: auto;
-    right: 16px;
-    font-size: 0.8rem;
+    left: 12px;
+    top: 8px;
+    font-size: 0.75rem;
   }
 }
