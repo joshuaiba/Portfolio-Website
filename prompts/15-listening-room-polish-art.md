@@ -9,8 +9,8 @@ files with it so the new art matches what is already there:
 - `assets/props/vinyl.webp` (the record).
 
 Save what comes back in one folder and hand it over; the build notes at the
-end say what each file is for. Three of the seven improvements are code, not
-art, and are listed there so nothing gets painted into an image by mistake.
+end say what each file is for. Several of the improvements are code, not art,
+and are listed there so nothing gets painted into an image by mistake.
 
 ---
 
@@ -42,13 +42,19 @@ as a finished design with all of these changes:
   corners, a thin lighter highlight along the top edge, a faint spine crease
   down the left edge, light edge wear, and the lamp's warm light falling
   across it so covers nearer the upper left are a touch brighter.
-- The Top artists row shows six identical square sleeves, each filled edge to
+- The Top artists row shows identical square sleeves, each filled edge to
   edge by its portrait, with no dark bars and no narrower sleeve.
-- One record in the Top tracks row is selected: it is lifted a little off the
-  ledge and forward, with a deeper shadow under it, like a record half pulled
-  from the shelf.
+- On both shelves the sleeves stand the way real records lean on a ledge,
+  not in a tidy grid: each one overlaps the next by about a tenth of its
+  width, with the first record in the row on top and each later one tucked
+  behind it. Each sleeve tilts by a degree or two, some left and some right,
+  with its lower corner resting on the ledge, and each casts a soft shadow
+  onto the sleeve behind it. Every cover is still easy to recognise.
+- One record in the Top tracks row is selected: it stands straight, in front
+  of its neighbours and lifted a little off the ledge, with a deeper shadow
+  under it, like a record half pulled from the shelf. Its whole cover shows.
 - Covers fill about nine tenths of each bay's height, and the row starts
-  further left.
+  further left. With the overlap, seven or eight sleeves fit on a shelf.
 - "Top tracks" and "Top artists" sit on small aged brass label holders with a
   cream card insert, fixed to the front edge of each shelf at the left.
 - The paper liner note is shorter, ending just under its last line of text,
@@ -74,7 +80,9 @@ fully transparent background:
 - a narrow vertical spine crease about 2% in from the left edge;
 - faint ring wear (the ghost of the record's circle) and a few light scuffs,
   all very subtle;
-- a gentle warm light falloff from upper left to lower right.
+- a gentle warm light falloff from upper left to lower right;
+- a soft, narrow shadow down the left edge, as cast by a sleeve leaning on
+  it from the left.
 
 The centre must stay almost entirely clear so the artwork under it reads
 cleanly. If you cannot output real transparency, paint the same effects on a
@@ -129,9 +137,22 @@ Code only (no art needed):
 
 5. **Artist row** – crop artist photos to fill the square; album covers stay
    whole.
-6. **Selection** – lift the selected sleeve up and forward with a deeper
-   shadow; drop the small cream mark.
-7. **Layout** – larger covers, rows starting further left, and a liner note
+6. **Overlap and lean** – each sleeve overlaps the next by about 10% of its
+   width, rank 1 on top (z-order falls with rank). Each gets a fixed tilt of
+   up to ±2°, chosen from its id so it is the same on every visit, turning
+   about the lower corner that rests on the ledge. The scroll step and the
+   arrow buttons count the overlapped width. No tilt under reduced motion is
+   needed (it is a resting pose, not movement), but the lift is not animated
+   there.
+7. **Selection** – the hovered, focused or selected sleeve straightens, comes
+   to the front and lifts with a deeper shadow, so any cover can be seen
+   whole; drop the small cream mark.
+8. **Layout** – larger covers, rows starting further left, and a liner note
    sized to its text with the Spotify mark on its last line.
+
+Decision on record (2026-11-25): Spotify's design guidelines say album
+artwork must not be cropped, overlaid or covered. The overlap and the sleeve
+wear overlay depart from that on purpose; Joshua chose the look. The name,
+artist, Spotify link and logo stay in the liner note as before.
 
 `mockup.png` is the target to match; it is not shipped.
