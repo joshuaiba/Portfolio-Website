@@ -29,6 +29,7 @@ import {
   type ShelfPage,
   type Source,
 } from '../lib/shelf.ts';
+import { PARCHMENT, sampleTint } from './tint.ts';
 
 export class ShelfError extends Error {
   status: number;
@@ -205,6 +206,25 @@ export async function initCabinet(root: HTMLElement, sourceOverride?: ShelfSourc
   const featured = $('[data-featured]');
   const jacket = $<HTMLImageElement>('[data-jacket]');
   const spin = $('[data-spin]');
+  const label = $('[data-label]');
+  const setTint = (colour: string) => label.style.setProperty('--tint', colour);
+
+  // The lamp is fixed in the room: a sleeve nearer the left upright catches
+  // more of it. Recomputed when a shelf settles, loads or the window resizes.
+  let lightTimer = 0;
+  function relight() {
+    const cab = root.getBoundingClientRect();
+    if (!cab.width) return;
+    for (const li of root.querySelectorAll<HTMLElement>('[data-rail] > li:not(.more-slot)')) {
+      const r = li.getBoundingClientRect();
+      const x = Math.max(0, Math.min(1, (r.left + r.width / 2 - cab.left) / cab.width));
+      li.style.setProperty('--light', (0.08 - 0.05 * x).toFixed(3));
+    }
+  }
+  const relightSoon = () => {
+    clearTimeout(lightTimer);
+    lightTimer = window.setTimeout(relight, 140);
+  };
   const out = $<HTMLAnchorElement>('[data-out]');
   const live = $('[data-live]');
 
@@ -229,6 +249,12 @@ export async function initCabinet(root: HTMLElement, sourceOverride?: ShelfSourc
     }
     selected = item;
     setArt(jacket, item);
+    // The centre label takes the cover's colour; a late sample for a record
+    // that is no longer selected is dropped.
+    const art = item.imageURL ?? jacketUrl(jacketFor(item.id));
+    void sampleTint(art).then((tint) => {
+      if (token === selection) setTint(tint ?? PARCHMENT);
+    });
     $('[data-title]').textContent = item.name;
     $('[data-artist]').textContent = item.artist;
     $('[data-meta]').textContent = `${SHELF_TITLES[item.type]} · No. ${pad(item.rank)} · ${RANGE_LABELS[range]}`;
@@ -261,6 +287,7 @@ export async function initCabinet(root: HTMLElement, sourceOverride?: ShelfSourc
     jacket.classList.remove('official');
     jacket.onerror = null;
     jacket.src = jacketUrl('moon');
+    setTint(PARCHMENT);
     $('[data-title]').textContent = 'Choose a record';
     $('[data-artist]').textContent = '';
     $('[data-meta]').textContent = RANGE_LABELS[range];
@@ -369,6 +396,7 @@ export async function initCabinet(root: HTMLElement, sourceOverride?: ShelfSourc
         state.busy = false;
         rail.removeAttribute('aria-busy');
         updateNav(rack);
+        relight();
       }
     }
   }
@@ -410,7 +438,14 @@ export async function initCabinet(root: HTMLElement, sourceOverride?: ShelfSourc
     rack.querySelectorAll<HTMLButtonElement>('[data-step]').forEach((b) =>
       b.addEventListener('click', () => stepRail(rail, Number(b.dataset.step))),
     );
-    rail.addEventListener('scroll', () => updateNav(rack), { passive: true });
+    rail.addEventListener(
+      'scroll',
+      () => {
+        updateNav(rack);
+        relightSoon();
+      },
+      { passive: true },
+    );
     // Arrow keys move between records on a shelf; Home/End jump to its ends.
     rail.addEventListener('keydown', (e) => {
       const buttons = [...rail.querySelectorAll<HTMLButtonElement>('button')];
@@ -425,7 +460,14 @@ export async function initCabinet(root: HTMLElement, sourceOverride?: ShelfSourc
     });
   }
 
-  addEventListener('resize', () => root.querySelectorAll<HTMLElement>('[data-rack]').forEach(updateNav), { passive: true });
+  addEventListener(
+    'resize',
+    () => {
+      root.querySelectorAll<HTMLElement>('[data-rack]').forEach(updateNav);
+      relightSoon();
+    },
+    { passive: true },
+  );
   root.classList.add('is-live');
   void draw();
 

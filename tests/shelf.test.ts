@@ -16,6 +16,7 @@ import {
   LEANS,
   type ShelfItem,
 } from '../src/lib/shelf.ts';
+import { dominantTint } from '../src/scripts/tint.ts';
 
 test('jackets are chosen deterministically by item id', () => {
   assert.equal(jacketFor('4uLU6hMCjMI75M1A2tKUQC'), jacketFor('4uLU6hMCjMI75M1A2tKUQC'));
@@ -77,4 +78,16 @@ test('sleeves lean the same way every time, and the first stands straight on top
   assert.ok(new Set(poses.map((p) => p.lean)).size > 3, 'the row is not uniform');
   assert.equal(sleeveStyle('id-7', 3), sleeveStyle('id-7', 3));
   assert.match(sleeveStyle('id-7', 3), /^--z:197;--lean:-?[\d.]+deg;--pivot:(0|100)%$/);
+});
+
+test('the disc label takes the cover\'s dominant hue, softened, or stays neutral', () => {
+  const px = (rgba: number[], n: number) => Array.from({ length: n }, () => rgba).flat();
+  // Mostly saturated blue, some red, some near-black and transparent pixels.
+  const tint = dominantTint([...px([20, 40, 200, 255], 300), ...px([200, 30, 30, 255], 60), ...px([5, 5, 5, 255], 200), ...px([0, 255, 0, 0], 100)])!;
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(tint.slice(i, i + 2), 16));
+  assert.ok(b > r && b > g, 'blue wins');
+  assert.ok(b < 200 && r > 60, 'pulled toward warm grey, never a pure ink');
+  assert.equal(dominantTint(px([128, 128, 128, 255], 200)), null, 'a grey cover has no hue');
+  assert.equal(dominantTint(px([255, 255, 255, 255], 200)), null);
+  assert.equal(dominantTint([]), null);
 });
