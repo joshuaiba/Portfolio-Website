@@ -163,9 +163,13 @@ body[data-surface='walnut'] .masthead :is(.wordmark, nav a) {
   pointer-events: none;
 }
 
-/* The sleeve's own surface: highlight, fibre and scuffs. */
+/* The sleeve's own surface: its worn, frayed card edge and age shading
+   (sleeve-wear.webp, from scripts/sleeve-wear.ts) over the kit's highlight
+   and scuffs. */
 .face::before {
-  background: url('/assets/sleeves/sleeve-overlay.webp') center / 100% 100% no-repeat;
+  background:
+    url('/assets/sleeves/sleeve-wear.webp') center / 100% 100% no-repeat,
+    url('/assets/sleeves/sleeve-overlay.webp') center / 100% 100% no-repeat;
 }
 
 /* The room's one lamp, upper left; --light falls from 0.08 by the left
@@ -173,6 +177,44 @@ body[data-surface='walnut'] .masthead :is(.wordmark, nav a) {
 .face::after {
   background: linear-gradient(132deg, rgb(253 219 167 / var(--light, 0.07)), transparent 50%, rgb(28 16 8 / 0.06));
   box-shadow: inset 1px 1px 0 #fff0cc3d, inset -1px -1px 0 #2112095c;
+}
+
+/* ---- the lamp ----
+   Window light falls in from the upper left, as it does on the cabinet's back
+   wall, and carries on across whatever sits in its path: the featured record,
+   the note and the first sleeves on the shelf. Two soft layers over the
+   cabinet, with no edges: streaks of light faded out toward the middle, and a
+   warm glow that dims toward the right. */
+.cabinet::before,
+.cabinet::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+}
+
+.cabinet::before {
+  /* Bands run down to the right at the same slope as the light on the
+     cabinet's back wall; the window bars between them stay unlit. */
+  background: repeating-linear-gradient(
+    41deg,
+    transparent 0 1.2%,
+    rgb(255 196 128 / 0.2) 3%,
+    rgb(255 196 128 / 0.2) 5.2%,
+    transparent 7%,
+    transparent 8.6%
+  );
+  mix-blend-mode: screen;
+  -webkit-mask: radial-gradient(ellipse 52% 72% at 4% 2%, #000 0%, #000a 36%, transparent 78%);
+  mask: radial-gradient(ellipse 52% 72% at 4% 2%, #000 0%, #000a 36%, transparent 78%);
+}
+
+.cabinet::after {
+  background:
+    radial-gradient(ellipse 58% 62% at 10% 6%, rgb(255 196 120 / 0.5), rgb(255 196 120 / 0.16) 45%, transparent 75%),
+    linear-gradient(112deg, transparent 52%, rgb(18 8 3 / 0.38) 100%);
+  mix-blend-mode: soft-light;
 }
 
 /* ---- top bay: featured record + liner note ---- */
@@ -536,6 +578,17 @@ body[data-surface='walnut'] .masthead :is(.wordmark, nav a) {
     display: flex;
     flex-direction: column;
     background: none;
+  }
+
+  /* On a phone the lamp lights the top bay only. */
+  .cabinet::before {
+    display: none;
+  }
+
+  .cabinet::after {
+    inset: 0 0 auto;
+    height: calc(var(--bay) * 1.4);
+    background: radial-gradient(ellipse 90% 70% at 0% 0%, rgb(255 196 120 / 0.48), rgb(255 196 120 / 0.14) 50%, transparent 80%);
   }
 
   /* Featured bay (rows 0–490): the sleeve rests at 461 / 490 of its height. */
