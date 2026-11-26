@@ -12,13 +12,12 @@
    trimmed from the centre, and seats its records at the same ledge. */
 
 body[data-surface='walnut'] {
+  --cab-w: min(100vw, calc((100vh - var(--mast-h)) * 1.6));
   background: var(--room-tone);
 }
 
 .cabinet {
   --u: calc(var(--cab-w) / 100);
-  /* Fits the window below the masthead; positions inside depend on width only. */
-  --cab-w: min(100vw, calc((100vh - var(--mast-h)) * 1.6));
   --cream-ink: #f1e3c6;
   /* The space below a resting cover: its contact shadow and the selection mark. */
   --seat: 8px;
@@ -34,23 +33,33 @@ body[data-surface='walnut'] {
   --room-tone: #1f1109;
 }
 
-/* ---- walnut masthead variant ---- */
-/* The masthead sits above the cabinet, outside its coordinates. */
+/* Extend the cabinet photograph into the navigation. The
+   reflected edge at each joint has the same grain and light as the cabinet. */
 body[data-surface='walnut'] .masthead {
   position: relative;
+  isolation: isolate;
+  width: var(--cab-w);
+  margin-inline: auto;
+  padding-inline: clamp(16px, 4%, 64px);
+  color: #f1e3c6;
   background: transparent;
   box-shadow: none;
-  color: var(--cream-ink, #f1e3c6);
-  padding-inline: 5.4%;
 }
 
-body[data-surface='walnut'] .masthead::after {
+body[data-surface='walnut'] .masthead {
+  --trim-image: url('/assets/surfaces/listening-room.webp');
+  --trim-position: center top;
+  --trim-size: 100% 1600%;
+}
+
+body[data-surface='walnut'] .masthead::before {
   content: '';
   position: absolute;
-  left: 5.4%;
-  right: 5%;
-  bottom: 0;
-  border-bottom: 1px solid #f1e3c6b3;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--trim-image) var(--trim-position) / var(--trim-size) no-repeat;
+  transform: scaleY(-1);
 }
 
 body[data-surface='walnut'] .masthead :is(.wordmark, nav a) {
@@ -430,8 +439,20 @@ body[data-surface='walnut'] .masthead :is(.wordmark, nav a) {
 
 /* ---- narrow screens: three bays, each its own crop of the cabinet ---- */
 @media (max-width: 899.98px) {
-  .cabinet {
+  body[data-surface='walnut'] {
     --cab-w: 100%;
+    --fw: min(86vw, 340px);
+    --jh: calc(var(--fw) * 0.654);
+    --bay: calc(var(--jh) / 0.9408 + 28px);
+  }
+
+  /* Match the horizontally centred, height-scaled crops on the mobile bays. */
+  body[data-surface='walnut'] .masthead {
+    --trim-image: url('/assets/surfaces/listening-room-top.webp');
+    --trim-size: calc(var(--bay) * 2538 / 784) 800%;
+  }
+
+  .cabinet {
     --u: 3.75px;
     aspect-ratio: auto;
     display: flex;
@@ -441,9 +462,6 @@ body[data-surface='walnut'] .masthead :is(.wordmark, nav a) {
 
   /* Featured bay (rows 0–490): the sleeve rests at 461 / 490 of its height. */
   .cab-hero {
-    --fw: min(86vw, 340px);
-    --jh: calc(var(--fw) * 0.654);
-    --bay: calc(var(--jh) / 0.9408 + 28px);
     position: relative;
     inset: auto;
     height: auto;
