@@ -15,10 +15,11 @@ san-francisco-cover,trips,san-francisco,cover,,,,,false,.5,.5
 san-francisco-detail,trips,san-francisco,detail,,,,,false,.5,.5
 san-francisco-moment,trips,san-francisco,moment,,,,,false,.5,.5
 san-francisco-optional-clip,trips,san-francisco,optional-clip,,,,,false,.5,.5
-camp-flog-gnaw-cover,events,camp-flog-gnaw,cover,,,,,false,.5,.5
-camp-flog-gnaw-stage,events,camp-flog-gnaw,stage,,,,,false,.5,.5
-camp-flog-gnaw-candid,events,camp-flog-gnaw,candid,,,,,false,.5,.5
-camp-flog-gnaw-detail,events,camp-flog-gnaw,detail,,,,,false,.5,.5
+camp-flog-gnaw-cover,events,camp-flog-gnaw,cover,cfg-carnival-sign.jpg,,"The lit Camp Flog Gnaw Carnival sign at night above the crowd, with the ferris wheel glowing purple behind it.",,true,.5,.7
+camp-flog-gnaw-stage,events,camp-flog-gnaw,stage,cfg-feathered-screen.jpg,,A performer in a white feathered costume on the big screen beside a smoky green stage.,,true,.72,.5
+camp-flog-gnaw-screen,events,camp-flog-gnaw,stage,cfg-blue-screen.jpg,,"A performer lit in blue on the big screen, arms raised, phones held up below.",,true,.5,.45
+camp-flog-gnaw-candid,events,camp-flog-gnaw,candid,cfg-burritos.jpg,,"Two burritos in foil held over a table of salsa cups, festival wristbands on both wrists.",,true,.45,.5
+camp-flog-gnaw-detail,events,camp-flog-gnaw,detail,cfg-smoky-stage.jpg,,"A singer silhouetted in haze on the stage, phones raised in the crowd.",,true,.5,.42
 camp-flog-gnaw-optional-clip,events,camp-flog-gnaw,optional-clip,,,,,false,.5,.5
 daniel-caesar-cover,events,daniel-caesar,cover,,,,,false,.5,.5
 daniel-caesar-stage,events,daniel-caesar,stage,,,,,false,.5,.5
