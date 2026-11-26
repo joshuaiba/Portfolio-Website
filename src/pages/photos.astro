@@ -56,9 +56,17 @@ const pad = (n: number) => String(n).padStart(2, '0');
                 aria-haspopup="dialog"
                 aria-label={`Open photograph ${pad(i + 1)}: ${r.media.alt || 'untitled'}, from ${r.from}`}
               >
-                <img src={r.media.src} width={r.media.width} height={r.media.height} alt="" loading={i < 6 ? 'eager' : 'lazy'} decoding="async" />
+                <img
+                  src={r.media.src}
+                  width={r.media.width}
+                  height={r.media.height}
+                  alt=""
+                  loading={i < 6 ? 'eager' : 'lazy'}
+                  decoding="async"
+                  style={`object-position:${r.media.focal[0] * 100}% ${r.media.focal[1] * 100}%`}
+                />
                 <span class="frame-no" aria-hidden="true">
-                  <span data-no>{pad(i + 1)}</span> ▸
+                  <span data-no>{pad(i + 1)}</span>
                 </span>
                 {r.media.illustrative && <span class="illus-tag" aria-hidden="true">illus.</span>}
               </button>
