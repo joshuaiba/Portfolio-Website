@@ -33,9 +33,9 @@ body[data-surface='walnut'] {
   --room-tone: #1f1109;
 }
 
-/* Extend the cabinet photograph into the navigation. The
+/* Extend the cabinet photograph into the navigation and colophon. The
    reflected edge at each joint has the same grain and light as the cabinet. */
-body[data-surface='walnut'] .masthead {
+body[data-surface='walnut'] :is(.masthead, footer.site-foot) {
   position: relative;
   isolation: isolate;
   width: var(--cab-w);
@@ -52,7 +52,17 @@ body[data-surface='walnut'] .masthead {
   --trim-size: 100% 1600%;
 }
 
-body[data-surface='walnut'] .masthead::before {
+body[data-surface='walnut'] footer.site-foot {
+  --trim-image: url('/assets/surfaces/listening-room.webp');
+  --trim-position: center bottom;
+  /* Only the dark wood below the last ledge enters the footer. */
+  --trim-size: 100% 3800%;
+  margin-top: 0;
+  padding-block: 14px max(20px, env(safe-area-inset-bottom));
+  align-items: center;
+}
+
+body[data-surface='walnut'] :is(.masthead, footer.site-foot)::before {
   content: '';
   position: absolute;
   inset: 0;
@@ -444,12 +454,19 @@ body[data-surface='walnut'] .masthead :is(.wordmark, nav a) {
     --fw: min(86vw, 340px);
     --jh: calc(var(--fw) * 0.654);
     --bay: calc(var(--jh) / 0.9408 + 28px);
+    --cover: min(38vw, 150px);
+    --head: 52px;
   }
 
   /* Match the horizontally centred, height-scaled crops on the mobile bays. */
   body[data-surface='walnut'] .masthead {
     --trim-image: url('/assets/surfaces/listening-room-top.webp');
     --trim-size: calc(var(--bay) * 2538 / 784) 800%;
+  }
+
+  body[data-surface='walnut'] footer.site-foot {
+    --trim-image: url('/assets/surfaces/listening-room-artists.webp');
+    --trim-size: calc((var(--cover) + var(--head)) / 0.754 * 2536 / 403) 1200%;
   }
 
   .cabinet {
@@ -548,8 +565,7 @@ body[data-surface='walnut'] .masthead :is(.wordmark, nav a) {
 
   /* Tracks (rows 490–740) rest at 218 / 250; artists (740–992) at 190 / 252. */
   .rack {
-    --cover: min(38vw, 150px);
-    --head: 52px;
+    --cover: inherit;
     position: relative;
     left: auto;
     right: auto;
