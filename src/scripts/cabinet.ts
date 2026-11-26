@@ -3,8 +3,8 @@
  *
  * - Two independent shelves (top tracks, top artists), each a scrollable
  *   ordered list with one button per returned item, in provider order.
- * - Arrow buttons scroll one row at a time; the "More" record fetches the
- *   next page only when asked.
+ * - A shelf scrolls by touch, trackpad, wheel or the arrow keys; the "More"
+ *   record fetches the next page only when asked.
  * - Range switches discard stale responses by revision.
  * - Selecting a record updates the featured jacket and the liner note in one
  *   frame. Disc motion is decorative and never tied to playback.
@@ -125,35 +125,6 @@ interface ShelfState {
   next: number | null;
   busy: boolean;
   controller: AbortController | null;
-}
-
-/**
- * Scroll a shelf by one row: forward starts the view at the first record that
- * was cut off; back moves one view width, aligned to a record edge.
- */
-export function stepRail(rail: HTMLElement, dir: number) {
-  const start = rail.scrollLeft;
-  const box = rail.getBoundingClientRect();
-  const pad = parseFloat(getComputedStyle(rail).paddingLeft) || 0;
-  // List items never move: only the carrier inside one leans or lifts, so
-  // these are the true shelf positions, overlap included.
-  const lefts = [...rail.children].map((li) => li.getBoundingClientRect().left - box.left + start - pad);
-  const widths = [...rail.children].map((li) => li.getBoundingClientRect().width);
-  const max = rail.scrollWidth - rail.clientWidth;
-  let target: number;
-  if (dir > 0) {
-    const i = lefts.findIndex((l, n) => l + widths[n] > start + rail.clientWidth - pad + 1);
-    target = i < 0 ? max : lefts[i];
-  } else {
-    const goal = Math.max(0, start - rail.clientWidth + pad * 2);
-    target = lefts.find((l) => l >= goal - 1) ?? 0;
-  }
-  target = Math.max(0, Math.min(max, target));
-  rail.scrollTo({ left: target, behavior: reduced() ? 'auto' : 'smooth' });
-  // Some engines drop smooth scrolling on snap containers; land on the row anyway.
-  setTimeout(() => {
-    if (Math.abs(rail.scrollLeft - target) >= 2) rail.scrollTo({ left: target, behavior: 'auto' });
-  }, 650);
 }
 
 interface ResolvedSource {
@@ -341,15 +312,6 @@ export async function initCabinet(root: HTMLElement, sourceOverride?: ShelfSourc
     }
   }
 
-  function updateNav(rack: HTMLElement) {
-    const rail = $('[data-rail]', rack);
-    const [prev, next] = rack.querySelectorAll<HTMLButtonElement>('[data-step]');
-    prev.disabled = rail.scrollLeft <= 2;
-    next.disabled = rail.scrollLeft + rail.clientWidth >= rail.scrollWidth - 2;
-    // A shelf that fits needs no arrows.
-    $('[data-nav]', rack).hidden = rail.scrollWidth <= rail.clientWidth + 1;
-  }
-
   async function load(kind: Kind, offset: number, rev: number) {
     const rack = $(`[data-rack="${kind}"]`);
     const rail = $('[data-rail]', rack);
@@ -395,7 +357,6 @@ export async function initCabinet(root: HTMLElement, sourceOverride?: ShelfSourc
       if (rev === revision) {
         state.busy = false;
         rail.removeAttribute('aria-busy');
-        updateNav(rack);
         relight();
       }
     }
@@ -435,17 +396,7 @@ export async function initCabinet(root: HTMLElement, sourceOverride?: ShelfSourc
 
   for (const rack of root.querySelectorAll<HTMLElement>('[data-rack]')) {
     const rail = $('[data-rail]', rack);
-    rack.querySelectorAll<HTMLButtonElement>('[data-step]').forEach((b) =>
-      b.addEventListener('click', () => stepRail(rail, Number(b.dataset.step))),
-    );
-    rail.addEventListener(
-      'scroll',
-      () => {
-        updateNav(rack);
-        relightSoon();
-      },
-      { passive: true },
-    );
+    rail.addEventListener('scroll', relightSoon, { passive: true });
     // Arrow keys move between records on a shelf; Home/End jump to its ends.
     rail.addEventListener('keydown', (e) => {
       const buttons = [...rail.querySelectorAll<HTMLButtonElement>('button')];
@@ -460,14 +411,7 @@ export async function initCabinet(root: HTMLElement, sourceOverride?: ShelfSourc
     });
   }
 
-  addEventListener(
-    'resize',
-    () => {
-      root.querySelectorAll<HTMLElement>('[data-rack]').forEach(updateNav);
-      relightSoon();
-    },
-    { passive: true },
-  );
+  addEventListener('resize', relightSoon, { passive: true });
   root.classList.add('is-live');
   void draw();
 

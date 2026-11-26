@@ -114,14 +114,6 @@ const sourceNote = source === 'spotify' ? 'From Spotify' : 'Example collection �
         </ol>
         {/* The shelf's label is a paper slip on the front of its own ledge. */}
         <h2 id={`rack-${kind}`}>{SHELF_TITLES[kind]}</h2>
-        <div class="rack-nav" data-nav>
-          <button type="button" data-step="-1" aria-label={`Previous ${SHELF_TITLES[kind].toLowerCase()}`} disabled>
-            <span aria-hidden="true">←</span>
-          </button>
-          <button type="button" data-step="1" aria-label={`Next ${SHELF_TITLES[kind].toLowerCase()}`}>
-            <span aria-hidden="true">→</span>
-          </button>
-        </div>
         <p class="rack-status" data-status></p>
       </section>
     ))
