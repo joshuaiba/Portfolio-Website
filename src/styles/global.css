@@ -42,12 +42,10 @@ body {
   background-size: auto, 1024px 1024px;
 }
 
+/* The listening room draws its photographed cabinet itself (cabinet.css);
+   around it is a plain dark walnut tone. */
 body[data-surface='walnut'] {
-  background-color: var(--walnut);
-  background-image:
-    radial-gradient(ellipse at 22% 8%, #ffcf8a2e, transparent 55%),
-    url('/assets/surfaces/walnut.webp');
-  background-size: auto, 1000px;
+  background: #1f1109;
 }
 
 body[data-surface='paper'] {

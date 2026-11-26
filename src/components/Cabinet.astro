@@ -15,9 +15,9 @@ import {
   RANGES,
   RANGE_LABELS,
   SHELF_TITLES,
-  describe,
   examplePage,
   isRange,
+  selectLabel,
   jacketFor,
   jacketUrl,
   type ShelfItem,
@@ -86,14 +86,8 @@ const sourceNote = source === 'spotify' ? 'From Spotify' : 'Example collection Â
         <ol class="rail" data-rail aria-labelledby={`rack-${kind}`}>
           {pages[kind].items.map((item) => (
             <li>
-              <button type="button" class="record" data-id={item.id} data-type={item.type} aria-pressed={item.id === selected?.id ? 'true' : 'false'} aria-label={describe(item)}>
-                <span class="sleeve">
-                  <img src={jacketUrl(jacketFor(item.id))} width="467" height="467" alt="" loading="lazy" decoding="async" />
-                </span>
-                <span class="caption" aria-hidden="true">
-                  <span class="rank">{pad(item.rank)}</span> {item.name}
-                  {item.artist && <span class="by">{item.artist}</span>}
-                </span>
+              <button type="button" class="record" data-id={item.id} data-type={item.type} aria-pressed={item.id === selected?.id ? 'true' : 'false'} aria-label={selectLabel(item)}>
+                <img class="sleeve" src={jacketUrl(jacketFor(item.id))} width="467" height="467" alt="" loading="lazy" decoding="async" />
               </button>
             </li>
           ))}

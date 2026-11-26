@@ -10,6 +10,7 @@ import {
   examplePage,
   isRange,
   jacketFor,
+  selectLabel,
   type ShelfItem,
 } from '../src/lib/shelf.ts';
 
@@ -55,4 +56,11 @@ test('ranges and descriptions', () => {
   const t = examplePage('tracks', 'medium_term').items[2];
   assert.match(describe(t), /^Track 3, .+ by Example artist \d\d$/);
   assert.match(describe(examplePage('artists', 'medium_term').items[0]), /^Artist 1, Studio artist \d\d$/);
+});
+
+test('shelf records are named for selection, without ranks', () => {
+  const track = examplePage('tracks', 'short_term').items[0];
+  const artist = examplePage('artists', 'short_term').items[0];
+  assert.equal(selectLabel(track), `Select ${track.name} by ${track.artist}`);
+  assert.equal(selectLabel(artist), `Select ${artist.name}`);
 });

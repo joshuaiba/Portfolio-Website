@@ -107,6 +107,11 @@ export function examplePage(kind: Kind, range: Range, offset = 0, pageSize = EXA
 }
 
 /** Accessible description of a record, e.g. "Track 3, Plum dunes by Example artist 05". */
+/** The name of an artwork-only record button: the shelf shows no captions. */
+export function selectLabel(item: ShelfItem): string {
+  return item.type === 'tracks' && item.artist ? `Select ${item.name} by ${item.artist}` : `Select ${item.name}`;
+}
+
 export function describe(item: ShelfItem): string {
   const what = item.type === 'tracks' ? 'Track' : 'Artist';
   return `${what} ${item.rank}, ${item.name}${item.artist ? ` by ${item.artist}` : ''}`;

@@ -21,6 +21,7 @@ import {
   isRange,
   jacketFor,
   jacketUrl,
+  selectLabel,
   type Kind,
   type Range,
   type ShelfItem,
@@ -263,21 +264,16 @@ export async function initCabinet(root: HTMLElement, sourceOverride?: ShelfSourc
     b.dataset.id = item.id;
     b.dataset.type = item.type;
     b.setAttribute('aria-pressed', String(selected?.id === item.id && selected.type === item.type));
-    b.setAttribute('aria-label', describe(item));
-    const sleeve = el('span', 'sleeve');
-    const img = el('img');
+    b.setAttribute('aria-label', selectLabel(item));
+    // Artwork only: the name, artist and link live in the liner note.
+    const img = el('img', 'sleeve');
     img.alt = '';
     img.width = 467;
     img.height = 467;
     img.loading = 'lazy';
     img.decoding = 'async';
     setArt(img, item);
-    sleeve.append(img);
-    const caption = el('span', 'caption');
-    caption.setAttribute('aria-hidden', 'true');
-    caption.append(el('span', 'rank', pad(item.rank)), ` ${item.name}`);
-    if (item.artist) caption.append(el('span', 'by', item.artist));
-    b.append(sleeve, caption);
+    b.append(img);
     b.addEventListener('click', () => void choose(item));
     li.append(b);
     return li;
