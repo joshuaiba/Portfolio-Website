@@ -12,7 +12,7 @@ const byPath = Object.fromEntries(collection.events.map((e) => [e.path, e]));
 const tickets = spec.groupsBackToFront.map((g) => (g.action ? byPath[g.action] : undefined));
 ---
 
-<Base title="After hours" description="Live memories: Camp Flog Gnaw and Daniel Caesar." mobileSurface="paper">
+<Base title="After hours" description="Live memories: Camp Flog Gnaw and Daniel Caesar." mobileSurface="paper" backdrop="after-hours">
   <Scene spec={spec} overrides={overridesFor(spec.drawing)}>
     <h1 slot="before" class="stage-extra title-tag" style="left:2.6%;top:9.5%;width:23.5%;height:13%">After hours</h1>
     {

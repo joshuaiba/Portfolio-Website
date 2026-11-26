@@ -759,3 +759,34 @@ body[data-surface='walnut'] .site-foot {
     display: none;
   }
 }
+
+/* ---------- Full-size backdrops (Board, After hours) ----------
+   One photograph, drawn once and fixed behind the page, edge to edge. A long
+   page scrolls over it, so it never repeats; the canvas behind it is the
+   photograph's own average tone. The tile, grain and light layers are off. */
+html body[data-backdrop] {
+  background: var(--backdrop-tone);
+}
+
+body[data-backdrop]::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--backdrop-tone) var(--backdrop) center / cover no-repeat;
+}
+
+html body[data-backdrop]::after {
+  content: none;
+}
+
+body[data-backdrop='board'] {
+  --backdrop: url('/assets/surfaces/backdrop-board.webp');
+  --backdrop-tone: #3c4d59;
+}
+
+body[data-backdrop='after-hours'] {
+  --backdrop: url('/assets/surfaces/backdrop-after-hours.webp');
+  --backdrop-tone: #f0d7b9;
+}

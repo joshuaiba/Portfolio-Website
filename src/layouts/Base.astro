@@ -15,6 +15,8 @@ interface Props {
   noindex?: boolean;
   /** Surface below 768 px when it differs from desktop (e.g. paper for After hours). */
   mobileSurface?: string;
+  /** A full-size photograph drawn once behind the page (assets/surfaces/backdrop-{name}.webp). */
+  backdrop?: 'board' | 'after-hours';
 }
 
 const {
@@ -23,7 +25,9 @@ const {
   surface = 'board',
   noindex = false,
   mobileSurface,
+  backdrop,
 } = Astro.props;
+const preloadImage = backdrop ? `backdrop-${backdrop}` : surface === 'walnut' ? 'listening-room' : surface;
 const pageTitle = title === 'The board' ? 'Joshua Bumatay · On my board' : `${title} · Joshua Bumatay`;
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 ---
@@ -45,9 +49,9 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
       href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&family=Courier+Prime&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,700&display=swap"
       rel="stylesheet"
     />
-    <link rel="preload" as="image" href={`/assets/surfaces/${surface}.webp`} />
+    <link rel="preload" as="image" href={`/assets/surfaces/${preloadImage}.webp`} />
   </head>
-  <body data-surface={surface} data-mobile-surface={mobileSurface} data-mode={mode}>
+  <body data-surface={surface} data-mobile-surface={mobileSurface} data-backdrop={backdrop} data-mode={mode}>
     <a class="skip" href="#main">Skip to content</a>
     <Masthead path={path} />
     <main id="main" tabindex="-1">
