@@ -9,7 +9,8 @@
  *   assets/sleeves/sleeve-overlay.webp  highlight, fibre and scuffs, real alpha
  *   assets/props/label-plate.webp       shelf label; the slip is x 3–897, y 79–221 of 900 × 300
  *   assets/props/vinyl-label.webp       neutral centre label, tinted in the page
- *   assets/surfaces/room-wall.webp      side wall, bright on its right edge, repeats top to bottom
+ * (The kit's room-wall.webp was replaced by assets/surfaces/wall-left.webp and
+ * wall-right.webp, two textured walls supplied as they are.)
  */
 import { statSync } from 'node:fs';
 import { join } from 'node:path';
@@ -27,8 +28,6 @@ const jobs: [string, string, sharp.WebpOptions][] = [
   ['sleeve-overlay.png', 'sleeves/sleeve-overlay.webp', { quality: 88, alphaQuality: 100 }],
   ['label-plate.png', 'props/label-plate.webp', { quality: 90, alphaQuality: 100 }],
   ['vinyl-label.png', 'props/vinyl-label.webp', { quality: 88, alphaQuality: 100 }],
-  // Dark and nearly flat: a high quality keeps its fine grain from banding.
-  ['room-wall.webp', 'surfaces/room-wall.webp', { quality: 96 }],
 ];
 
 for (const [from, to, options] of jobs) {

@@ -85,9 +85,11 @@ body[data-surface='walnut'] .masthead :is(.wordmark, nav a) {
   color: #f1e3c6;
 }
 
-/* ---- the wall either side of the cabinet (wide screens) ----
-   Bright where it meets each upright, repeating downward only; the right
-   gutter is the same image mirrored. The uprights shade the wall. */
+/* ---- the walls either side of the cabinet (wide screens) ----
+   Two textured walls, each drawn once to fill its side of the window
+   (assets/surfaces/wall-left.webp, wall-right.webp). The left wall catches the
+   same lamp as the cabinet, so its upper outer corner stays in view; the
+   right wall's shaded edge meets the cabinet's right upright. */
 @media (min-width: 900px) {
   body[data-surface='walnut']::before,
   body[data-surface='walnut']::after {
@@ -99,13 +101,13 @@ body[data-surface='walnut'] .masthead :is(.wordmark, nav a) {
     z-index: -1;
     width: calc((100vw - var(--cab-w)) / 2);
     pointer-events: none;
-    background: url('/assets/surfaces/room-wall.webp') right top / max(100%, 360px) 800px repeat-y;
+    background: #3b2312 url('/assets/surfaces/wall-left.webp') left top / cover no-repeat;
   }
 
   body[data-surface='walnut']::after {
     left: auto;
     right: 0;
-    transform: scaleX(-1);
+    background: #2f1f14 url('/assets/surfaces/wall-right.webp') left center / cover no-repeat;
   }
 
   body[data-surface='walnut'] {
