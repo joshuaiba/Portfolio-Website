@@ -17,7 +17,7 @@ const leadLabel = lead?.title ?? 'Field trips';
 const boardPhotoFor = (key: string) => (key === 'newport-pier' ? (lead?.approved.cover ?? null) : photoFor(key));
 ---
 
-<Base title="The board" description="Joshua Bumatay’s board: records, field trips, live shows, photographs and projects." backdrop="board">
+<Base title="The board" description="Joshua Bumatay’s board: records, field trips, live shows, photographs and projects.">
   <Scene
     spec={spec}
     photoFor={boardPhotoFor}

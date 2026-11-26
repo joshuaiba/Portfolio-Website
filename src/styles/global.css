@@ -34,12 +34,9 @@ body {
   min-height: 100vh;
   font: 400 1.0625rem/1.5 var(--serif);
   color: var(--ink);
-  background-color: var(--board);
-  background-image:
-    linear-gradient(118deg, #fff3d826 0%, #fff3d80d 22%, transparent 46%),
-    url('/assets/surfaces/board.webp');
-  /* Seamless 2048 px tile shown at 2x density. */
-  background-size: auto, 1024px 1024px;
+  /* The surface itself is a photograph drawn behind the page (Full-size
+     backdrops, below) or, in the listening room, the cabinet. */
+  background: var(--board);
 }
 
 /* The listening room draws its photographed cabinet itself (cabinet.css);
@@ -787,4 +784,15 @@ body[data-backdrop='board'] {
 body[data-backdrop='after-hours'] {
   --backdrop: url('/assets/surfaces/backdrop-after-hours.webp');
   --backdrop-tone: #f0d7b9;
+}
+
+/* A page that turns to paper on phones (the photo roll) keeps its paper there. */
+@media (max-width: 767.98px) {
+  html body[data-mobile-surface='paper'][data-backdrop='board'] {
+    background: var(--cream) url('/assets/surfaces/paper.webp') center / 700px;
+  }
+
+  body[data-mobile-surface='paper'][data-backdrop='board']::before {
+    content: none;
+  }
 }

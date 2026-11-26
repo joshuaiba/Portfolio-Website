@@ -15,7 +15,8 @@ interface Props {
   noindex?: boolean;
   /** Surface below 768 px when it differs from desktop (e.g. paper for After hours). */
   mobileSurface?: string;
-  /** A full-size photograph drawn once behind the page (assets/surfaces/backdrop-{name}.webp). */
+  /** A full-size photograph drawn once behind the page (assets/surfaces/backdrop-{name}.webp).
+   *  Every board-surface page gets the board photograph unless it names another. */
   backdrop?: 'board' | 'after-hours';
 }
 
@@ -25,7 +26,7 @@ const {
   surface = 'board',
   noindex = false,
   mobileSurface,
-  backdrop,
+  backdrop = surface === 'board' ? 'board' : undefined,
 } = Astro.props;
 const preloadImage = backdrop ? `backdrop-${backdrop}` : surface === 'walnut' ? 'listening-room' : surface;
 const pageTitle = title === 'The board' ? 'Joshua Bumatay · On my board' : `${title} · Joshua Bumatay`;
