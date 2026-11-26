@@ -63,7 +63,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
       <p class="liner-title" data-title>{selected?.name ?? 'Choose a record'}</p>
       <p class="liner-artist" data-artist>{selected?.artist ?? ''}</p>
       <a class="liner-out" data-out target="_blank" rel="noopener" hidden={!selected?.url} href={selected?.url ?? undefined}>
-        Open in Spotify <span aria-hidden="true">↗</span>
+        Open in Spotify
       </a>
       {/* Only the owner's private preview is labelled; visitors see no source line. */}
       <p class="liner-source" data-mode hidden></p>

@@ -109,11 +109,11 @@ const CROPS = [
             <input id={`cred-${m.id}`} name="credit" type="text" value={m.credit ?? ''} maxlength="120" />
           </div>
           <div class="field">
-            <label for={`fx-${m.id}`}>Focus ←→</label>
+            <label for={`fx-${m.id}`}>Focus, left to right</label>
             <input id={`fx-${m.id}`} name="focalX" type="range" min="0" max="1" step="0.01" value={m.focalX ?? 0.5} data-focal="x" />
           </div>
           <div class="field">
-            <label for={`fy-${m.id}`}>Focus ↑↓</label>
+            <label for={`fy-${m.id}`}>Focus, top to bottom</label>
             <input id={`fy-${m.id}`} name="focalY" type="range" min="0" max="1" step="0.01" value={m.focalY ?? 0.5} data-focal="y" />
           </div>
           <label class="approve">

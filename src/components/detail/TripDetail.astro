@@ -42,7 +42,7 @@ const meta = [a.region, a.date].filter(Boolean).join(' · ');
   <Fragment slot={`g${journal}`}>
     <header class="journal-head">
       <div class="journal-top">
-        <p class="back-link"><a href="/field-trips"><span aria-hidden="true">←</span> Field trips</a></p>
+        <p class="back-link"><a href="/field-trips">Field trips</a></p>
         {trip.isDraft && <span class="badge">Draft</span>}
       </div>
       <h1>{trip.title}</h1>

@@ -50,15 +50,15 @@ const demo = media.clip(a.demoId);
   productFit
 >
   <Fragment slot={`g${fileIndex}`}>
-    <p class="back-link"><a href="/projects"><span aria-hidden="true">←</span> The workshop</a></p>
+    <p class="back-link"><a href="/projects">The workshop</a></p>
     <h1 class="case-title">{project.title}</h1>
     {a.summary && <p class="case-summary">{a.summary}</p>}
     {project.isDraft && <p><span class="badge">Draft</span></p>}
     {a.role && <p><span class="mono">Role</span> {a.role}</p>}
     {a.stack.length > 0 && <p><span class="mono">Stack</span> {a.stack.join(' · ')}</p>}
     <p class="case-links">
-      {a.repoUrl && <a href={a.repoUrl} rel="noopener">View the code on GitHub <span aria-hidden="true">↗</span></a>}
-      {a.liveUrl && <a href={a.liveUrl} rel="noopener">Open the live site <span aria-hidden="true">↗</span></a>}
+      {a.repoUrl && <a href={a.repoUrl} rel="noopener">View the code on GitHub</a>}
+      {a.liveUrl && <a href={a.liveUrl} rel="noopener">Open the live site</a>}
     </p>
   </Fragment>
 </Scene>
@@ -89,7 +89,7 @@ const demo = media.clip(a.demoId);
           {links.map((l) => (
             <li>
               <a href={l.url} rel="noopener">
-                {l.label} <span aria-hidden="true">↗</span>
+                {l.label}
               </a>
             </li>
           ))}

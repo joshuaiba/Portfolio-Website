@@ -70,7 +70,7 @@ const longMoment = moment && !noteShown ? moment : null;
 ---
 
 <Scene spec={spec} photoFor={photoFor} overrides={overrides} archive="/photos?filter=live">
-  <a slot="before" class="stage-extra paper-tag live-back" href="/live"><span><span aria-hidden="true">←</span> After hours</span></a>
+  <a slot="before" class="stage-extra paper-tag live-back" href="/live"><span>After hours</span></a>
   <Fragment slot={`g${sheetIndex}`}>
     <div class="live-head">
       <h1>{event.title}</h1>
@@ -124,7 +124,7 @@ const longMoment = moment && !noteShown ? moment : null;
     )
   }
   {caption && <p slot="before" class="stage-extra caption-tape live-caption">{caption}</p>}
-  <a slot="before" class="stage-extra live-next" href="/music"><span>Back to the listening room <span aria-hidden="true">→</span></span></a>
+  <a slot="before" class="stage-extra live-next" href="/music"><span>The listening room</span></a>
 </Scene>
 
 {

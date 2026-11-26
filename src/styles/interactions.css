@@ -81,7 +81,7 @@
   pointer-events: none;
 }
 
-/* Torn paper tag link ("Open project →"). */
+/* Torn paper tag link ("Open project"). */
 .paper-tag {
   display: grid;
   place-items: center;

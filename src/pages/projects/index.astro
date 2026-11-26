@@ -58,7 +58,7 @@ const workshopPhotoFor = (key: string) => (key === 'seastate-study' ? (selectedP
         <h1 slot="before" class="stage-extra title-tag taped" style="left:7.5%;top:10.5%;width:24%;height:13%">The workshop</h1>
         <a slot="before" class="stage-extra paper-tag" data-open-project href={selected.path} style="left:14.5%;top:83.5%;width:17%;height:9.5%">
           <span>
-            Open <span data-project-title class="sr-only">{selected.label}</span> project <span aria-hidden="true">→</span>
+            Open <span data-project-title class="sr-only">{selected.label}</span> project
           </span>
         </a>
         <FileStack slot="before" files={files.map(({ id, label }) => ({ id, label }))} selected={selected.id} box={filesBox} />
