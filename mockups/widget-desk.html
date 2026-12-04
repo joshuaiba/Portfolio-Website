@@ -1,0 +1,747 @@
+<title>Joshua Bumatay Portfolio Mockup</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a "desk" — one 12-column bento of small working objects (terminal,
+   codon translator, lab map, clock), a filterable work grid that opens
+   projects in a dialog, and loose stickers you can drag around the desk. */
+:root {
+  --hue: 262;
+  --bg: #eceef2;
+  --tile: #ffffff;
+  --ink: #14161c;
+  --ink-2: #535a6a;
+  --ink-3: #8a90a0;
+  --line: #dcdfe6;
+  --accent: oklch(0.53 0.2 var(--hue));
+  --accent-ink: #ffffff;
+  --accent-soft: oklch(0.95 0.035 var(--hue));
+  --accent-bright: oklch(0.8 0.13 var(--hue));
+  --term-bg: #14161c;
+  --term-fg: #e9ebf0;
+  --term-dim: #8a90a0;
+  /* Nucleotide colors, as sequence viewers draw them. */
+  --nt-a: oklch(0.56 0.15 150);
+  --nt-c: oklch(0.55 0.19 262);
+  --nt-g: oklch(0.62 0.14 75);
+  --nt-t: oklch(0.57 0.2 28);
+  --wash-a: oklch(0.95 0.04 150);
+  --wash-c: oklch(0.95 0.035 262);
+  --wash-g: oklch(0.95 0.05 85);
+  --wash-t: oklch(0.95 0.035 28);
+  --shadow: 0 1px 0 rgba(20, 22, 28, 0.03), 0 10px 26px -18px rgba(20, 22, 28, 0.22);
+  --lift: 0 14px 30px -12px rgba(20, 22, 28, 0.35);
+
+  --font-display: 'Bricolage Grotesque', 'Geist', system-ui, sans-serif;
+  --font-body: 'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  --r-tile: 22px;
+  --r-in: 12px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e1014; --tile: #171a21; --ink: #eef0f4; --ink-2: #a6acba; --ink-3: #717888; --line: #2a2e39;
+    --accent: oklch(0.78 0.14 var(--hue)); --accent-ink: #0e1014; --accent-soft: oklch(0.3 0.06 var(--hue));
+    --term-bg: #08090c; --term-fg: #e9ebf0; --term-dim: #717888;
+    --nt-a: oklch(0.78 0.15 150); --nt-c: oklch(0.76 0.13 262); --nt-g: oklch(0.82 0.13 85); --nt-t: oklch(0.74 0.15 28);
+    --wash-a: oklch(0.3 0.05 150); --wash-c: oklch(0.3 0.06 262); --wash-g: oklch(0.32 0.05 85); --wash-t: oklch(0.3 0.06 28);
+    --shadow: 0 1px 0 rgba(255, 255, 255, 0.02) inset; --lift: 0 14px 30px -10px rgba(0, 0, 0, 0.7);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e1014; --tile: #171a21; --ink: #eef0f4; --ink-2: #a6acba; --ink-3: #717888; --line: #2a2e39;
+  --accent: oklch(0.78 0.14 var(--hue)); --accent-ink: #0e1014; --accent-soft: oklch(0.3 0.06 var(--hue));
+  --term-bg: #08090c; --term-fg: #e9ebf0; --term-dim: #717888;
+  --nt-a: oklch(0.78 0.15 150); --nt-c: oklch(0.76 0.13 262); --nt-g: oklch(0.82 0.13 85); --nt-t: oklch(0.74 0.15 28);
+  --wash-a: oklch(0.3 0.05 150); --wash-c: oklch(0.3 0.06 262); --wash-g: oklch(0.32 0.05 85); --wash-t: oklch(0.3 0.06 28);
+  --shadow: 0 1px 0 rgba(255, 255, 255, 0.02) inset; --lift: 0 14px 30px -10px rgba(0, 0, 0, 0.7);
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, p, ul, ol { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+button, input { font: inherit; color: inherit; }
+button { background: none; border: 0; padding: 0; cursor: pointer; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+.mono { font-family: var(--font-mono); }
+
+.page {
+  max-width: 1180px;
+  margin-inline: auto;
+  padding-block: 18px 56px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  overflow-x: clip;
+}
+
+/* ---------- top bar ---------- */
+.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 600; text-decoration: none; }
+.brand-mark {
+  display: grid; place-items: center; width: 30px; height: 30px; border-radius: 9px;
+  background: var(--ink); color: var(--bg); font-family: var(--font-mono); font-size: 12px; font-weight: 500;
+}
+.nav { display: flex; gap: 4px; padding: 4px; background: var(--tile); border: 1px solid var(--line); border-radius: 999px; }
+.nav a { padding: 5px 13px; border-radius: 999px; font-size: 13.5px; text-decoration: none; color: var(--ink-2); }
+.nav a:hover { background: var(--accent-soft); color: var(--ink); }
+
+/* ---------- desk ---------- */
+.desk { position: relative; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 14px; }
+.tile {
+  min-width: 0;
+  display: flex; flex-direction: column; gap: 14px;
+  padding: 20px;
+  background: var(--tile);
+  border: 1px solid var(--line);
+  border-radius: var(--r-tile);
+  box-shadow: var(--shadow);
+}
+.tile-label {
+  display: flex; align-items: center; gap: 8px;
+  font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3);
+}
+.tile-label::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.tile p { color: var(--ink-2); }
+
+.t-intro { grid-column: span 7; justify-content: space-between; gap: 22px; padding: 26px; }
+.t-term  { grid-column: span 5; }
+.t-codon { grid-column: span 5; }
+.t-path  { grid-column: span 4; }
+.t-clock { grid-column: span 3; }
+.t-stack { grid-column: span 5; }
+.t-lab   { grid-column: span 4; }
+.t-tint  { grid-column: span 3; }
+@media (max-width: 980px) {
+  .t-intro, .t-term, .t-codon, .t-stack { grid-column: span 12; }
+  .t-path, .t-lab { grid-column: span 7; }
+  .t-clock, .t-tint { grid-column: span 5; }
+}
+@media (max-width: 640px) {
+  .t-path, .t-lab, .t-clock, .t-tint { grid-column: span 12; }
+  .tile, .t-intro { padding: 18px; }
+}
+
+/* intro */
+.intro-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.avatar {
+  display: grid; place-items: center; width: 52px; height: 52px; border-radius: 16px;
+  background: var(--accent); color: var(--accent-ink);
+  font-family: var(--font-display); font-weight: 700; font-size: 20px; letter-spacing: -0.02em;
+}
+.status {
+  display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px; border-radius: 999px;
+  background: var(--accent-soft); font-size: 13px; color: var(--ink);
+}
+.status::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--nt-a); }
+.t-intro h1 {
+  font-family: var(--font-display); font-weight: 700;
+  font-size: clamp(2rem, 1.1rem + 3.4vw, 3.5rem); line-height: 1.02; letter-spacing: -0.035em;
+  text-wrap: balance; max-width: 16ch;
+}
+.t-intro h1 em { font-style: normal; color: var(--accent); }
+.intro-copy { max-width: 56ch; font-size: 16px; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.btn {
+  display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; border-radius: 999px;
+  font-size: 14px; font-weight: 500; text-decoration: none;
+  background: var(--ink); color: var(--bg); border: 1px solid var(--ink);
+  transition: transform 0.15s ease;
+}
+.btn:hover { transform: translateY(-1px); }
+.btn.ghost { background: transparent; color: var(--ink); border-color: var(--line); }
+.btn.ghost:hover { border-color: var(--ink-3); }
+.btn[aria-disabled="true"] { opacity: 0.55; cursor: default; }
+.btn[aria-disabled="true"]:hover { transform: none; }
+.btn small { font-family: var(--font-mono); font-size: 10.5px; opacity: 0.75; }
+
+/* terminal */
+.t-term { background: var(--term-bg); border-color: var(--term-bg); color: var(--term-fg); }
+.t-term .tile-label { color: var(--term-dim); }
+.term-out {
+  flex: 1; min-height: 190px; max-height: 240px; overflow-y: auto;
+  font-family: var(--font-mono); font-size: 13px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere;
+}
+.term-out .cmd::before { content: '$ '; color: var(--accent-bright); }
+.term-out .res { color: var(--term-dim); }
+.term-out .res b { color: var(--term-fg); font-weight: 500; }
+.term-line { display: flex; align-items: center; gap: 8px; font-family: var(--font-mono); font-size: 13px; border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top: 12px; }
+.term-line span { color: var(--accent-bright); }
+.term-line input { flex: 1; min-width: 0; background: transparent; border: 0; outline: 0; color: var(--term-fg); caret-color: var(--accent-bright); }
+.term-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.term-chips button {
+  padding: 3px 10px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.16);
+  font-family: var(--font-mono); font-size: 11.5px; color: var(--term-dim);
+}
+.term-chips button:hover { color: var(--term-fg); border-color: rgba(255, 255, 255, 0.4); }
+
+/* codon translator */
+.seq-row { display: flex; gap: 8px; }
+.seq-row input {
+  flex: 1; min-width: 0; padding: 9px 12px; border-radius: var(--r-in);
+  background: var(--bg); border: 1px solid var(--line);
+  font-family: var(--font-mono); font-size: 13px; letter-spacing: 0.06em;
+}
+.codons { display: flex; flex-wrap: wrap; gap: 6px 5px; }
+.codon { display: grid; justify-items: center; gap: 3px; font-family: var(--font-mono); font-size: 12.5px; }
+.codon .rna { color: var(--ink-3); font-size: 11px; }
+.codon .aa {
+  min-width: 40px; padding: 2px 6px; border-radius: 7px; text-align: center;
+  background: var(--bg); border: 1px solid var(--line); font-size: 11.5px; color: var(--ink);
+}
+.codon.is-start .aa { background: var(--wash-a); border-color: var(--nt-a); }
+.codon.is-stop .aa { background: var(--wash-t); border-color: var(--nt-t); }
+.nt-A { color: var(--nt-a); } .nt-C { color: var(--nt-c); } .nt-G { color: var(--nt-g); } .nt-T, .nt-U { color: var(--nt-t); }
+.dna b { font-weight: 500; }
+.seq-meta { display: flex; flex-wrap: wrap; gap: 6px 16px; font-family: var(--font-mono); font-size: 11.5px; color: var(--ink-3); }
+.mini-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.mini {
+  padding: 5px 11px; border-radius: 999px; border: 1px solid var(--line); background: var(--tile);
+  font-size: 12.5px; color: var(--ink-2);
+}
+.mini:hover { border-color: var(--ink-3); color: var(--ink); }
+.mini[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+
+/* trajectory */
+.path { display: grid; gap: 0; }
+.path li { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; padding: 11px 0; border-top: 1px solid var(--line); }
+.path li:first-child { border-top: 0; padding-top: 0; }
+.path strong { font-weight: 600; }
+.path .when { font-family: var(--font-mono); font-size: 11.5px; color: var(--ink-3); white-space: nowrap; padding-top: 3px; }
+.path .org { grid-column: 1 / -1; font-size: 13.5px; color: var(--ink-2); }
+
+/* clock */
+.t-clock { background: var(--accent); border-color: transparent; color: var(--accent-ink); justify-content: space-between; }
+.t-clock .tile-label { color: inherit; opacity: 0.8; }
+.clock-time { font-family: var(--font-display); font-weight: 700; font-size: clamp(2.6rem, 2rem + 2vw, 3.4rem); line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.t-clock p { color: inherit; opacity: 0.85; font-size: 13.5px; }
+.now { display: grid; gap: 6px; font-size: 13.5px; }
+.now li { display: grid; grid-template-columns: 62px 1fr; gap: 8px; }
+.now span { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; opacity: 0.75; padding-top: 2px; }
+
+/* stack */
+.tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.tag {
+  padding: 4px 10px; border-radius: 8px; background: var(--bg); border: 1px solid var(--line);
+  font-family: var(--font-mono); font-size: 12px; transition: opacity 0.2s ease;
+}
+.tag.is-off { opacity: 0.25; }
+
+/* lab map */
+.lab-map { width: 100%; height: auto; }
+.lab-map .node { fill: var(--bg); stroke: var(--line); stroke-width: 1; }
+.lab-map .node.hot { stroke: var(--accent); }
+.lab-map text { font-family: var(--font-mono); font-size: 9.5px; fill: var(--ink-2); text-anchor: middle; dominant-baseline: central; }
+.lab-map .link { fill: none; stroke: var(--accent); stroke-width: 1.4; stroke-dasharray: 4 5; animation: march 1.6s linear infinite; }
+.lab-map .link.cold { stroke: var(--ink-3); animation: none; stroke-dasharray: 2 5; }
+@keyframes march { to { stroke-dashoffset: -18; } }
+
+/* tint */
+.t-tint { justify-content: space-between; }
+.hue {
+  -webkit-appearance: none; appearance: none; width: 100%; height: 14px; border-radius: 999px; margin: 0;
+  background: linear-gradient(90deg in oklch longer hue, oklch(0.65 0.18 0), oklch(0.65 0.18 360));
+  border: 1px solid var(--line);
+}
+.hue::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; border-radius: 50%; background: var(--tile); border: 3px solid var(--accent); box-shadow: var(--shadow); }
+.hue::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; background: var(--tile); border: 3px solid var(--accent); }
+.bases { display: flex; gap: 8px; }
+.base {
+  flex: 1; display: grid; place-items: center; aspect-ratio: 1; max-width: 46px; border-radius: 12px;
+  font-family: var(--font-mono); font-weight: 500; color: #fff;
+}
+.base:hover { transform: translateY(-2px); }
+.base-a { background: oklch(0.53 0.2 150); } .base-c { background: oklch(0.53 0.2 262); }
+.base-g { background: oklch(0.53 0.2 75); }  .base-t { background: oklch(0.53 0.2 28); }
+
+/* stickers */
+.stickers { position: absolute; inset: 0; pointer-events: none; z-index: 5; }
+.sticker {
+  position: absolute; pointer-events: auto; cursor: grab; user-select: none; touch-action: none;
+  transform: translate(var(--dx, 0px), var(--dy, 0px)) rotate(var(--rot, 0deg));
+  filter: drop-shadow(0 3px 5px rgba(20, 22, 28, 0.22));
+  transition: filter 0.15s ease, scale 0.15s ease;
+  font-family: var(--font-mono); font-size: 12px; font-weight: 500; white-space: nowrap;
+  padding: 7px 12px; border-radius: 10px; border: 2.5px solid #fff;
+}
+.sticker.is-held { cursor: grabbing; scale: 1.07; filter: drop-shadow(0 12px 14px rgba(20, 22, 28, 0.35)); z-index: 6; }
+.st-acm { left: 55%; top: -16px; --rot: 7deg; background: var(--accent); color: var(--accent-ink); border-radius: 999px; }
+.st-cpp { left: -10px; top: 42.4%; --rot: -9deg; background: #14161c; color: #fff; }
+.st-53  { right: 24.5%; top: 43.5%; --rot: 5deg; background: oklch(0.53 0.2 150); color: #fff; border-radius: 999px; }
+.st-vm  { left: 30%; bottom: -15px; --rot: -4deg; background: #fff; color: #14161c; border-color: #14161c; }
+.st-ucr { right: -8px; bottom: 27.2%; --rot: 10deg; background: oklch(0.8 0.15 85); color: #14161c; }
+@media (max-width: 980px) {
+  .stickers { position: static; grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 12px; padding: 6px 4px; pointer-events: auto; }
+  .sticker { position: static; cursor: default; touch-action: auto; }
+}
+
+/* ---------- work ---------- */
+.section-head { display: flex; align-items: end; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; padding-top: 22px; }
+.section-head h2, .contact h2 { font-family: var(--font-display); font-weight: 700; font-size: clamp(1.7rem, 1.2rem + 2vw, 2.5rem); line-height: 1.05; letter-spacing: -0.03em; }
+.filters { display: flex; flex-wrap: wrap; gap: 6px; }
+.work { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+@media (max-width: 900px) { .work { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .work { grid-template-columns: minmax(0, 1fr); } }
+.work-card {
+  min-width: 0; display: flex; flex-direction: column; text-align: left;
+  background: var(--tile); border: 1px solid var(--line); border-radius: var(--r-tile); overflow: hidden;
+  box-shadow: var(--shadow); transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.work-card:hover { transform: translateY(-3px); box-shadow: var(--lift); }
+.cover {
+  display: flex; align-items: flex-end; min-height: 150px; padding: 18px;
+  font-family: var(--font-mono); font-size: 14px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--ink);
+}
+.wash-a { background: var(--wash-a); } .wash-c { background: var(--wash-c); }
+.wash-g { background: var(--wash-g); } .wash-t { background: var(--wash-t); }
+.work-body { display: grid; gap: 4px; padding: 16px 18px 18px; }
+.work-body h3 { font-size: 16.5px; font-weight: 600; letter-spacing: -0.01em; }
+.work-body p { font-size: 13.5px; color: var(--ink-2); }
+.kind { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); }
+
+dialog {
+  width: min(560px, calc(100vw - 32px)); padding: 0; border: 1px solid var(--line); border-radius: var(--r-tile);
+  background: var(--tile); color: var(--ink); box-shadow: var(--lift);
+}
+dialog::backdrop { background: rgba(10, 11, 14, 0.55); }
+.dlg-cover { min-height: 120px; }
+.dlg-body { display: grid; gap: 14px; padding: 22px; }
+.dlg-body h3 { font-family: var(--font-display); font-size: 1.6rem; letter-spacing: -0.02em; line-height: 1.1; }
+.dlg-body p { color: var(--ink-2); }
+.dlg-body ul { display: grid; gap: 6px; }
+.dlg-body li { padding-left: 16px; position: relative; color: var(--ink-2); }
+.dlg-body li::before { content: ''; position: absolute; left: 0; top: 0.65em; width: 6px; height: 2px; background: var(--accent); }
+.dlg-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+
+/* ---------- contact ---------- */
+.contact {
+  display: grid; gap: 16px; padding: clamp(22px, 4vw, 40px);
+  background: var(--tile); border: 1px solid var(--line); border-radius: var(--r-tile); box-shadow: var(--shadow);
+}
+.contact p { color: var(--ink-2); max-width: 52ch; }
+.email-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.email { font-family: var(--font-mono); font-size: 15px; padding: 9px 14px; border-radius: var(--r-in); background: var(--bg); border: 1px solid var(--line); user-select: all; overflow-wrap: anywhere; }
+.links { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 14px; }
+.links a { text-underline-offset: 3px; }
+.fine { font-size: 12.5px; color: var(--ink-3); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+</style>
+
+<div class="page">
+  <header class="top">
+    <a class="brand" href="#desk"><span class="brand-mark">JB</span>Joshua Bumatay</a>
+    <nav class="nav" aria-label="Sections">
+      <a href="#desk">Desk</a>
+      <a href="#work">Work</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </header>
+
+  <main class="desk" id="desk">
+    <section class="tile t-intro" aria-label="Introduction">
+      <div class="intro-head">
+        <span class="avatar" aria-hidden="true">JB</span>
+        <span class="status">Open to Summer 2027 internships</span>
+      </div>
+      <h1>Systems software and <em>biology tooling</em>, built with care.</h1>
+      <p class="intro-copy">I'm Joshua, a computer science and bioinformatics student at UC Riverside, class of 2029. I write C++ and Python, run a home lab to learn networks and security, and want to work on software that reads biological data well.</p>
+      <div class="actions">
+        <a class="btn" href="#work">See the work</a>
+        <button class="btn ghost" type="button" data-copy-email>Copy email</button>
+        <span class="btn ghost" aria-disabled="true">Résumé <small>PDF goes here</small></span>
+      </div>
+    </section>
+
+    <section class="tile t-term" aria-label="Terminal">
+      <span class="tile-label">terminal</span>
+      <div class="term-out" id="term-out" aria-live="polite"></div>
+      <div class="term-chips" id="term-chips">
+        <button type="button" data-cmd="help">help</button>
+        <button type="button" data-cmd="skills">skills</button>
+        <button type="button" data-cmd="projects">projects</button>
+        <button type="button" data-cmd="contact">contact</button>
+        <button type="button" data-cmd="clear">clear</button>
+      </div>
+      <label class="term-line"><span aria-hidden="true">$</span>
+        <input id="term-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="type a command" aria-label="Terminal command">
+      </label>
+    </section>
+
+    <section class="tile t-codon" aria-label="Codon translator">
+      <span class="tile-label">translate · DNA to protein</span>
+      <div class="seq-row">
+        <input id="seq-input" type="text" spellcheck="false" autocomplete="off" maxlength="60" aria-label="DNA sequence (A, C, G, T)" value="ATGGCTAAAGTTCTGACCGGTGAATAA">
+      </div>
+      <div class="codons" id="codons"></div>
+      <div class="seq-meta" id="seq-meta"></div>
+      <div class="mini-actions">
+        <button class="mini" type="button" id="seq-random">Random gene</button>
+        <button class="mini" type="button" id="seq-revcomp">Reverse complement</button>
+      </div>
+    </section>
+
+    <section class="tile t-path" aria-label="Trajectory">
+      <span class="tile-label">trajectory</span>
+      <ol class="path">
+        <li><strong>VP of Internal Affairs</strong><span class="when">2025 to now</span><span class="org">ACM at UC Riverside</span></li>
+        <li><strong>Home lab</strong><span class="when">2025 to now</span><span class="org">Self-directed networking and security study</span></li>
+        <li><strong>B.S. Computer Science</strong><span class="when">2025 to 2029</span><span class="org">UC Riverside, bioinformatics specialization</span></li>
+      </ol>
+    </section>
+
+    <section class="tile t-clock" aria-label="Local time and current focus">
+      <span class="tile-label">riverside, ca</span>
+      <div>
+        <div class="clock-time" id="clock-time">--:--</div>
+        <p id="clock-sub">Pacific time</p>
+      </div>
+      <ul class="now">
+        <li><span>Building</span>CogniTrack's API and dashboard</li>
+        <li><span>Looking</span>for a research seat in computational biology</li>
+      </ul>
+    </section>
+
+    <section class="tile t-stack" aria-label="Stack">
+      <span class="tile-label">stack</span>
+      <div class="mini-actions" id="stack-filters" role="group" aria-label="Filter stack by area"></div>
+      <div class="tags" id="stack-tags"></div>
+    </section>
+
+    <section class="tile t-lab" aria-label="Home lab">
+      <span class="tile-label">home lab</span>
+      <svg class="lab-map" viewBox="0 0 340 150" role="img" aria-label="Lab network: an attack box and a target on an isolated virtual switch, with a sensor capturing the traffic">
+        <path class="link cold" d="M80 75 H125"/>
+        <path class="link" d="M250 22 C225 22 220 75 195 75"/>
+        <path class="link" d="M195 75 H250"/>
+        <path class="link" d="M195 75 C220 75 225 128 250 128"/>
+        <rect class="node" x="10" y="57" width="70" height="36" rx="9"/><text x="45" y="75">host</text>
+        <rect class="node hot" x="125" y="57" width="70" height="36" rx="9"/><text x="160" y="75">vSwitch</text>
+        <rect class="node" x="250" y="5" width="82" height="34" rx="9"/><text x="291" y="22">attack box</text>
+        <rect class="node" x="250" y="58" width="82" height="34" rx="9"/><text x="291" y="75">target</text>
+        <rect class="node" x="250" y="111" width="82" height="34" rx="9"/><text x="291" y="128">sensor</text>
+      </svg>
+      <p>An isolated virtual network: one machine attacks, one defends, and a sensor records every packet in between.</p>
+    </section>
+
+    <section class="tile t-tint" aria-label="Accent color">
+      <span class="tile-label">tint</span>
+      <div class="bases" role="group" aria-label="Pick a base color">
+        <button class="base base-a" type="button" data-hue="150" aria-label="Adenine green">A</button>
+        <button class="base base-c" type="button" data-hue="262" aria-label="Cytosine blue">C</button>
+        <button class="base base-g" type="button" data-hue="75" aria-label="Guanine amber">G</button>
+        <button class="base base-t" type="button" data-hue="28" aria-label="Thymine red">T</button>
+      </div>
+      <input class="hue" id="tint-hue" type="range" min="0" max="360" value="262" aria-label="Accent hue">
+      <p>Recolor the whole page. Pick a base or drag the hue.</p>
+    </section>
+
+    <div class="stickers" id="stickers" aria-label="Stickers you can drag">
+      <span class="sticker st-acm" tabindex="0">ACM @ UCR</span>
+      <span class="sticker st-cpp" tabindex="0">C++</span>
+      <span class="sticker st-53" tabindex="0">5′ → 3′</span>
+      <span class="sticker st-vm" tabindex="0">works on my VM</span>
+      <span class="sticker st-ucr" tabindex="0">UCR '29</span>
+    </div>
+  </main>
+
+  <div class="section-head" id="work">
+    <h2>Selected work</h2>
+    <div class="filters" id="work-filters" role="group" aria-label="Filter projects"></div>
+  </div>
+  <div class="work" id="work-grid"></div>
+
+  <section class="contact" id="contact" aria-label="Contact">
+    <h2>Get in touch</h2>
+    <p>If you're hiring interns for systems, security or computational biology work, or have a research seat open, I'd like to hear about it.</p>
+    <div class="email-row">
+      <span class="email" id="email-text">joshua@example.dev</span>
+      <button class="btn" type="button" data-copy-email>Copy email</button>
+    </div>
+    <div class="links">
+      <a href="https://github.com/joshuaiba" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://www.linkedin.com/in/joshua-bumatay" target="_blank" rel="noopener">LinkedIn</a>
+    </div>
+    <p class="fine">Mockup with placeholder email and project copy. The widget-desk structure is inspired by Marijana Pavlinić's home page; the widgets, visuals and content here are Joshua's own.</p>
+  </section>
+</div>
+
+<dialog id="project-dialog" aria-labelledby="dlg-title">
+  <div class="cover dlg-cover" id="dlg-cover"></div>
+  <div class="dlg-body">
+    <span class="kind" id="dlg-kind"></span>
+    <h3 id="dlg-title"></h3>
+    <p id="dlg-summary"></p>
+    <ul id="dlg-points"></ul>
+    <div class="dlg-foot">
+      <div class="tags" id="dlg-stack"></div>
+      <button class="btn ghost" type="button" id="dlg-close">Close</button>
+    </div>
+  </div>
+</dialog>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const el = (tag, cls, text) => {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  };
+
+  /* ---------------- data ---------------- */
+  const STACK = {
+    Languages: ['Python', 'C++', 'JavaScript', 'TypeScript', 'SQL', 'HTML / CSS'],
+    Systems: ['Linux', 'Networking', 'Bash', 'Wireshark', 'Virtualization', 'Git'],
+    Data: ['pandas', 'NumPy', 'Matplotlib', 'Jupyter', 'RNA-seq'],
+    Web: ['React', 'Node.js', 'Express', 'Vite', 'REST APIs'],
+  };
+  const PROJECTS = [
+    { id: 'cognitrack', title: 'CogniTrack', kind: 'Web', wash: 'wash-c',
+      cover: 'GET /api/sessions\n200 OK',
+      line: 'A cognitive-health tracker, built end to end.',
+      summary: 'An early-stage product for tracking cognitive health over time. I built it to learn how a real product fits together, from the database up to the interface.',
+      points: ['Relational schema design in SQL', 'REST API with Node.js and Express', 'React dashboard for the tracked data'],
+      stack: ['React', 'Node.js', 'Express', 'SQL'] },
+    { id: 'homelab', title: 'Home Lab', kind: 'Systems', wash: 'wash-a',
+      cover: 'vSwitch: isolated\ncapture: on',
+      line: 'A sandbox for learning how networks get attacked and defended.',
+      summary: 'An isolated virtual network for packet inspection and simulated attack paths. Everything I try gets written up, so I learn the defensive side from the offensive one.',
+      points: ['Isolated VM topologies that cannot reach the real network', 'Packet capture and protocol analysis in Wireshark', 'Written notes for every experiment'],
+      stack: ['Linux', 'Wireshark', 'Virtualization', 'Networking'] },
+    { id: 'savings', title: 'Multi-Facet Savings Planner', kind: 'Systems', wash: 'wash-g',
+      cover: 'virtual double\naccrue() const = 0;',
+      line: 'A C++ banking model built on polymorphism.',
+      summary: 'A C++ final project: an abstract account class with checking, savings and term-deposit subclasses.',
+      points: ['Polymorphic dispatch for interest accrual', 'Transfer rules that differ per account type', 'Statements generated from one shared interface'],
+      stack: ['C++', 'OOP'] },
+    { id: 'sleepstudy', title: 'sleepstudy Analysis', kind: 'Data', wash: 'wash-t',
+      cover: "df.groupby('Subject')\n  .apply(fit_line)",
+      line: 'What the average hides in reaction-time data.',
+      summary: 'A walkthrough of the classic sleepstudy dataset, looking at how reaction times change for each person as sleep deprivation builds.',
+      points: ['One regression per subject instead of one for everyone', 'Plots that show how far individuals sit from the mean', 'A written argument about what "average" leaves out'],
+      stack: ['Python', 'pandas', 'Matplotlib'] },
+    { id: 'quiz', title: 'Quiz Platform', kind: 'Tools', wash: 'wash-c',
+      cover: '$ quiz --shuffle\nscore: saved',
+      line: 'A command-line quiz engine that remembers.',
+      summary: 'A Python quiz engine for the terminal. A small project that taught me more about managing state than any lecture did.',
+      points: ['Question banks that persist between runs', 'Shuffled answers on every attempt', 'A score history you can look back through'],
+      stack: ['Python', 'CLI'] },
+  ];
+  const EMAIL = $('email-text').textContent;
+
+  /* ---------------- clock ---------------- */
+  const tick = () => {
+    const now = new Date();
+    $('clock-time').textContent = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_Angeles', hour: 'numeric', minute: '2-digit', hour12: false }).format(now);
+    $('clock-sub').textContent = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_Angeles', weekday: 'long', timeZoneName: 'short' }).format(now).replace(',', ' ·');
+  };
+  tick();
+  setInterval(tick, 15000);
+
+  /* ---------------- tint ---------------- */
+  const hue = $('tint-hue');
+  const setHue = (h) => {
+    document.documentElement.style.setProperty('--hue', h);
+    hue.value = h;
+    try { localStorage.setItem('jb-hue', h); } catch {}
+  };
+  try { const saved = localStorage.getItem('jb-hue'); if (saved) setHue(saved); } catch {}
+  hue.addEventListener('input', () => setHue(hue.value));
+  for (const b of document.querySelectorAll('.base')) b.addEventListener('click', () => setHue(b.dataset.hue));
+
+  /* ---------------- terminal ---------------- */
+  const out = $('term-out');
+  const input = $('term-input');
+  const COMMANDS = {
+    help: () => 'commands: <b>whoami</b>, <b>skills</b>, <b>projects</b>, <b>contact</b>, <b>clear</b>',
+    whoami: () => '<b>joshua bumatay</b>\ncs + bioinformatics, uc riverside, class of 2029\nc++ and linux on one side, python and sequence data on the other',
+    skills: () => Object.entries(STACK).map(([k, v]) => `<b>${k.toLowerCase()}</b>  ${v.join(', ')}`).join('\n'),
+    projects: () => PROJECTS.map((p) => `<b>${p.title}</b>  ${p.line}`).join('\n'),
+    contact: () => `<b>email</b>  ${EMAIL}\n<b>github</b>  github.com/joshuaiba`,
+    sudo: () => 'joshua is not in the sudoers file. try emailing him instead.',
+  };
+  const print = (cls, html) => { const d = el('div', cls); d.innerHTML = html; out.append(d); out.scrollTop = out.scrollHeight; };
+  const esc = (s) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+  const run = (raw) => {
+    const cmd = raw.trim();
+    if (!cmd) return;
+    if (cmd === 'clear') { out.textContent = ''; return; }
+    print('cmd', esc(cmd));
+    const fn = COMMANDS[cmd.split(/\s+/)[0].toLowerCase()];
+    print('res', fn ? fn() : `command not found: ${esc(cmd)}. try <b>help</b>.`);
+  };
+  run('whoami');
+  run('contact');
+  print('res', 'type <b>help</b>, or tap a command below.');
+  input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { run(input.value); input.value = ''; } });
+  $('term-chips').addEventListener('click', (e) => { const b = e.target.closest('[data-cmd]'); if (b) run(b.dataset.cmd); });
+
+  /* ---------------- codon translator ---------------- */
+  const BASES = 'TCAG';
+  const AA1 = 'FFLLSSSSYY**CC*WLLLLPPPPHHQQRRRRIIIMTTTTNNKKSSRRVVVVAAAADDEEGGGG';
+  const AA3 = { A: 'Ala', R: 'Arg', N: 'Asn', D: 'Asp', C: 'Cys', Q: 'Gln', E: 'Glu', G: 'Gly', H: 'His', I: 'Ile', L: 'Leu', K: 'Lys', M: 'Met', F: 'Phe', P: 'Pro', S: 'Ser', T: 'Thr', W: 'Trp', Y: 'Tyr', V: 'Val', '*': 'Stop' };
+  const translate = (codon) => AA1[BASES.indexOf(codon[0]) * 16 + BASES.indexOf(codon[1]) * 4 + BASES.indexOf(codon[2])];
+  const seq = $('seq-input');
+  const renderSeq = () => {
+    const dna = seq.value.toUpperCase().replace(/U/g, 'T').replace(/[^ACGT]/g, '');
+    if (dna !== seq.value) seq.value = dna;
+    const box = $('codons');
+    box.textContent = '';
+    const start = dna.indexOf('ATG');
+    const from = start >= 0 ? start : 0;
+    let residues = 0, stopped = false;
+    for (let i = from; i + 3 <= dna.length && !stopped; i += 3) {
+      const codon = dna.slice(i, i + 3);
+      const aa = translate(codon);
+      const col = el('div', 'codon' + (aa === '*' ? ' is-stop' : i === start ? ' is-start' : ''));
+      const d = el('div', 'dna');
+      for (const ch of codon) d.append(el('b', 'nt-' + ch, ch));
+      col.append(d, el('div', 'rna', codon.replace(/T/g, 'U')), el('div', 'aa', AA3[aa]));
+      box.append(col);
+      if (aa === '*') stopped = true; else residues++;
+    }
+    if (!box.children.length) box.append(el('span', 'fine', 'Type at least three bases: A, C, G or T.'));
+    const gc = dna.length ? Math.round((dna.replace(/[AT]/g, '').length / dna.length) * 100) : 0;
+    const meta = $('seq-meta');
+    meta.textContent = '';
+    meta.append(
+      el('span', '', `${dna.length} nt`),
+      el('span', '', `GC ${gc}%`),
+      el('span', '', `${residues} residues`),
+      el('span', '', start >= 0 ? `reading from ATG at ${start + 1}` : 'no start codon, reading from base 1'),
+    );
+  };
+  seq.addEventListener('input', renderSeq);
+  $('seq-random').addEventListener('click', () => {
+    const pick = () => BASES[Math.floor(Math.random() * 4)];
+    let s = 'ATG';
+    for (let n = 0; n < 7;) { const c = pick() + pick() + pick(); if (translate(c) !== '*') { s += c; n++; } }
+    seq.value = s + ['TAA', 'TAG', 'TGA'][Math.floor(Math.random() * 3)];
+    renderSeq();
+  });
+  $('seq-revcomp').addEventListener('click', () => {
+    const comp = { A: 'T', T: 'A', C: 'G', G: 'C' };
+    seq.value = [...seq.value].reverse().map((c) => comp[c] || '').join('');
+    renderSeq();
+  });
+  renderSeq();
+
+  /* ---------------- stack ---------------- */
+  const stackFilters = $('stack-filters');
+  const stackTags = $('stack-tags');
+  const setStack = (group) => {
+    for (const b of stackFilters.children) b.setAttribute('aria-pressed', String(b.dataset.group === group));
+    for (const t of stackTags.children) t.classList.toggle('is-off', group !== 'All' && t.dataset.group !== group);
+  };
+  for (const group of ['All', ...Object.keys(STACK)]) {
+    const b = el('button', 'mini', group);
+    b.type = 'button';
+    b.dataset.group = group;
+    b.addEventListener('click', () => setStack(group));
+    stackFilters.append(b);
+  }
+  for (const [group, items] of Object.entries(STACK)) for (const name of items) {
+    const t = el('span', 'tag', name);
+    t.dataset.group = group;
+    stackTags.append(t);
+  }
+  setStack('All');
+
+  /* ---------------- work grid + dialog ---------------- */
+  const grid = $('work-grid');
+  const filters = $('work-filters');
+  const dlg = $('project-dialog');
+  const openProject = (p) => {
+    $('dlg-cover').className = `cover dlg-cover ${p.wash}`;
+    $('dlg-cover').textContent = p.cover;
+    $('dlg-kind').textContent = p.kind;
+    $('dlg-title').textContent = p.title;
+    $('dlg-summary').textContent = p.summary;
+    $('dlg-points').replaceChildren(...p.points.map((t) => el('li', '', t)));
+    $('dlg-stack').replaceChildren(...p.stack.map((t) => el('span', 'tag', t)));
+    dlg.showModal();
+  };
+  for (const p of PROJECTS) {
+    const card = el('button', 'work-card');
+    card.type = 'button';
+    card.dataset.kind = p.kind;
+    const body = el('div', 'work-body');
+    body.append(el('span', 'kind', p.kind), el('h3', '', p.title), el('p', '', p.line));
+    card.append(el('div', `cover ${p.wash}`, p.cover), body);
+    card.addEventListener('click', () => openProject(p));
+    grid.append(card);
+  }
+  const setKind = (kind) => {
+    for (const b of filters.children) b.setAttribute('aria-pressed', String(b.dataset.kind === kind));
+    for (const c of grid.children) c.hidden = kind !== 'All' && c.dataset.kind !== kind;
+  };
+  for (const kind of ['All', ...new Set(PROJECTS.map((p) => p.kind))]) {
+    const b = el('button', 'mini', kind);
+    b.type = 'button';
+    b.dataset.kind = kind;
+    b.addEventListener('click', () => setKind(kind));
+    filters.append(b);
+  }
+  setKind('All');
+  $('dlg-close').addEventListener('click', () => dlg.close());
+  dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+
+  /* ---------------- copy email ---------------- */
+  for (const b of document.querySelectorAll('[data-copy-email]')) {
+    const label = b.textContent;
+    b.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(EMAIL);
+        b.textContent = 'Copied';
+      } catch {
+        const r = document.createRange();
+        r.selectNodeContents($('email-text'));
+        const s = getSelection();
+        s.removeAllRanges();
+        s.addRange(r);
+        $('email-text').scrollIntoView({ block: 'center' });
+        b.textContent = 'Selected, press copy';
+      }
+      setTimeout(() => { b.textContent = label; }, 1800);
+    });
+  }
+
+  /* ---------------- stickers ---------------- */
+  const loose = () => !window.matchMedia('(max-width: 980px)').matches;
+  for (const s of document.querySelectorAll('.sticker')) {
+    let x = 0, y = 0, sx = 0, sy = 0, held = false;
+    const place = () => { s.style.setProperty('--dx', `${x}px`); s.style.setProperty('--dy', `${y}px`); };
+    s.addEventListener('pointerdown', (e) => {
+      if (!loose()) return;
+      held = true; sx = e.clientX - x; sy = e.clientY - y;
+      s.setPointerCapture(e.pointerId); s.classList.add('is-held');
+    });
+    s.addEventListener('pointermove', (e) => { if (held) { x = e.clientX - sx; y = e.clientY - sy; place(); } });
+    const drop = () => { held = false; s.classList.remove('is-held'); };
+    s.addEventListener('pointerup', drop);
+    s.addEventListener('pointercancel', drop);
+    s.addEventListener('keydown', (e) => {
+      const step = { ArrowLeft: [-10, 0], ArrowRight: [10, 0], ArrowUp: [0, -10], ArrowDown: [0, 10] }[e.key];
+      if (!step || !loose()) return;
+      e.preventDefault(); x += step[0]; y += step[1]; place();
+    });
+  }
+})();
+</script>
