@@ -1,0 +1,832 @@
+<title>Joshua Bumatay Portfolio Mockup</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@300;400&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<style>
+/* Layout: three views behind a floating pill nav. About is a 300/478/478 bento of
+   small working cards under one very large light headline; Work is a numbered
+   index (list or grid); each project is a sticky text column beside stacked media.
+   The UI stays grayscale so the black project artwork carries the contrast. */
+:root {
+  --page: #f8f8f8;
+  --card: #ffffff;
+  --border: #e6eae9;
+  --text: #484848;
+  --text-2: #767676;
+  --muted: #a3a3a3;
+  --ink: #1e1e1e;
+  --tint-h: 170;
+  --tint-c: 0.005;
+  --t2: oklch(0.895 calc(var(--tint-c) * 1.5) var(--tint-h));
+  --t3: oklch(0.962 var(--tint-c) var(--tint-h));
+  --rule: rgba(30, 30, 30, 0.07);
+  --well: #e3e5e4;
+  --shadow: 0 0 20px rgba(29, 29, 29, 0.04);
+
+  --display: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
+  --body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --page: #080808; --card: #121212; --border: #232323; --text: #ddddd6; --text-2: #a4a49e; --muted: #6b6b68; --ink: #e9e9e2;
+    --t2: oklch(0.34 calc(var(--tint-c) * 1.5) var(--tint-h)); --t3: oklch(0.275 var(--tint-c) var(--tint-h));
+    --rule: rgba(233, 233, 226, 0.06); --well: #1b1b1b; --shadow: none;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --page: #080808; --card: #121212; --border: #232323; --text: #ddddd6; --text-2: #a4a49e; --muted: #6b6b68; --ink: #e9e9e2;
+  --t2: oklch(0.34 calc(var(--tint-c) * 1.5) var(--tint-h)); --t3: oklch(0.275 var(--tint-c) var(--tint-h));
+  --rule: rgba(233, 233, 226, 0.06); --well: #1b1b1b; --shadow: none;
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+body { background: var(--page); color: var(--text); font: 400 14px/20px var(--body); -webkit-font-smoothing: antialiased; }
+h1, h2, h3, p, ul, ol { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+a { color: inherit; }
+button, input { font: inherit; color: inherit; }
+button { background: none; border: 0; padding: 0; cursor: pointer; }
+svg { display: block; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 6px; }
+.ico { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+.shell {
+  position: relative; max-width: 1336px; margin-inline: auto;
+  padding-block: 0 120px;
+  padding-left: max(20px, env(safe-area-inset-left, 0px));
+  padding-right: max(20px, env(safe-area-inset-right, 0px));
+}
+/* soft glow behind the hero, top left */
+.shell::before {
+  content: ''; position: absolute; left: 0; top: 40px; width: min(520px, 80%); height: 380px; z-index: 0; pointer-events: none;
+  background: radial-gradient(closest-side, var(--t2), transparent); opacity: 0.55; filter: blur(30px);
+}
+.shell > * { position: relative; z-index: 1; }
+
+/* ---------- top bar ---------- */
+.top { display: flex; align-items: center; justify-content: space-between; height: 62px; }
+.me { display: flex; align-items: center; gap: 10px; font-size: 16px; text-decoration: none; }
+.me .ico { width: 20px; height: 20px; }
+.themes { display: flex; align-items: center; gap: 2px; padding: 3px 6px; border: 1px solid var(--border); border-radius: 999px; background: var(--card); }
+.themes button { display: grid; place-items: center; width: 26px; height: 22px; color: var(--muted); border-radius: 999px; }
+.themes button[aria-pressed="true"] { color: var(--ink); }
+.themes .ico { width: 13px; height: 13px; }
+.themes i { width: 1px; height: 10px; background: var(--border); transform: rotate(18deg); }
+
+/* ---------- shared bits ---------- */
+.label { font: 600 12px/16px var(--mono); letter-spacing: 0.2em; text-transform: uppercase; color: var(--text); }
+.label-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 18px; }
+.label-row .hint { font: 500 10px/16px var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+.label-row .side { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.pill {
+  display: inline-flex; align-items: center; gap: 10px; padding: 5px 13px; border-radius: 999px;
+  background: var(--t3); color: var(--text); font-size: 13px; line-height: 18px; text-decoration: none; white-space: nowrap;
+  transition: background-color 0.2s ease;
+}
+.pill:hover { background: var(--t2); }
+.pill.sm { padding: 2px 9px; font-size: 11px; line-height: 16px; }
+.pill[aria-pressed="true"] { background: var(--ink); color: var(--page); }
+.pill[aria-disabled="true"] { color: var(--muted); cursor: default; }
+.pill[aria-disabled="true"]:hover { background: var(--t3); }
+.lnk { font-weight: 600; text-decoration: underline; text-underline-offset: 2px; color: var(--ink); }
+.graph {
+  background-color: var(--card);
+  background-image: linear-gradient(var(--rule) 1px, transparent 1px), linear-gradient(90deg, var(--rule) 1px, transparent 1px);
+  background-size: 16px 16px; background-position: -1px -1px;
+  border: 1px solid var(--rule); border-radius: 6px;
+}
+.icon-btn { display: grid; place-items: center; width: 22px; height: 22px; color: var(--text-2); border-radius: 999px; }
+.icon-btn:hover { color: var(--ink); }
+
+/* ---------- about ---------- */
+.hero { padding: 34px 0 80px; }
+.hero h1 {
+  font: 300 clamp(36px, 6.7vw, 96px) / 1 var(--display); letter-spacing: 0; max-width: 1100px; text-wrap: balance;
+  color: var(--ink);
+  background: linear-gradient(100deg, var(--ink) 0 42%, var(--muted) 50%, var(--ink) 58% 100%) 100% 0 / 320% 100%;
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+  animation: sweep 2.3s cubic-bezier(0.06, 0.56, 0.24, 0.96) 0.1s both;
+}
+@keyframes sweep { from { background-position: 100% 0; } to { background-position: 0 0; } }
+.what { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 32px; font-size: 16px; }
+.what span { margin-right: 6px; }
+
+.grid {
+  display: grid; gap: 20px;
+  grid-template-columns: 300fr 478fr 478fr;
+  grid-template-areas:
+    "bio  bio  exp"
+    "bio  bio  term"
+    "tint seq  lab"
+    "pick seq  lab"
+    "wip  site stack"
+    "wip  tree stack"
+    "wip  tree notes";
+}
+.card {
+  min-width: 0; display: flex; flex-direction: column; gap: 12px; padding: 12px;
+  background: var(--card); border: 1px solid var(--border); border-radius: 10px; box-shadow: var(--shadow);
+}
+.a-bio { grid-area: bio; } .a-exp { grid-area: exp; } .a-term { grid-area: term; }
+.a-tint { grid-area: tint; } .a-pick { grid-area: pick; } .a-seq { grid-area: seq; } .a-lab { grid-area: lab; }
+.a-wip { grid-area: wip; } .a-site { grid-area: site; } .a-tree { grid-area: tree; }
+.a-stack { grid-area: stack; } .a-notes { grid-area: notes; }
+
+/* bio */
+.a-bio { flex-direction: row; gap: 20px; }
+.bio-text { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 24px; }
+.bio-text p { max-width: 34ch; }
+.bio-foot { display: grid; gap: 10px; justify-items: start; }
+.socials { display: flex; gap: 12px; color: var(--muted); }
+.socials a:hover { color: var(--ink); }
+.portrait { flex: 1.45 1 0; min-width: 0; position: relative; border-radius: 6px; overflow: hidden; background: #d9dddc; aspect-ratio: 345 / 470; }
+.portrait canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.portrait .tag { position: absolute; left: 10px; bottom: 10px; padding: 3px 8px; border-radius: 4px; background: #1e1e1e; color: #f4f4ee; font: 500 10px/14px var(--mono); letter-spacing: 0.14em; text-transform: uppercase; }
+
+/* rows (experience, stack) */
+.rows { margin-top: auto; }
+.rows li { display: flex; justify-content: space-between; gap: 16px; padding: 7px 6px; border-top: 1px solid var(--border); }
+.rows li:first-child { border-top: 0; }
+.rows li > :last-child { text-align: right; color: var(--text-2); }
+.rows .now::before { content: ''; display: inline-block; width: 6px; height: 6px; margin: 0 8px 1px 0; border-radius: 50%; background: var(--ink); }
+.rows .faint, .rows .faint > :last-child { color: var(--muted); }
+.a-exp .rows { padding-top: 40px; }
+.keys { flex: 1; min-height: 170px; display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 10px; padding: 22px 28px; }
+.key { display: grid; place-items: center; width: 44px; height: 44px; background: var(--card); border: 1px solid var(--muted); border-radius: 6px; font: 600 10px/1 var(--mono); letter-spacing: 0.06em; color: var(--text); }
+.key:nth-child(3n) { transform: rotate(-5deg); } .key:nth-child(4n + 1) { transform: rotate(4deg) translateY(3px); } .key:nth-child(7n) { transform: rotate(9deg); }
+
+/* terminal */
+.term { flex: 1; display: flex; flex-direction: column; gap: 8px; min-height: 168px; padding: 12px; border-radius: 6px; background: #0a0a0a; color: #ddddd6; font: 500 12px/18px var(--mono); }
+.term-out { flex: 1; max-height: 150px; overflow-y: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
+.term-out .cmd::before { content: '> '; color: #7d7d79; }
+.term-out .res { color: #8f8f8a; }
+.term-out .res b { color: #ddddd6; font-weight: 500; }
+.term-in { display: flex; gap: 8px; align-items: center; }
+.term-in span { color: #7d7d79; }
+.term-in input { flex: 1; min-width: 0; background: none; border: 0; outline: 0; color: #f4f4ee; caret-color: #f4f4ee; font: inherit; }
+.term-in input::placeholder { color: #55554f; }
+
+/* tint */
+.swatch { flex: 1; min-height: 132px; border-radius: 6px; background: var(--t2); transition: background-color 0.4s ease; }
+.pick-well { flex: 1; min-height: 140px; display: grid; place-items: center; }
+.bases { display: flex; gap: 10px; padding: 6px 10px; border: 1px solid var(--border); border-radius: 999px; background: var(--card); }
+.bases button { display: grid; place-items: center; width: 24px; height: 24px; border: 1px solid var(--text-2); border-radius: 50%; font: 500 12px/1 var(--body); color: var(--text); }
+.bases button:hover, .bases button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--page); }
+
+/* translate */
+.seq-well { flex: 1; display: flex; align-content: center; justify-content: center; align-items: center; flex-wrap: wrap; gap: 18px 10px; padding: 28px 16px; min-height: 250px; }
+.codon { display: grid; justify-items: center; gap: 6px; }
+.codon .dna { font: 500 17px/20px var(--mono); letter-spacing: 0.08em; color: var(--ink); }
+.codon .rna { font: 500 10px/12px var(--mono); letter-spacing: 0.12em; color: var(--muted); }
+.codon .aa { min-width: 44px; padding: 2px 8px; border-radius: 999px; background: var(--t3); font-size: 12px; line-height: 18px; text-align: center; }
+.codon.is-start .aa, .codon.is-stop .aa { background: var(--ink); color: var(--page); }
+.seq-empty { color: var(--text-2); }
+.seq-field { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.seq-field input { flex: 1 1 150px; min-width: 0; padding: 6px 10px; border: 1px solid var(--border); border-radius: 6px; background: var(--page); font: 500 12px/18px var(--mono); letter-spacing: 0.12em; }
+
+/* lab */
+.lab-well { flex: 1; min-height: 250px; display: grid; place-items: center; padding: 14px; }
+.lab-well svg { width: 100%; max-width: 420px; height: auto; }
+.lab-well .box { fill: var(--card); stroke: var(--muted); stroke-width: 1; }
+.lab-well .wire { fill: none; stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 4; }
+.a-lab:hover .wire.live { animation: march 1.2s linear infinite; stroke: var(--ink); }
+@keyframes march { to { stroke-dashoffset: -14; } }
+.lab-well text { font: 500 9px var(--mono); letter-spacing: 0.16em; fill: var(--text-2); text-anchor: middle; text-transform: uppercase; }
+
+/* in progress */
+.big { font: 300 30px/36px var(--display); color: var(--ink); }
+.reveal { margin-top: auto; display: grid; gap: 12px; }
+.reveal-bar { border-radius: 999px; background: var(--t3); }
+.reveal-bar button { display: inline-flex; align-items: center; gap: 8px; padding: 2px 12px 2px 8px; border-radius: 999px; background: var(--text); color: var(--page); font-size: 12px; line-height: 18px; }
+.reveal canvas { width: 100%; aspect-ratio: 3 / 4; border-radius: 6px; background: #d9dddc; cursor: pointer; }
+
+/* this site */
+.site-head { display: flex; align-items: center; gap: 14px; text-decoration: none; padding-top: 10px; }
+.site-tile { display: grid; place-items: center; width: 54px; height: 54px; border: 1px solid var(--border); border-radius: 12px; color: var(--ink); }
+.site-tile .ico { width: 26px; height: 26px; }
+.site-head .ico.out { width: 26px; height: 26px; stroke-width: 1; }
+
+/* tree */
+.tree { font-size: 14px; }
+.tree li { display: flex; align-items: center; gap: 8px; padding: 3px 8px; border-radius: 6px; }
+.tree a { text-decoration: none; display: flex; align-items: center; gap: 8px; flex: 1; color: var(--text-2); }
+.tree li:hover { background: var(--t3); }
+.tree li:hover a { color: var(--ink); }
+.tree .d1 { padding-left: 46px; } .tree .d2 { padding-left: 72px; }
+.tree .dir { color: var(--text); }
+.tree .ico.chev { width: 12px; height: 12px; }
+.tree .ico.go { margin-left: auto; opacity: 0; }
+.tree li:hover .ico.go { opacity: 1; }
+
+.a-notes p span { color: var(--text-2); }
+
+@media (max-width: 1080px) {
+  .grid {
+    grid-template-columns: 1fr 1fr;
+    grid-template-areas: "bio bio" "exp term" "seq seq" "tint pick" "lab lab" "wip site" "wip tree" "stack notes";
+  }
+}
+@media (max-width: 700px) {
+  .hero { padding: 26px 0 48px; }
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "bio" "exp" "term" "seq" "tint" "pick" "lab" "wip" "site" "tree" "stack" "notes";
+  }
+  .a-bio { flex-direction: column-reverse; }
+  .portrait { flex: none; }
+  .bio-text p { max-width: none; font-size: 16px; line-height: 24px; }
+}
+
+/* ---------- work ---------- */
+.work-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px 24px; flex-wrap: wrap; padding: 34px 0 48px; }
+.work-head p { max-width: 46ch; color: var(--ink); }
+.work-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.toggle { display: grid; place-items: center; width: 34px; height: 34px; margin-left: 8px; border-radius: 50%; background: var(--t3); color: var(--ink); }
+.toggle:hover { background: var(--t2); }
+.list li { border-top: 1px solid var(--border); }
+.list li:first-child { border-top: 0; }
+.list a { display: grid; grid-template-columns: 78px minmax(0, 1.9fr) minmax(0, 1fr) minmax(0, 1fr); gap: 12px; padding: 12px 12px; text-decoration: none; color: var(--text-2); border-radius: 4px; }
+.list a:hover, .list a:focus-visible { background: var(--card); color: var(--ink); }
+.list a:hover .t { text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 700px) {
+  .list a { grid-template-columns: 44px minmax(0, 1fr); }
+  .list a > :nth-child(3) { grid-column: 2; font-size: 12px; }
+  .list a > :nth-child(4) { display: none; }
+}
+.peek { position: fixed; z-index: 30; width: 232px; aspect-ratio: 4 / 3; pointer-events: none; overflow: hidden; background: #050505; opacity: 0; transition: opacity 0.15s ease; }
+.peek.on { opacity: 1; }
+.tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+@media (max-width: 700px) { .tiles { grid-template-columns: minmax(0, 1fr); } }
+.tile { display: block; padding: 4px; background: var(--card); border: 1px solid var(--border); border-radius: 16px; text-decoration: none; }
+.tile .art { border-radius: 12px; overflow: hidden; aspect-ratio: 4 / 3; background: #050505; }
+.tile .cap { display: flex; justify-content: space-between; gap: 12px; padding: 10px 10px 8px; }
+.tile .cap span:last-child { color: var(--text-2); }
+.art svg, .peek svg { width: 100%; height: 100%; }
+.cv-cap { font: 600 13px var(--mono); letter-spacing: 0.2em; fill: #f4f4ee; text-transform: uppercase; }
+.cv-sm { font: 500 11px var(--mono); letter-spacing: 0.16em; fill: #f4f4ee; text-transform: uppercase; }
+
+/* ---------- project ---------- */
+.proj { display: grid; grid-template-columns: minmax(0, 400px) minmax(0, 1fr); gap: 40px; padding-top: 34px; align-items: start; }
+.proj-text { position: sticky; top: calc(24px + env(safe-area-inset-top, 0px)); display: grid; gap: 14px; color: var(--text-2); }
+.crumb { font: 500 18px/28px var(--body); color: var(--ink); }
+.crumb a { color: var(--muted); text-decoration: none; }
+.crumb a:hover { color: var(--ink); }
+.crumb i { font-style: normal; color: var(--muted); margin: 0 6px; }
+.proj-text .go { display: inline-flex; align-items: center; gap: 8px; }
+.proj-text .go span { text-decoration: underline; text-underline-offset: 3px; }
+.media { display: grid; gap: 10px; }
+.media figure { margin: 0; display: grid; gap: 6px; }
+.media .art { aspect-ratio: 4 / 3; background: #050505; }
+.media .ph { aspect-ratio: 16 / 10; display: grid; place-items: center; align-content: center; gap: 6px; background: var(--well); color: var(--text-2); text-align: center; padding: 16px; }
+.media figcaption { font-size: 12px; line-height: 16px; color: var(--muted); padding-bottom: 6px; }
+@media (max-width: 860px) { .proj { grid-template-columns: minmax(0, 1fr); gap: 24px; } .proj-text { position: static; } }
+
+/* ---------- contact ---------- */
+.contact { min-height: 62vh; display: grid; place-content: center; justify-items: center; gap: 10px; text-align: center; padding: 60px 0; }
+.contact .say { font-size: 16px; line-height: 24px; }
+.contact .email { font: 300 clamp(26px, 5.2vw, 45px) / 1.15 var(--display); color: var(--ink); overflow-wrap: anywhere; user-select: all; }
+.contact .pills { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 26px; }
+.contact .pill { padding: 7px 14px; font-size: 14px; line-height: 20px; }
+
+.foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 24px; margin-top: 56px; font-size: 12px; line-height: 16px; color: var(--muted); }
+
+/* ---------- floating nav ---------- */
+.dock {
+  position: fixed; left: 0; right: 0; z-index: 20; display: flex; justify-content: center; align-items: center; gap: 8px; pointer-events: none;
+  bottom: calc(22px + env(safe-area-inset-bottom, 0px));
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.dock nav { pointer-events: auto; display: flex; gap: 8px; padding: 4px; background: var(--card); border: 1px solid var(--border); border-radius: 999px; box-shadow: 0 6px 24px -10px rgba(0, 0, 0, 0.18); }
+.dock nav a { padding: 5px 15px; border-radius: 999px; font-size: 14px; line-height: 20px; text-decoration: none; }
+.dock nav a[aria-current="page"] { background: var(--t3); color: var(--ink); }
+.dock .up { pointer-events: auto; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--t3); border: 1px solid var(--border); color: var(--text-2); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-arrow" viewBox="0 0 16 16"><path d="M2 8h12M10 4l4 4-4 4"/></symbol>
+  <symbol id="i-out" viewBox="0 0 16 16"><path d="M4 12 12 4M5.5 4H12v6.5"/></symbol>
+  <symbol id="i-up" viewBox="0 0 16 16"><path d="M8 13V3M4 7l4-4 4 4"/></symbol>
+  <symbol id="i-reset" viewBox="0 0 16 16"><path d="M3 8a5 5 0 1 0 1.6-3.7M3 2.5v3h3"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 16 16"><path d="M1.5 8S4 3.5 8 3.5 14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8Z"/><circle cx="8" cy="8" r="1.8"/><path d="M2.5 2.5l11 11"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 16 16"><path d="M1.8 4.2c0-.6.4-1 1-1h3l1.4 1.5h6c.6 0 1 .4 1 1v6.1c0 .6-.4 1-1 1H2.8c-.6 0-1-.4-1-1Z"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 16 16"><path d="M3.5 6 8 10.5 12.5 6"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 16 16"><rect x="2.5" y="2.5" width="4.4" height="4.4" rx="1"/><rect x="9.1" y="2.5" width="4.4" height="4.4" rx="1"/><rect x="2.5" y="9.1" width="4.4" height="4.4" rx="1"/><rect x="9.1" y="9.1" width="4.4" height="4.4" rx="1"/></symbol>
+  <symbol id="i-list" viewBox="0 0 16 16"><path d="M3 4.5h10M3 8h10M3 11.5h10"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 16 16"><path d="M13 9.6A5.6 5.6 0 0 1 6.4 3 5.6 5.6 0 1 0 13 9.6Z"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 16 16"><circle cx="8" cy="8" r="4.2" fill="currentColor"/></symbol>
+  <symbol id="i-sys" viewBox="0 0 16 16"><rect x="3" y="3.5" width="10" height="9" rx="1" fill="currentColor"/></symbol>
+  <symbol id="i-helix" viewBox="0 0 20 20"><path d="M6 2c0 6 8 6 8 10s-8 4-8 6M14 2c0 6-8 6-8 10s8 4 8 6M7.2 5h5.6M7.2 15h5.6M8.6 10h2.8"/></symbol>
+  <symbol id="i-gh" viewBox="0 0 16 16"><path d="M6 13.5c-3 .9-3-1.6-4.2-1.9M10 15v-2.4c0-.7.1-1.1-.4-1.6 1.700-.2 3.400-.8 3.400-3.700a2.900 2.900 0 0 0-.8-2 2.700 2.700 0 0 0 0-2s-.7-.2-2.100.8a7.400 7.400 0 0 0-3.800 0c-1.500-1-2.100-.8-2.100-.8a2.700 2.700 0 0 0 0 2 2.900 2.900 0 0 0-.8 2c0 2.900 1.700 3.500 3.400 3.700-.5.500-.5 1-.4 1.600V15"/></symbol>
+  <symbol id="i-in" viewBox="0 0 16 16"><rect x="2" y="2" width="12" height="12" rx="2"/><path d="M5 7.2v3.800M5 5v.1M8 11V7.200M8 9c0-1.200.8-1.900 1.700-1.900S11.200 7.800 11.200 9v2"/></symbol>
+</svg>
+
+<div class="shell">
+  <header class="top">
+    <a class="me" href="#about"><svg class="ico"><use href="#i-helix"/></svg>Joshua Bumatay</a>
+    <div class="themes" role="group" aria-label="Theme">
+      <button type="button" data-set="dark" aria-label="Dark theme" aria-pressed="false"><svg class="ico"><use href="#i-moon"/></svg></button><i></i>
+      <button type="button" data-set="light" aria-label="Light theme" aria-pressed="false"><svg class="ico"><use href="#i-sun"/></svg></button><i></i>
+      <button type="button" data-set="system" aria-label="Match system theme" aria-pressed="true"><svg class="ico"><use href="#i-sys"/></svg></button>
+    </div>
+  </header>
+
+  <!-- ============ ABOUT ============ -->
+  <main id="view-about">
+    <section class="hero">
+      <h1>Engineer building systems and tools for biology</h1>
+      <div class="what">
+        <span>What I do</span>
+        <a class="pill sm" href="#work" data-filter="Systems">Systems</a>
+        <a class="pill sm" href="#work" data-filter="Data">Data</a>
+        <a class="pill sm" href="#work" data-filter="Web">Web</a>
+      </div>
+    </section>
+
+    <div class="grid">
+      <article class="card a-bio">
+        <div class="bio-text">
+          <p>I'm a computer science student at <a class="lnk" href="https://www.ucr.edu" target="_blank" rel="noopener">UC Riverside</a>, specializing in bioinformatics. I write C++ and Python, help run <a class="lnk" href="https://acm.cs.ucr.edu" target="_blank" rel="noopener">ACM</a> on campus, and keep a home lab where I break networks on purpose to learn how to defend them. I'd like to build software that reads biological data well (and I write the first draft of everything myself).</p>
+          <div class="bio-foot">
+            <span>See what I've been doing on</span>
+            <div class="socials">
+              <a href="https://github.com/joshuaiba" target="_blank" rel="noopener" aria-label="GitHub"><svg class="ico"><use href="#i-gh"/></svg></a>
+              <a href="https://www.linkedin.com/in/joshua-bumatay" target="_blank" rel="noopener" aria-label="LinkedIn"><svg class="ico"><use href="#i-in"/></svg></a>
+            </div>
+            <a class="pill" href="#contact">Let's talk <svg class="ico"><use href="#i-arrow"/></svg></a>
+          </div>
+        </div>
+        <div class="portrait">
+          <canvas id="portrait" aria-hidden="true"></canvas>
+          <span class="tag">Your photo goes here</span>
+        </div>
+      </article>
+
+      <article class="card a-exp">
+        <div class="label-row"><span class="label">Experience</span></div>
+        <ol class="rows">
+          <li><span class="now">VP of Internal Affairs at ACM UCR</span><span>2025—present</span></li>
+          <li><span>Home lab, networking and security</span><span>2025—present</span></li>
+          <li><span>B.S. Computer Science at UC Riverside</span><span>2025—2029</span></li>
+          <li class="faint"><span>Résumé</span><span>PDF goes here</span></li>
+        </ol>
+      </article>
+
+      <article class="card a-term">
+        <div class="label-row"><span class="label">Terminal</span><span class="hint">type help</span></div>
+        <div class="term">
+          <div class="term-out" id="term-out" aria-live="polite"></div>
+          <label class="term-in"><span aria-hidden="true">&gt;</span>
+            <input id="term-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="whoami" aria-label="Terminal command">
+          </label>
+        </div>
+      </article>
+
+      <article class="card a-tint">
+        <div class="swatch"></div>
+        <div class="label-row">
+          <span class="side"><span class="label">Base</span><span id="tint-name">None</span></span>
+          <button class="icon-btn" type="button" id="tint-reset" aria-label="Reset tint"><svg class="ico"><use href="#i-reset"/></svg></button>
+        </div>
+      </article>
+
+      <article class="card a-pick">
+        <div class="graph pick-well">
+          <div class="bases" role="group" aria-label="Tint the site with a base">
+            <button type="button" data-base="A" aria-pressed="false" aria-label="Adenine">A</button>
+            <button type="button" data-base="C" aria-pressed="false" aria-label="Cytosine">C</button>
+            <button type="button" data-base="G" aria-pressed="false" aria-label="Guanine">G</button>
+            <button type="button" data-base="T" aria-pressed="false" aria-label="Thymine">T</button>
+          </div>
+        </div>
+        <div class="label-row"><span class="label">Pick a base</span><svg class="ico" aria-hidden="true"><use href="#i-up"/></svg></div>
+      </article>
+
+      <article class="card a-seq">
+        <div class="label-row"><span class="label">Translate</span><span class="hint" id="seq-meta"></span></div>
+        <div class="graph seq-well" id="codons"></div>
+        <div class="seq-field">
+          <input id="seq-input" type="text" spellcheck="false" autocomplete="off" maxlength="45" aria-label="DNA sequence, letters A C G T" value="ATGGCTAAAGTTCTGACCGGTGAATAA">
+          <button class="pill sm" type="button" id="seq-random">Random gene</button>
+          <button class="pill sm" type="button" id="seq-revcomp">Reverse complement</button>
+        </div>
+      </article>
+
+      <article class="card a-lab">
+        <div class="graph lab-well">
+          <svg viewBox="0 0 380 250" role="img" aria-label="Home lab: an attack box and a target on an isolated virtual switch, with a sensor recording the traffic">
+            <path class="wire" d="M92 125H150"/>
+            <path class="wire live" d="M230 125C262 125 250 54 282 54"/>
+            <path class="wire live" d="M230 125H282"/>
+            <path class="wire live" d="M230 125C262 125 250 196 282 196"/>
+            <rect class="box" x="12" y="103" width="80" height="44" rx="3" transform="rotate(-3 52 125)"/><text x="52" y="129">Host</text>
+            <rect class="box" x="150" y="100" width="80" height="50" rx="3"/><text x="190" y="129">vSwitch</text>
+            <rect class="box" x="282" y="32" width="86" height="44" rx="3" transform="rotate(4 325 54)"/><text x="325" y="58">Attack</text>
+            <rect class="box" x="282" y="103" width="86" height="44" rx="3"/><text x="325" y="129">Target</text>
+            <rect class="box" x="282" y="174" width="86" height="44" rx="3" transform="rotate(-4 325 196)"/><text x="325" y="200">Sensor</text>
+          </svg>
+        </div>
+        <div class="label-row"><span class="label">Home lab</span><a class="icon-btn" href="#work-home-lab" aria-label="Open the Home Lab project"><svg class="ico"><use href="#i-arrow"/></svg></a></div>
+      </article>
+
+      <article class="card a-wip">
+        <span class="label">In progress</span>
+        <p class="big">Cogni<wbr>Track</p>
+        <div class="reveal">
+          <div class="reveal-bar"><button type="button" id="wip-btn" aria-pressed="false"><svg class="ico"><use href="#i-eye"/></svg><span>Click to see</span></button></div>
+          <canvas id="wip" role="img" aria-label="Dithered preview of the CogniTrack dashboard wireframe"></canvas>
+        </div>
+      </article>
+
+      <article class="card a-site">
+        <span class="label">Latest side-project</span>
+        <a class="site-head" href="https://github.com/joshuaiba/portfolio-website" target="_blank" rel="noopener">
+          <span class="site-tile"><svg class="ico"><use href="#i-helix"/></svg></span>
+          <span class="big">this site</span>
+          <svg class="ico out"><use href="#i-out"/></svg>
+        </a>
+        <p>Hand-written HTML, CSS and canvas, with no framework underneath. Still tinkering.</p>
+      </article>
+
+      <article class="card a-tree">
+        <span class="label">Exploring code</span>
+        <ul class="tree" id="tree"></ul>
+      </article>
+
+      <article class="card a-stack">
+        <div class="label-row"><span class="label">Stack</span></div>
+        <div class="graph keys" aria-hidden="true"><span class="key">PY</span><span class="key">C++</span><span class="key">JS</span><span class="key">TS</span><span class="key">SQL</span><span class="key">SH</span><span class="key">GIT</span><span class="key">LNX</span><span class="key">NET</span><span class="key">PCAP</span><span class="key">VM</span><span class="key">PD</span><span class="key">NP</span><span class="key">PLT</span><span class="key">JPY</span><span class="key">RNA</span><span class="key">RCT</span><span class="key">NODE</span></div>
+        <ul class="rows">
+          <li><span>Languages</span><span>Python, C++, JavaScript, TypeScript, SQL</span></li>
+          <li><span>Systems</span><span>Linux, Bash, Git, networking, Wireshark, virtualization</span></li>
+          <li><span>Data</span><span>pandas, NumPy, Matplotlib, Jupyter, RNA-seq</span></li>
+          <li><span>Web</span><span>React, Node.js, Express, Vite, REST</span></li>
+        </ul>
+      </article>
+
+      <article class="card a-notes">
+        <span class="label">Notes</span>
+        <p>This is a mockup, so the photo, email and project media are placeholders.<br><span>Last updated: 04/Dec/2026</span></p>
+      </article>
+    </div>
+  </main>
+
+  <!-- ============ WORK ============ -->
+  <main id="view-work" hidden>
+    <div class="work-head">
+      <p>I like work where the hard part is underneath: memory, packets, and data that doesn't behave.</p>
+      <div class="work-tools">
+        <span id="work-filters" role="group" aria-label="Filter projects" style="display:contents"></span>
+        <button class="toggle" type="button" id="work-toggle" aria-label="Switch to grid view"><svg class="ico"><use href="#i-grid"/></svg></button>
+      </div>
+    </div>
+    <ol class="list" id="work-list"></ol>
+    <div class="tiles" id="work-tiles" hidden></div>
+  </main>
+
+  <!-- ============ PROJECT ============ -->
+  <main id="view-project" hidden>
+    <div class="proj">
+      <div class="proj-text" id="proj-text"></div>
+      <div class="media" id="proj-media"></div>
+    </div>
+  </main>
+
+  <!-- ============ CONTACT ============ -->
+  <main id="view-contact" hidden>
+    <section class="contact">
+      <p class="say">Say hi, or tell me what you're building</p>
+      <p class="email" id="email-text">joshua@example.dev</p>
+      <div class="pills">
+        <button class="pill" type="button" id="copy-email">Copy email</button>
+        <a class="pill" href="https://github.com/joshuaiba" target="_blank" rel="noopener">GitHub</a>
+        <a class="pill" href="https://www.linkedin.com/in/joshua-bumatay" target="_blank" rel="noopener">LinkedIn</a>
+        <span class="pill" aria-disabled="true">Résumé (add PDF)</span>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <span>Archivo, paired with Inter and IBM Plex Mono</span>
+    <span>Mockup. Layout after marijanapav.com; content and artwork are Joshua's.</span>
+  </footer>
+</div>
+
+<div class="peek" id="peek" aria-hidden="true"></div>
+<div class="dock">
+  <nav aria-label="Pages">
+    <a href="#work" data-nav="work">Work</a>
+    <a href="#about" data-nav="about">About</a>
+    <a href="#contact" data-nav="contact">Contact</a>
+  </nav>
+  <button class="up" type="button" id="to-top" aria-label="Back to top" hidden><svg class="ico"><use href="#i-up"/></svg></button>
+</div>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+  const ico = (name, cls = '') => `<svg class="ico ${cls}"><use href="#i-${name}"/></svg>`;
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ================= project artwork (white on black, drawn in code) ================= */
+  const frame = (inner) => `<svg viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="800" height="600" fill="#050505"/>${inner}</svg>`;
+  const cap = (t) => `<text x="400" y="548" text-anchor="middle" class="cv-cap">${t}</text>`;
+  const rng = (seed) => () => { seed |= 0; seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const ART = {
+    cognitrack() {
+      let s = '';
+      for (let i = 0; i < 39; i++) for (let j = 0; j < 22; j++) {
+        const f = 10.5 + 4.6 * Math.sin(i / 4.2) + 2.2 * Math.sin(i / 1.7 + 1);
+        const v = Math.exp(-((j - f) ** 2) / 5);
+        s += `<circle cx="${39 + i * 19}" cy="${62 + j * 19}" r="${(1.1 + v * 5.4).toFixed(1)}" fill="#f4f4ee" opacity="${(0.13 + v * 0.87).toFixed(2)}"/>`;
+      }
+      return frame(s + cap('CogniTrack. How you think, over time.'));
+    },
+    'home-lab'() {
+      const cube = (x, y, s) => { const a = s * 0.866, b = s / 2; return `<path d="M${x} ${y - s}l${a} ${b}v${s}l${-a} ${b}l${-a} ${-b}v${-s}zM${x} ${y}l${a} ${-b}M${x} ${y}l${-a} ${-b}M${x} ${y}v${s}" fill="#050505" stroke="#f4f4ee" stroke-width="1.6" stroke-linejoin="round"/>`; };
+      const nodes = [[170, 270, 44, 'Host'], [400, 270, 58, 'vSwitch'], [630, 120, 44, 'Attack'], [630, 270, 44, 'Target'], [630, 420, 44, 'Sensor']];
+      let s = '';
+      for (const n of [0, 2, 3, 4]) s += `<path d="M400 270L${nodes[n][0]} ${nodes[n][1]}" stroke="#f4f4ee" stroke-width="1.2" stroke-dasharray="${n ? '5 7' : '2 8'}" opacity="${n ? 0.8 : 0.4}"/>`;
+      for (const [x, y, r, t] of nodes) s += cube(x, y, r) + `<text x="${x}" y="${y + r + 26}" text-anchor="middle" class="cv-sm">${t}</text>`;
+      return frame(s + cap('Home lab. Isolated on purpose.'));
+    },
+    'savings-planner'() {
+      const box = (x, y, w, t) => `<rect x="${x}" y="${y}" width="${w}" height="92" rx="2" fill="none" stroke="#f4f4ee" stroke-width="1.6"/><path d="M${x} ${y + 34}h${w}" stroke="#f4f4ee" stroke-width="1"/><text x="${x + w / 2}" y="${y + 23}" text-anchor="middle" class="cv-sm">${t}</text><text x="${x + 14}" y="${y + 56}" class="cv-sm" opacity=".55">+ accrue()</text><text x="${x + 14}" y="${y + 77}" class="cv-sm" opacity=".55">+ transfer()</text>`;
+      const s = box(300, 80, 200, 'Account') + box(60, 320, 200, 'Checking') + box(300, 320, 200, 'Savings') + box(540, 320, 200, 'Term deposit')
+        + '<path d="M400 198v52M160 320v-70h480v70M400 250v70" fill="none" stroke="#f4f4ee" stroke-width="1.4"/><path d="M400 172l-13 26h26z" fill="#050505" stroke="#f4f4ee" stroke-width="1.4"/>';
+      return frame(s + cap('One interface. Three kinds of account.'));
+    },
+    sleepstudy() {
+      const r = rng(18);
+      let s = '';
+      for (let p = 0; p < 18; p++) {
+        const x0 = 35 + (p % 6) * 124, y0 = 62 + Math.floor(p / 6) * 138, slope = 1 + r() * 7.5, base = 96 - r() * 22;
+        s += `<rect x="${x0}" y="${y0}" width="110" height="124" fill="none" stroke="#f4f4ee" stroke-width="1" opacity=".28"/>`;
+        s += `<path d="M${x0 + 10} ${y0 + base}L${x0 + 100} ${(y0 + base - slope * 9).toFixed(1)}" stroke="#f4f4ee" stroke-width="1.4"/>`;
+        for (let d = 0; d < 10; d++) s += `<circle cx="${x0 + 10 + d * 10}" cy="${(y0 + base - slope * d + (r() - 0.5) * 20).toFixed(1)}" r="2.4" fill="#f4f4ee"/>`;
+      }
+      return frame(s + cap('sleepstudy. Eighteen people, eighteen slopes.'));
+    },
+    'quiz-platform'() {
+      const map = ['.#####.', '##...##', '.....##', '....##.', '...##..', '...##..', '.......', '...##..', '...##..'];
+      let s = '';
+      map.forEach((row, j) => [...row].forEach((c, i) => { if (c === '#') s += `<rect x="${267 + i * 38}" y="${92 + j * 38}" width="34" height="34" fill="#f4f4ee"/>`; }));
+      return frame(s + cap('Quiz Platform. Ask, shuffle, remember.'));
+    },
+  };
+
+  /* ================= data ================= */
+  const PROJECTS = [
+    { id: 'cognitrack', title: 'CogniTrack', kinds: ['Web', 'Data'], stack: 'React, Node.js, SQL', folder: 'cognitrack',
+      text: ['CogniTrack is an early-stage product for tracking cognitive health over time. I started it to learn the shape of a real product from the database up to the interface.', 'So far that means a relational schema, a REST API in Express, and the first pass of a React dashboard. It is still in progress.'],
+      shots: ['Dashboard', 'API routes and schema'] },
+    { id: 'home-lab', title: 'Home Lab', kinds: ['Systems'], stack: 'Linux, Wireshark, VMs', folder: 'home-lab',
+      text: ['A small virtual network that cannot reach the real one. One machine attacks, one defends, and a sensor records every packet in between.', 'I use it to learn defensive posture from the offensive side, and I write up every experiment so the lesson survives the weekend.'],
+      shots: ['Topology diagram', 'Packet capture walkthrough'] },
+    { id: 'savings-planner', title: 'Multi-Facet Savings Planner', kinds: ['Systems'], stack: 'C++', folder: 'coursework',
+      text: ['My C++ final for CS009C: an abstract account class with checking, savings and term-deposit subclasses.', 'Interest accrual, transfer rules and statements all go through one shared interface, so each account type only describes what makes it different.'],
+      shots: ['Class design', 'Sample statement output'] },
+    { id: 'sleepstudy', title: 'sleepstudy Analysis', kinds: ['Data'], stack: 'Python, pandas', folder: 'coursework',
+      text: ['A walkthrough of the classic sleepstudy dataset: reaction times for 18 people across ten days of sleep deprivation.', 'Fitting one line per person instead of one line for everyone shows how much the average hides.'],
+      shots: ['Per-subject fits', 'Notebook excerpt'], note: 'Cover is an illustration, not the fitted values.' },
+    { id: 'quiz-platform', title: 'Quiz Platform', kinds: ['Tools'], stack: 'Python', folder: 'tools',
+      text: ['A quiz engine for the terminal with question banks that persist between runs, shuffled answers and a score history.', 'A small project that taught me more about managing state than any lecture did.'],
+      shots: ['A quiz session', 'Score history'] },
+  ].map((p, i) => ({ ...p, num: String(i + 1).padStart(3, '0') }));
+  const EMAIL = $('email-text').textContent;
+
+  /* ================= theme switch ================= */
+  const root = document.documentElement;
+  const hostTheme = root.dataset.theme;
+  for (const b of document.querySelectorAll('.themes button')) b.addEventListener('click', () => {
+    const mode = b.dataset.set;
+    if (mode === 'system') { if (hostTheme) root.dataset.theme = hostTheme; else delete root.dataset.theme; }
+    else root.dataset.theme = mode;
+    for (const o of document.querySelectorAll('.themes button')) o.setAttribute('aria-pressed', String(o === b));
+  });
+
+  /* ================= tint ================= */
+  const BASES = { A: ['Adenine', 150], C: ['Cytosine', 250], G: ['Guanine', 85], T: ['Thymine', 28] };
+  const setTint = (base) => {
+    const known = BASES[base];
+    root.style.setProperty('--tint-h', known ? known[1] : 170);
+    root.style.setProperty('--tint-c', known ? 0.034 : 0.005);
+    $('tint-name').textContent = known ? known[0] : 'None';
+    for (const b of document.querySelectorAll('.bases button')) b.setAttribute('aria-pressed', String(b.dataset.base === base));
+    try { known ? localStorage.setItem('jb-base', base) : localStorage.removeItem('jb-base'); } catch {}
+  };
+  for (const b of document.querySelectorAll('.bases button')) b.addEventListener('click', () => setTint(b.dataset.base));
+  $('tint-reset').addEventListener('click', () => setTint(null));
+  try { const saved = localStorage.getItem('jb-base'); if (saved) setTint(saved); } catch {}
+
+  /* ================= dithered portrait placeholder ================= */
+  const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+  const paintPortrait = () => {
+    const c = $('portrait'), box = c.getBoundingClientRect();
+    if (!box.width) return;
+    const cell = 5, cols = Math.ceil(box.width / cell), rows = Math.ceil(box.height / cell), dpr = Math.min(devicePixelRatio || 1, 2);
+    c.width = cols * cell * dpr; c.height = rows * cell * dpr;
+    const g = c.getContext('2d');
+    g.scale(dpr, dpr);
+    g.fillStyle = '#d9dddc'; g.fillRect(0, 0, cols * cell, rows * cell);
+    g.fillStyle = '#1e1e1e';
+    for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
+      const x = i / cols, y = j / rows;
+      let dark = 0.16 + 0.3 * y + 0.12 * x;                                    // room: lighter top-left
+      const head = Math.hypot((x - 0.52) / 0.15, (y - 0.42) / 0.12);
+      const body = Math.hypot((x - 0.52) / 0.4, (y - 1.02) / 0.42);
+      if (head < 1) dark = 0.78 - 0.2 * (1 - head);
+      else if (body < 1) dark = 0.9 - 0.25 * (1 - body);
+      if (dark > (BAYER[(j % 4) * 4 + (i % 4)] + 0.5) / 16) g.fillRect(i * cell, j * cell, cell - 1, cell - 1);
+    }
+  };
+
+  /* ================= in-progress reveal ================= */
+  const wip = (() => {
+    const c = $('wip'), COLS = 36, ROWS = 48;
+    const src = document.createElement('canvas'); src.width = COLS; src.height = ROWS;
+    const s = src.getContext('2d');
+    s.fillStyle = '#fff'; s.fillRect(0, 0, COLS, ROWS);
+    s.fillStyle = '#000';
+    const line = (x, y, w, h) => s.fillRect(x, y, w, h);
+    line(2, 2, 32, 1); line(2, 45, 32, 1); line(2, 2, 1, 44); line(33, 2, 1, 44);     // window
+    line(2, 7, 32, 1); line(4, 4, 6, 1); line(26, 4, 5, 1);                              // top bar
+    line(10, 7, 1, 38); for (let y = 11; y < 40; y += 5) line(4, y, 4, 1);              // sidebar
+    for (const x of [13, 20, 27]) { line(x, 10, 5, 1); line(x, 15, 5, 1); line(x, 10, 1, 6); line(x + 4, 10, 1, 6); line(x + 1, 12, 2, 1); }
+    const pts = [30, 28, 29, 26, 27, 24, 25, 23, 24, 21, 22, 20, 21, 20, 19, 18, 19, 20, 18];
+    pts.forEach((y, i) => line(13 + i, y, 1, 1));                                         // trend line
+    line(13, 31, 19, 1); for (let y = 35; y < 44; y += 3) { line(13, y, 12, 1); line(28, y, 4, 1); }
+    const ink = s.getImageData(0, 0, COLS, ROWS).data;
+    const rand = rng(7), noise = [], order = [];
+    for (let i = 0; i < COLS * ROWS; i++) { noise.push(rand() > 0.5); order.push(rand()); }
+    let shown = 0, target = 0, raf = 0;
+    const paint = () => {
+      const box = c.getBoundingClientRect(); if (!box.width) return;
+      const dpr = Math.min(devicePixelRatio || 1, 2), cw = box.width / COLS, ch = box.height / ROWS;
+      c.width = box.width * dpr; c.height = box.height * dpr;
+      const g = c.getContext('2d'); g.scale(dpr, dpr);
+      g.fillStyle = '#d9dddc'; g.fillRect(0, 0, box.width, box.height);
+      g.fillStyle = '#1e1e1e';
+      for (let i = 0; i < COLS * ROWS; i++) {
+        const on = order[i] < shown ? ink[i * 4] < 128 : noise[i];
+        if (on) g.fillRect((i % COLS) * cw, Math.floor(i / COLS) * ch, cw + 0.5, ch + 0.5);
+      }
+    };
+    const step = () => { shown += Math.sign(target - shown) * 0.045; if (Math.abs(target - shown) < 0.05) shown = target; paint(); if (shown !== target) raf = requestAnimationFrame(step); };
+    const toggle = () => {
+      target = target ? 0 : 1;
+      $('wip-btn').setAttribute('aria-pressed', String(!!target));
+      $('wip-btn').querySelector('span').textContent = target ? 'Click to hide' : 'Click to see';
+      cancelAnimationFrame(raf);
+      if (still) { shown = target; paint(); } else step();
+    };
+    $('wip-btn').addEventListener('click', toggle);
+    c.addEventListener('click', toggle);
+    return { paint };
+  })();
+
+  /* ================= terminal ================= */
+  const out = $('term-out'), input = $('term-input');
+  const esc = (s) => s.replace(/[&<>]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[ch]));
+  const print = (cls, html) => { const d = el('div', cls); d.innerHTML = html; out.append(d); out.scrollTop = out.scrollHeight; };
+  const CMDS = {
+    help: () => '<b>whoami</b>  <b>stack</b>  <b>work</b>  <b>contact</b>  <b>clear</b>',
+    whoami: () => '<b>joshua bumatay</b>\ncs + bioinformatics, uc riverside, class of 2029\nopen to summer 2027 internships',
+    stack: () => 'python, c++, javascript, sql\nlinux, bash, git, wireshark\npandas, numpy, jupyter\nreact, node, express',
+    work: () => PROJECTS.map((p) => `<b>${p.num}</b>  ${p.title}`).join('\n'),
+    contact: () => `<b>${EMAIL}</b>\ngithub.com/joshuaiba`,
+    sudo: () => 'joshua is not in the sudoers file. email him instead.',
+  };
+  const run = (raw) => {
+    const cmd = raw.trim(); if (!cmd) return;
+    if (cmd === 'clear') { out.textContent = ''; return; }
+    print('cmd', esc(cmd));
+    const fn = CMDS[cmd.split(/\s+/)[0].toLowerCase()];
+    print('res', fn ? fn() : `command not found: ${esc(cmd)}. try <b>help</b>.`);
+  };
+  run('whoami');
+  input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { run(input.value || input.placeholder); input.value = ''; input.placeholder = 'help'; } });
+
+  /* ================= codon translator ================= */
+  const NT = 'TCAG', AA1 = 'FFLLSSSSYY**CC*WLLLLPPPPHHQQRRRRIIIMTTTTNNKKSSRRVVVVAAAADDEEGGGG';
+  const AA3 = { A: 'Ala', R: 'Arg', N: 'Asn', D: 'Asp', C: 'Cys', Q: 'Gln', E: 'Glu', G: 'Gly', H: 'His', I: 'Ile', L: 'Leu', K: 'Lys', M: 'Met', F: 'Phe', P: 'Pro', S: 'Ser', T: 'Thr', W: 'Trp', Y: 'Tyr', V: 'Val', '*': 'Stop' };
+  const amino = (c) => AA1[NT.indexOf(c[0]) * 16 + NT.indexOf(c[1]) * 4 + NT.indexOf(c[2])];
+  const seq = $('seq-input');
+  const renderSeq = () => {
+    const dna = seq.value.toUpperCase().replace(/U/g, 'T').replace(/[^ACGT]/g, '');
+    if (dna !== seq.value) seq.value = dna;
+    const box = $('codons'); box.textContent = '';
+    const start = dna.indexOf('ATG'), from = start >= 0 ? start : 0;
+    let n = 0, stop = false;
+    for (let i = from; i + 3 <= dna.length && !stop; i += 3) {
+      const c = dna.slice(i, i + 3), a = amino(c);
+      const col = el('div', 'codon' + (a === '*' ? ' is-stop' : i === start ? ' is-start' : ''));
+      col.append(el('div', 'dna', c), el('div', 'rna', c.replace(/T/g, 'U')), el('div', 'aa', AA3[a]));
+      box.append(col);
+      if (a === '*') stop = true; else n++;
+    }
+    if (!box.children.length) box.append(el('p', 'seq-empty', 'Type at least three bases: A, C, G or T.'));
+    const gc = dna.length ? Math.round((dna.replace(/[AT]/g, '').length / dna.length) * 100) : 0;
+    $('seq-meta').textContent = `${dna.length} nt · GC ${gc}% · ${n} aa`;
+  };
+  seq.addEventListener('input', renderSeq);
+  $('seq-random').addEventListener('click', () => {
+    const pick = () => NT[Math.floor(Math.random() * 4)];
+    let s = 'ATG';
+    for (let k = 0; k < 7;) { const c = pick() + pick() + pick(); if (amino(c) !== '*') { s += c; k++; } }
+    seq.value = s + ['TAA', 'TAG', 'TGA'][Math.floor(Math.random() * 3)];
+    renderSeq();
+  });
+  $('seq-revcomp').addEventListener('click', () => {
+    const comp = { A: 'T', T: 'A', C: 'G', G: 'C' };
+    seq.value = [...seq.value].reverse().map((c) => comp[c] || '').join('');
+    renderSeq();
+  });
+  renderSeq();
+
+  /* ================= code tree ================= */
+  const tree = $('tree');
+  const folders = [...new Set(PROJECTS.map((p) => p.folder))];
+  tree.innerHTML = `<li class="dir">${ico('chev', 'chev')}${ico('folder')}joshuaiba</li>` + folders.map((f) => {
+    const kids = PROJECTS.filter((p) => p.folder === f);
+    if (kids.length === 1 && kids[0].id === f) return `<li class="d1"><a href="#work-${kids[0].id}">${ico('folder')}${f}${ico('arrow', 'go')}</a></li>`;
+    return `<li class="d1 dir">${ico('folder')}${f}</li>` + kids.map((p) => `<li class="d2"><a href="#work-${p.id}">${ico('folder')}${p.id}${ico('arrow', 'go')}</a></li>`).join('');
+  }).join('');
+
+  /* ================= work index ================= */
+  const list = $('work-list'), tiles = $('work-tiles'), filters = $('work-filters'), peek = $('peek');
+  let filter = 'All', gridView = false;
+  const renderWork = () => {
+    const shown = PROJECTS.filter((p) => filter === 'All' || p.kinds.includes(filter));
+    list.innerHTML = shown.map((p) => `<li><a href="#work-${p.id}" data-id="${p.id}"><span>${p.num}</span><span class="t">${p.title}</span><span>${p.kinds.join(', ')}</span><span>${p.stack}</span></a></li>`).join('');
+    tiles.innerHTML = gridView ? shown.map((p) => `<a class="tile" href="#work-${p.id}"><div class="art">${ART[p.id]()}</div><div class="cap"><span>${p.title}</span><span>${p.kinds.join(', ')}</span></div></a>`).join('') : '';
+    list.hidden = gridView; tiles.hidden = !gridView;
+    for (const b of filters.children) b.setAttribute('aria-pressed', String(b.dataset.kind === filter));
+    $('work-toggle').innerHTML = ico(gridView ? 'list' : 'grid');
+    $('work-toggle').setAttribute('aria-label', gridView ? 'Switch to list view' : 'Switch to grid view');
+  };
+  for (const kind of ['All', ...new Set(PROJECTS.flatMap((p) => p.kinds))]) {
+    const b = el('button', 'pill sm', kind); b.type = 'button'; b.dataset.kind = kind;
+    b.addEventListener('click', () => { filter = kind; renderWork(); });
+    filters.append(b);
+  }
+  $('work-toggle').addEventListener('click', () => { gridView = !gridView; renderWork(); });
+  for (const a of document.querySelectorAll('[data-filter]')) a.addEventListener('click', () => { filter = a.dataset.filter; renderWork(); });
+  if (window.matchMedia('(hover: hover)').matches) {
+    let current = '';
+    list.addEventListener('pointermove', (e) => {
+      const row = e.target.closest('a[data-id]');
+      if (!row) { peek.classList.remove('on'); return; }
+      if (row.dataset.id !== current) { current = row.dataset.id; peek.innerHTML = ART[current](); }
+      peek.style.left = `${Math.min(e.clientX + 18, innerWidth - 250)}px`;
+      peek.style.top = `${Math.min(e.clientY + 18, innerHeight - 190)}px`;
+      peek.classList.add('on');
+    });
+    list.addEventListener('pointerleave', () => peek.classList.remove('on'));
+  }
+
+  /* ================= project page ================= */
+  const renderProject = (p) => {
+    $('proj-text').innerHTML = `<h1 class="crumb"><a href="#work">Work</a><i>/</i>${p.title}</h1>` + p.text.map((t) => `<p>${t}</p>`).join('')
+      + `<p>${p.kinds.join(', ')} · ${p.stack}</p><a class="go" href="https://github.com/joshuaiba" target="_blank" rel="noopener">${ico('arrow')}<span>github.com/joshuaiba</span></a>`;
+    $('proj-media').innerHTML = `<figure><div class="art">${ART[p.id]()}</div>${p.note ? `<figcaption>${p.note}</figcaption>` : ''}</figure>`
+      + p.shots.map((s) => `<figure><div class="ph"><span class="label">${s}</span><span>Placeholder for a real screenshot</span></div></figure>`).join('');
+  };
+
+  /* ================= views ================= */
+  const VIEWS = ['about', 'work', 'project', 'contact'];
+  const route = (jump) => {
+    const h = location.hash.slice(1) || 'about';
+    const proj = h.startsWith('work-') ? PROJECTS.find((p) => 'work-' + p.id === h) : null;
+    const view = proj ? 'project' : VIEWS.includes(h) && h !== 'project' ? h : h.startsWith('work') ? 'work' : 'about';
+    if (proj) renderProject(proj);
+    for (const v of VIEWS) $('view-' + v).hidden = v !== view;
+    const nav = view === 'project' ? 'work' : view;
+    for (const a of document.querySelectorAll('[data-nav]')) a.dataset.nav === nav ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current');
+    peek.classList.remove('on');
+    if (jump) window.scrollTo(0, 0);
+    if (view === 'about') { paintPortrait(); wip.paint(); }
+  };
+  window.addEventListener('hashchange', () => route(true));
+  renderWork();
+  route(false);
+  window.addEventListener('resize', () => { paintPortrait(); wip.paint(); });
+
+  /* ================= dock + copy ================= */
+  const top = $('to-top');
+  window.addEventListener('scroll', () => { top.hidden = window.scrollY < 320; }, { passive: true });
+  top.addEventListener('click', () => window.scrollTo({ top: 0, behavior: still ? 'auto' : 'smooth' }));
+  $('copy-email').addEventListener('click', async (e) => {
+    const b = e.currentTarget;
+    try { await navigator.clipboard.writeText(EMAIL); b.textContent = 'Copied'; }
+    catch { const r = document.createRange(); r.selectNodeContents($('email-text')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); b.textContent = 'Selected'; }
+    setTimeout(() => { b.textContent = 'Copy email'; }, 1600);
+  });
+})();
+</script>
